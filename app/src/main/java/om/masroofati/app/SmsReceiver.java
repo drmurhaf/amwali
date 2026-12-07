@@ -25,7 +25,8 @@ public class SmsReceiver extends BroadcastReceiver {
             "card\\s+of\\s+a/c\\s+\\S+\\s+used\\s+for"
                     + "|salary\\s+[A-Z]{3}\\s*[\\d,.]+\\s+credited\\s+to\\s+your\\s+account"
                     + "|is\\s+(debited\\s+from|credited\\s+to)\\s+your\\s+a/c"
-                    + "|has\\s+transferred\\s+[A-Z]{3}\\s*[\\d,.]+\\s+to\\s+your",
+                    + "|has\\s+transferred\\s+[A-Z]{3}\\s*[\\d,.]+\\s+to\\s+your"
+                    + "|you\\s+have\\s+received\\s+[A-Z]{3}\\s*[\\d,.]+\\s+from\\s[\\s\\S]+?\\sin\\s+your\\s+a/c",
             Pattern.CASE_INSENSITIVE);
 
     @Override
@@ -50,7 +51,8 @@ public class SmsReceiver extends BroadcastReceiver {
             next.put(new JSONObject()
                     .put("id", UUID.randomUUID().toString())
                     .put("sender", sender == null ? "" : sender)
-                    .put("body", body));
+                    .put("body", body)
+                    .put("ts", System.currentTimeMillis()));
             prefs.edit().putString(KEY, next.toString()).commit();
         } catch (JSONException ignored) {
             // a damaged queue must not crash the phone's message delivery

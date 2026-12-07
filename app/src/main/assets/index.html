@@ -420,13 +420,15 @@ document.addEventListener("change",function(ev){var i=ev.target.id;if(i==="cs"){
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){if(ui.m){ui.m=null;render()}else if(ui.sh){ui.sh=null;render()}else if(ui.pn){ui.pn=null;ui.sel=null;ui.day=null;render()}}});
 /* ---- bank SMS ---- */
 function smsInit(){S.smsQ=S.smsQ||[];S.smsSeen=S.smsSeen||[];S.smsRules=S.smsRules||{};S.smsAcc=S.smsAcc||{};S.smsOk=S.smsOk||{}}
-function parseSms(body){var s=String(body||"").replace(/\s+/g," ").trim(),m,A="([A-Z]{3}) ?([\\d,]+(?:\\.\\d+)?)",D="(\\d{2}/\\d{2}/\\d{4})";
+function dayOf(ts){var d=new Date(ts||Date.now());return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function parseSms(body,ts){var s=String(body||"").replace(/\s+/g," ").trim(),m,A="([A-Z]{3}) ?([\\d,]+(?:\\.\\d+)?)",D="(\\d{2}/\\d{2}/\\d{4})";
 var num=function(x){return parseFloat(x.replace(/,/g,""))},iso=function(d){return d.charAt(4)==="-"?d:d.slice(6)+"-"+d.slice(3,5)+"-"+d.slice(0,2)};
 var r=function(kind,dir,cur,amt,date,acc,party){var v=num(amt),d=iso(date);return v>0&&!isNaN(Date.parse(d))?{kind:kind,dir:dir,cur:cur.toUpperCase(),amt:v,date:d,akey:acc.toUpperCase(),party:party||""}:null};
 if(m=s.match(new RegExp("Card of a/c (\\S+) used for "+A+" at (.+?) on "+D,"i")))return r("card","out",m[2],m[3],m[5],m[1],m[4]);
 if(m=s.match(new RegExp("Salary "+A+" Credited to your Account "+D,"i")))return r("salary","in",m[1],m[2],m[3],"salary","salary");
 if(m=s.match(new RegExp(A+" is (debited from|credited to) your a/c (\\S+) on "+D,"i")))return r("plain",/^debited/i.test(m[3])?"out":"in",m[1],m[2],m[5],m[4],"");
 if(m=s.match(new RegExp("^(.+?) has transferred "+A+" to your [^.]*?account (\\S+) on (\\d{4}-\\d{2}-\\d{2})","i")))return r("named","in",m[2],m[3],m[5],m[4],m[1]);
+if(m=s.match(new RegExp("You have received "+A+" from (.+?) in your a/c (\\S+) using","i"))){var p=r("named","in",m[1],m[2],dayOf(ts),m[4],m[3]);if(p)p.nodate=1;return p}
 return null}
 function smsHash(b){var s=String(b).replace(/\s+/g," ").trim(),h=5381,i;for(i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+"-"+s.length}
 function ruleKey(p){return p.party?p.kind+":"+nk(p.party):""}
@@ -435,7 +437,7 @@ function smsDup(date,amt,acc){return S.exp.some(function(e){return e.date===date
 function newId(){return S.exp.reduce(function(m,e){return Math.max(m,e.id+1)},Date.now())}
 function hasCat(ty,id){return listC(ty).some(function(c){return c[0]===id})}
 /* returns "added", "review", "seen" or "other" */
-function smsTake(sender,body){smsInit();var p=parseSms(body);if(!p)return"other";var h=smsHash(body);if(S.smsSeen.indexOf(h)>-1)return"seen";
+function smsTake(sender,body,ts){smsInit();var p=parseSms(body,ts);if(!p)return"other";var h=smsHash(body);if(S.smsSeen.indexOf(h)>-1)return"seen";
 S.smsSeen=S.smsSeen.concat(h).slice(-1000);
 var acc=S.smsAcc[p.akey],rl=S.smsRules[ruleKey(p)];
 // added without asking only when sender, account and item were all approved before and nothing looks doubtful
@@ -458,7 +460,7 @@ if(p.kind==="salary"&&f.ty==="i"&&cfg(p.date.slice(0,7)).income>0)w.push(t("qsal
 if(S.smsQ.some(function(q){return q.h!==x.h&&q.p.date===p.date&&q.p.amt===p.amt&&q.p.dir!==p.dir}))w.push(t("qpair"));
 var h='<div class="ov"><div class="md" role="dialog" aria-modal="true"><h3>'+t("qtitle")+" · "+S.smsQ.length+'</h3><p dir="ltr" style="font-size:12px;opacity:.75;overflow-wrap:anywhere;text-align:left">'+(x.sender?"<b>"+esc(x.sender)+"</b><br>":"")+esc(x.body)+'</p>';
 h+=w.map(function(m){return'<div class="err">⚠️ '+esc(m)+'</div>'}).join("");
-h+='<div class="fm"><label>'+t("qtype")+' · <span dir="ltr">'+p.date+'</span></label><select id="q-ty">'+opt("x",t("tx"),f.ty)+opt("i",t("ti"),f.ty)+opt("t",t("qtr"),f.ty)+'</select>';
+h+='<div class="fm">'+(p.nodate?'<label>'+t("date")+'</label><input id="q-date" type="date" value="'+p.date+'">':"")+'<label>'+t("qtype")+' · <span dir="ltr">'+p.date+'</span></label><select id="q-ty">'+opt("x",t("tx"),f.ty)+opt("i",t("ti"),f.ty)+opt("t",t("qtr"),f.ty)+'</select>';
 h+='<label>'+t("qacc")+(p.kind==="salary"?"":' <span dir="ltr">'+esc(p.akey)+'</span>')+'</label><select id="q-acc">'+accs(f.acc)+'</select>';
 if(f.ty==="t")h+='<label>'+t(p.dir==="out"?"qto":"qfrom")+'</label><select id="q-other">'+accs(f.other)+'</select>';
 h+='<label>'+t("qamt")+(f.acc?" ("+acur(f.acc)+")":"")+'</label><input id="q-amt" type="number" step="any" min="0" value="'+amt+'"><label>'+t("item")+'</label><input id="q-note" maxlength="120" value="'+esc(f.note)+'">';
@@ -479,13 +481,13 @@ if(n)h+='<div class="card"><div class="set"><span>📩 '+t("qwait")+" "+n+'</spa
 function vSms(){var A=window.AndroidApp,can=A&&A.smsAllowed,on=can&&A.smsAllowed();
 return'<div class="card"><h2>📩 '+t("qbank")+'</h2><div class="set"><span>'+t(can?(on?"qon":"qoff"):"qweb")+'</span>'+(can&&!on?'<button class="btn" data-a="qperm">'+t("qenable")+'</button>':"")+'</div><div class="fm"><label>'+t("qpaste")+'</label><textarea id="q-paste" rows="3" dir="ltr" style="width:100%;box-sizing:border-box"></textarea></div><div class="err">'+esc(ui.smsg||"")+'</div><button class="btn sec" data-a="qread">'+t("qreadb")+'</button></div>'}
 function smsPull(){var A=window.AndroidApp;if(!A||!A.smsList)return;var list;try{list=JSON.parse(A.smsList())}catch(e){return}
-var added=0;list.forEach(function(m){if(smsTake(m.sender,m.body)==="added")added++});
+var added=0;list.forEach(function(m){if(smsTake(m.sender,m.body,m.ts)==="added")added++});
 if(list.length){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){return}A.smsDone(JSON.stringify(list.map(function(m){return m.id})))}
 ui.sadd=(ui.sadd||0)+added;
 // never redraw over a form the user is filling in
 if(!ui.m&&!ui.sq)render()}
 window.onBankSms=smsPull;
-document.addEventListener("input",function(ev){var f=ui.sq,i=ev.target.id;if(!f)return;if(i==="q-amt")f.amt=ev.target.value;if(i==="q-note")f.note=ev.target.value});
+document.addEventListener("input",function(ev){var f=ui.sq,i=ev.target.id;if(!f)return;if(i==="q-amt")f.amt=ev.target.value;if(i==="q-note")f.note=ev.target.value;if(i==="q-date"&&ev.target.value){var x=S.smsQ.filter(function(q){return q.h===f.h})[0];if(x){x.p.date=ev.target.value;save()}}});
 document.addEventListener("change",function(ev){var f=ui.sq,i=ev.target.id;if(!f||!/^q-(ty|acc|other|cat)$/.test(i))return;var k=i.slice(2);f[k]=ev.target.value;if(k==="ty")f.cat="";f.err="";render()});
 render();
 smsPull();
