@@ -1,8 +1,12 @@
 package om.masroofati.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
@@ -23,16 +27,26 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-/** Shows the existing Masroofati page and gives it file open / save. */
+/** Shows the existing Masroofati page and gives it file open / save and bank messages. */
 public class MainActivity extends Activity {
     // fixed origin: the page's saved data belongs to it, so never change it
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/index.html";
     private static final int PICK = 1;
     private static final int SAVE = 2;
+    private static final int SMS = 3;
 
     private WebView web;
     private ValueCallback<Uri[]> picker;
+
+    // held in a field: Android keeps preference listeners only weakly
+    private final SharedPreferences.OnSharedPreferenceChangeListener newSms =
+            new SharedPreferences.OnSharedPreferenceChangeListener() {
+                @Override
+                public void onSharedPreferenceChanged(SharedPreferences p, String key) {
+                    tellPage();
+                }
+            };
 
     @Override
     protected void onCreate(Bundle state) {
@@ -86,6 +100,31 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
         setContentView(web);
         web.loadUrl(HOME);
+        getSharedPreferences(SmsReceiver.PREFS, Context.MODE_PRIVATE)
+                .registerOnSharedPreferenceChangeListener(newSms);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        tellPage();
+    }
+
+    private void tellPage() {
+        web.post(new Runnable() {
+            @Override
+            public void run() {
+                web.evaluateJavascript("window.onBankSms&&window.onBankSms()", null);
+            }
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        if (request != SMS) return;
+        if (results.length > 0 && results[0] != PackageManager.PERMISSION_GRANTED) toast(R.string.sms_denied);
+        // closes the settings window so that it shows the new state when reopened
+        web.evaluateJavascript("(function(){var b=document.querySelector('[data-a=\"sclose\"]');if(b)b.click()})()", null);
     }
 
     private File pending() {
@@ -93,6 +132,31 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface
+        public boolean smsAllowed() {
+            return checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED;
+        }
+
+        @JavascriptInterface
+        public void askSms() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    requestPermissions(new String[]{Manifest.permission.RECEIVE_SMS}, SMS);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String smsList() {
+            return SmsReceiver.list(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void smsDone(String ids) {
+            SmsReceiver.done(MainActivity.this, ids);
+        }
+
         @JavascriptInterface
         public void saveFile(final String name, final String type, String text) {
             try (OutputStream out = new FileOutputStream(pending())) {
