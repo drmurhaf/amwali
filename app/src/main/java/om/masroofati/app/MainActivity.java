@@ -2,13 +2,20 @@ package om.masroofati.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -26,6 +33,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 /** Shows the existing Masroofati page and gives it file open / save and bank messages. */
 public class MainActivity extends Activity {
@@ -35,9 +44,38 @@ public class MainActivity extends Activity {
     private static final int PICK = 1;
     private static final int SAVE = 2;
     private static final int SMS = 3;
+    // updates are taken only from this public repository's releases
+    private static final String UPDATE_FROM = "https://github.com/drmurhaf/masroofati-releases/releases/download/";
+    private static final String UPDATE_DONE = "om.masroofati.app.UPDATE_DONE";
 
     private WebView web;
     private ValueCallback<Uri[]> picker;
+    private volatile boolean updating;
+
+    // answer from the system installer for the update session
+    private final BroadcastReceiver updateDone = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            int status = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+            if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
+                if (confirm == null) {
+                    updateState("e", "inst");
+                    return;
+                }
+                confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    startActivity(confirm);
+                } catch (ActivityNotFoundException e) {
+                    updateState("e", "inst");
+                }
+            } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
+                updateState("e", "abort");
+            } else if (status != PackageInstaller.STATUS_SUCCESS) {
+                updateState("e", "inst");
+            }
+        }
+    };
 
     // held in a field: Android keeps preference listeners only weakly
     private final SharedPreferences.OnSharedPreferenceChangeListener newSms =
@@ -102,6 +140,15 @@ public class MainActivity extends Activity {
         web.loadUrl(HOME);
         getSharedPreferences(SmsReceiver.PREFS, Context.MODE_PRIVATE)
                 .registerOnSharedPreferenceChangeListener(newSms);
+        IntentFilter done = new IntentFilter(UPDATE_DONE);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(updateDone, done, Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(updateDone, done);
+    }
+
+    @Override
+    protected void onDestroy() {
+        unregisterReceiver(updateDone);
+        super.onDestroy();
     }
 
     @Override
@@ -125,6 +172,62 @@ public class MainActivity extends Activity {
         if (results.length > 0 && results[0] != PackageManager.PERMISSION_GRANTED) toast(R.string.sms_denied);
         // closes the settings window so that it shows the new state when reopened
         web.evaluateJavascript("(function(){var b=document.querySelector('[data-a=\"sclose\"]');if(b)b.click()})()", null);
+    }
+
+    private void updateState(final String state, final String value) {
+        web.post(new Runnable() {
+            @Override
+            public void run() {
+                web.evaluateJavascript("window.onUpdate&&window.onUpdate('" + state + "','" + value + "')", null);
+            }
+        });
+    }
+
+    /** Streams the new APK into an install session, then hands it to the system installer. */
+    private void downloadAndInstall(String url) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setInstanceFollowRedirects(true);
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(30000);
+        PackageInstaller.Session session = null;
+        boolean committed = false;
+        try {
+            if (c.getResponseCode() != HttpURLConnection.HTTP_OK) throw new IOException("HTTP " + c.getResponseCode());
+            long total = c.getContentLengthLong();
+            PackageInstaller installer = getPackageManager().getPackageInstaller();
+            PackageInstaller.SessionParams params =
+                    new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            params.setAppPackageName(getPackageName());
+            session = installer.openSession(installer.createSession(params));
+            try (InputStream in = c.getInputStream();
+                 OutputStream out = session.openWrite("masroofati.apk", 0, total > 0 ? total : -1)) {
+                byte[] buffer = new byte[65536];
+                long done = 0;
+                int shown = -1;
+                for (int n; (n = in.read(buffer)) > 0; ) {
+                    out.write(buffer, 0, n);
+                    done += n;
+                    int percent = total > 0 ? (int) (done * 100 / total) : 0;
+                    if (percent != shown) {
+                        shown = percent;
+                        updateState("p", String.valueOf(percent));
+                    }
+                }
+                session.fsync(out);
+            }
+            Intent answer = new Intent(UPDATE_DONE).setPackage(getPackageName());
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT
+                    | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0); // the installer adds its result
+            session.commit(PendingIntent.getBroadcast(this, 0, answer, flags).getIntentSender());
+            committed = true;
+            updateState("i", "");
+        } finally {
+            if (session != null) {
+                if (!committed) session.abandon();
+                session.close();
+            }
+            c.disconnect();
+        }
     }
 
     private File pending() {
@@ -155,6 +258,60 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void smsDone(String ids) {
             SmsReceiver.done(MainActivity.this, ids);
+        }
+
+        /** 0 for the test build, which must not replace itself with the real app. */
+        @JavascriptInterface
+        public int appVersion() {
+            if (getPackageName().endsWith(".test")) return 0;
+            try {
+                PackageInfo i = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return Build.VERSION.SDK_INT >= 28 ? (int) i.getLongVersionCode() : i.versionCode;
+            } catch (PackageManager.NameNotFoundException e) {
+                return 0;
+            }
+        }
+
+        @JavascriptInterface
+        public String appVersionName() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (PackageManager.NameNotFoundException e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void updInstall(final String url) {
+            if (url == null || !url.startsWith(UPDATE_FROM) || appVersion() == 0 || updating) return;
+            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    Uri.parse("package:" + getPackageName())));
+                        } catch (ActivityNotFoundException ignored) {
+                            // the message on the page still explains what to allow
+                        }
+                    }
+                });
+                updateState("e", "perm");
+                return;
+            }
+            updating = true;
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        downloadAndInstall(url);
+                    } catch (IOException | RuntimeException e) {
+                        updateState("e", "net");
+                    } finally {
+                        updating = false;
+                    }
+                }
+            }).start();
         }
 
         @JavascriptInterface

@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- used only to load the Tajawal font -->
+    <!-- used to load the Tajawal font and to check for and download app updates -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- installs a newer version of this app, only after the user confirms -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- bank messages: only newly received ones, nothing is sent anywhere -->
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
