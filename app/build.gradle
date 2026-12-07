@@ -1,0 +1,41 @@
+plugins { id "com.android.application" }
+
+def keystore = System.getenv("KEYSTORE_FILE")
+
+android {
+    namespace "om.masroofati.app"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "om.masroofati.app"
+        minSdk 24
+        targetSdk 34
+        versionCode((System.getenv("BUILD_NUMBER") ?: "1") as int)
+        versionName "1." + (System.getenv("BUILD_NUMBER") ?: "1")
+    }
+
+    signingConfigs {
+        if (keystore) {
+            release {
+                storeFile file(keystore)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias "masroofati"
+                keyPassword System.getenv("KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        // test build installs as a separate app, so it never touches the real app's data
+        debug { applicationIdSuffix ".test" }
+        release {
+            minifyEnabled false
+            if (keystore) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
