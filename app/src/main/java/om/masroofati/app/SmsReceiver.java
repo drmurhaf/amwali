@@ -26,6 +26,9 @@ public class SmsReceiver extends BroadcastReceiver {
                     + "|salary\\s+[A-Z]{3}\\s*[\\d,.]+\\s+credited\\s+to\\s+your\\s+account"
                     + "|is\\s+(debited\\s+from|credited\\s+to)\\s+your\\s+a/c"
                     + "|has\\s+transferred\\s+[A-Z]{3}\\s*[\\d,.]+\\s+to\\s+your"
+                    + "|you\\s+have\\s+sent\\s+[A-Z]{3}\\s*[\\d,.]+\\s+to\\s[\\s\\S]+?\\sfrom\\s+your\\s+a/c"
+                    + "|withdrawn\\s+from\\s+your\\s+a/c"
+                    + "|تم\\s+[إا]يداع[\\s\\S]+?حسابك"
                     + "|you\\s+have\\s+received\\s+[A-Z]{3}\\s*[\\d,.]+\\s+from\\s[\\s\\S]+?\\sin\\s+your\\s+a/c",
             Pattern.CASE_INSENSITIVE);
 
@@ -38,7 +41,8 @@ public class SmsReceiver extends BroadcastReceiver {
         for (SmsMessage part : parts) {
             if (part != null && part.getMessageBody() != null) body.append(part.getMessageBody());
         }
-        if (!BANK.matcher(body).find()) return;
+        // direction marks inside Arabic messages would break the match
+        if (!BANK.matcher(body.toString().replaceAll("[\\u200e\\u200f\\u061c\\u202a-\\u202e\\u2066-\\u2069]", "")).find()) return;
         add(context, parts[0].getOriginatingAddress(), body.toString());
     }
 
