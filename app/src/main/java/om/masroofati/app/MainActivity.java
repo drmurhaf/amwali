@@ -98,6 +98,17 @@ public class MainActivity extends Activity {
         });
 
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
+        Updater.listener = new Updater.Listener() {
+            @Override
+            public void onUpdate(final String json) {
+                web.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        web.evaluateJavascript("window.onUpdate&&window.onUpdate(" + json + ")", null);
+                    }
+                });
+            }
+        };
         setContentView(web);
         web.loadUrl(HOME);
         getSharedPreferences(SmsReceiver.PREFS, Context.MODE_PRIVATE)
@@ -132,6 +143,26 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface
+        public String appVersion() {
+            return "1." + Updater.installedBuild(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public boolean hasToken() {
+            return Updater.hasToken(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public boolean setToken(String token) {
+            return Updater.setToken(MainActivity.this, token);
+        }
+
+        @JavascriptInterface
+        public void update(boolean install) {
+            Updater.run(MainActivity.this, install);
+        }
+
         @JavascriptInterface
         public boolean smsAllowed() {
             return checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED;

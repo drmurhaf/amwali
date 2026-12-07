@@ -25,3 +25,14 @@
 
 ## نقل بياناتك
 في التطبيق الحالي: **الإعدادات ← حفظ نسخة**. ثم في تطبيق أندرويد: **الإعدادات ← استعادة**.
+
+## التحديث من داخل التطبيق
+كل بناء ناجح للنسخة الدائمة على `main` يُنشر في **Releases**.
+لأن المستودع خاص، يحتاج التطبيق مفتاح قراءة يُدخل مرة واحدة:
+
+1. GitHub ← **Settings** (للحساب) ← **Developer settings** ← **Personal access tokens** ← **Fine-grained tokens** ← **Generate new token**.
+2. **Repository access**: *Only select repositories* ← `masroofati`.
+3. **Permissions** ← *Repository permissions* ← **Contents: Read-only** فقط.
+4. انسخي المفتاح والصقيه في التطبيق: **الإعدادات ← التحديثات**.
+
+لا ترسلي المفتاح لأحد. عند انتهاء مدته أنشئي غيره.

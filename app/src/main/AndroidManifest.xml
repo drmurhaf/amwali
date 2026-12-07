@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- used only to load the Tajawal font -->
+    <!-- the Tajawal font, and checking GitHub for updates -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- in-app update; Android still asks before installing -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- bank messages: only newly received ones, nothing is sent anywhere -->
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
@@ -31,5 +33,8 @@
                 <action android:name="android.provider.Telephony.SMS_RECEIVED" />
             </intent-filter>
         </receiver>
+        <receiver
+            android:name="om.masroofati.app.Updater"
+            android:exported="false" />
     </application>
 </manifest>
