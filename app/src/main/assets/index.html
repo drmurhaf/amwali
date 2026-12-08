@@ -582,7 +582,7 @@ if(!silent){ui.upd=n;updDone();return}
 if(n.st!=="new"||busy())return;ui.upd=n;
 // never redraw while the user is typing; the bar appears on the next redraw
 var f=document.activeElement;if(!f||!/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))updDone()}).catch(function(){if(silent)return;ui.upd={st:"err",e:t("upnet")};updDone()})}
-function updBar(){var u=ui.upd;if(!u||!u.url||u.st==="none"||u.st==="busy")return"";return'<div class="card"><div class="set"><span>🔄 '+t("upbar")+' <b dir="ltr">'+esc(u.name)+'</b></span><button class="btn sm" data-a="upopen">'+t("upbarb")+'</button></div></div>'}
+function updBar(){var u=ui.upd;if(!u||!u.url||u.st==="none"||u.st==="busy")return"";return'<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:rgba(224,165,38,.18);border:1px solid #e0a526;font-size:12.5px"><span>🔄 '+t("upbar")+' <b dir="ltr">'+esc(u.name)+'</b></span><button class="btn sm" data-a="upopen" style="background:#e0a526;color:#231a02;padding:3px 12px;font-size:12px;flex:none">'+t("upbarb")+'</button></div>'}
 // checks when the app opens or comes back, at most every 10 minutes
 var updLast=0;
 function updAuto(){if(Date.now()-updLast<6e5||!(updVer()>0))return;updLast=Date.now();updCheck(true)}
