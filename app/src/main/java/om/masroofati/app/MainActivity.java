@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     private static final int PICK = 1;
     private static final int SAVE = 2;
     private static final int SMS = 3;
+    private static final int NOTIFY = 4;
     // updates are taken only from this public repository's releases
     private static final String UPDATE_FROM = "https://github.com/drmurhaf/masroofati/releases/download/";
     private static final String UPDATE_DONE = "om.masroofati.app.UPDATE_DONE";
@@ -143,6 +144,18 @@ public class MainActivity extends Activity {
         IntentFilter done = new IntentFilter(UPDATE_DONE);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(updateDone, done, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(updateDone, done);
+        UpdateJob.schedule(this);
+        askNotifications();
+    }
+
+    // Android 13 and later need permission for the new version notification; asked once
+    private void askNotifications() {
+        if (Build.VERSION.SDK_INT < 33 || UpdateJob.version(this) == 0
+                || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        SharedPreferences prefs = getSharedPreferences(UpdateJob.PREFS, Context.MODE_PRIVATE);
+        if (prefs.getBoolean("asked", false)) return;
+        prefs.edit().putBoolean("asked", true).apply();
+        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFY);
     }
 
     @Override
@@ -162,6 +175,7 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 web.evaluateJavascript("window.onBankSms&&window.onBankSms()", null);
+                web.evaluateJavascript("window.onAppResume&&window.onAppResume()", null);
             }
         });
     }
