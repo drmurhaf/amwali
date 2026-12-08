@@ -42,5 +42,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$BUILD_NUMBER" masroofati.apk --target "$GITHUB_SHA" --title "1.$BUILD_NUMBER" --notes "" --latest \
+          # the commit message is what the app shows as "what's new"; technical trailer lines are removed
+          git log -1 --pretty=%B \
+            | sed -E -e '/^(Co-Authored-By|Claude-Session|Signed-off-by):/Id' -e 's/\[release\]//Ig' -e 's/[[:space:]]+$//' \
+            | sed -e '/./,$!d' > release-notes.txt
+          gh release create "v$BUILD_NUMBER" masroofati.apk --target "$GITHUB_SHA" --title "1.$BUILD_NUMBER" --notes-file release-notes.txt --latest \
             || gh release upload "v$BUILD_NUMBER" masroofati.apk --clobber
