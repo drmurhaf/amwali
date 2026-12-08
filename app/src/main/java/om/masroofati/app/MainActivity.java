@@ -314,6 +314,24 @@ public class MainActivity extends Activity {
             }).start();
         }
 
+        /** Opens the phone's share list with the download link. */
+        @JavascriptInterface
+        public void shareApp(final String text) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    send.putExtra(Intent.EXTRA_TEXT, text);
+                    try {
+                        startActivity(Intent.createChooser(send, null));
+                    } catch (ActivityNotFoundException ignored) {
+                        // the link is also shown on the page
+                    }
+                }
+            });
+        }
+
         @JavascriptInterface
         public void saveFile(final String name, final String type, String text) {
             try (OutputStream out = new FileOutputStream(pending())) {
