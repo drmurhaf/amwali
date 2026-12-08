@@ -137,6 +137,7 @@ input.sq{width:100%;background:var(--bg);border:1px solid var(--br);border-radiu
 .ah{display:flex;align-items:center;gap:8px;flex:1;border:0;background:transparent;color:var(--tx);cursor:pointer;padding:0;text-align:start}.ah h2{margin:0}.ah i{font-style:normal;color:var(--mu)}
 .top{flex-wrap:wrap}.top h1{flex:1}.ics{display:flex;gap:6px;order:2}.mo{order:3}.ics .ib{background:var(--sf);border:1px solid var(--br)}
 @media(min-width:640px){.mo{order:2}.ics{order:3}}
+.top{flex-direction:column;align-items:stretch;gap:6px}.top .tr{display:flex;align-items:center;justify-content:space-between;gap:8px}.top .tr h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top h1.g{font-size:18px}.top .ics,.top .mo{flex:none}.top .dt{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--mu)}
 .md.wide{max-width:760px;animation:none;background:var(--bg);min-height:50vh}
 .md.wide .ch{margin-bottom:12px}
 .hd{border:0;background:transparent;color:var(--mu);cursor:grab;touch-action:none;font-size:20px;padding:4px 2px;user-select:none;-webkit-user-select:none;flex:none}
@@ -371,12 +372,12 @@ var mo='<div class="mo"><button class="ib" data-a="pm" aria-label="prev">'+(S.la
 var ics='<div class="ics"><button class="ib" data-a="sh" data-v="bud" aria-label="'+t("budget")+'">🎯</button><button class="ib" data-a="sh" data-v="rep" aria-label="'+t("rep")+'">📊</button><button class="ib" data-a="sh" data-v="set" aria-label="'+t("set")+'">⚙️</button></div>';
 var fo=document.activeElement&&document.activeElement.id,pos=document.activeElement&&document.activeElement.selectionStart;
 var sw=document.querySelector(".md.wide"),sy=sw?sw.scrollTop:0;
-$("app").innerHTML='<div class="top"><h1>💰 '+(greet()||t("app"))+dtl()+'</h1>'+ics+mo+'</div>'+smsBar()+updBar()+vDash()+'<button class="fab" data-a="add" aria-label="'+t("add")+'">+</button>'+sheet()+modal()+smsModal();
+$("app").innerHTML='<div class="top"><div class="tr"><h1'+(greet()?' class="g"':'')+'>💰 '+(greet()||t("app"))+'</h1>'+ics+'</div><div class="tr">'+dtl()+mo+'</div></div>'+smsBar()+updBar()+vDash()+'<button class="fab" data-a="add" aria-label="'+t("add")+'">+</button>'+sheet()+modal()+smsModal();
 var sw2=document.querySelector(".md.wide");if(sw2&&sy)sw2.scrollTop=sy;
 if(fo==="q"){var q=$("q");q.focus();try{q.setSelectionRange(pos,pos)}catch(e){}}}
 function greet(){var n=String(S.uname||"").trim().split(/\s+/)[0];if(!n)return"";var am=new Date().getHours()<12,ar=S.lang==="ar";return(ar?(am?"صباح الخير":"مساء الخير")+" يا ":(am?"Good morning, ":"Good evening, "))+esc(n)}
 // today's date, shown small next to the title on the same line
-function dtl(){return'<span style="display:inline-block;white-space:nowrap;font-size:13px;font-weight:600;color:var(--mu);margin-inline-start:8px;vertical-align:middle">'+new Date().toLocaleDateString(S.lang==="ar"?"ar-u-nu-latn":"en-US",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'</span>'}
+function dtl(){return'<span class="dt">'+new Date().toLocaleDateString(S.lang==="ar"?"ar-u-nu-latn":"en-US",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'</span>'}
 function $(i){return document.getElementById(i)}
 
 function saveAs(name,type,txt){if(window.AndroidApp){window.AndroidApp.saveFile(name,type,txt);return}var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
