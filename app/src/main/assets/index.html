@@ -39,6 +39,7 @@ button,input,select{font:inherit;color:inherit}
 .st span{display:block;color:var(--mu);font-size:12.5px}
 .st b{font-size:18px;font-weight:800}
 .st b small{font-size:11px;font-weight:500;color:var(--mu);margin-inline-start:3px}
+.g4.g4m{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}.g4m .st{padding:7px 4px;border-radius:12px;text-align:center;min-width:0}.g4m .st{display:flex;flex-direction:column;justify-content:space-between;gap:2px}.g4m .st span{font-size:10.5px;line-height:1.25}.g4m .st b{display:block;font-size:12.5px;white-space:nowrap;letter-spacing:-.2px;direction:ltr;unicode-bidi:isolate}.g4m .st b small{display:none}
 .pos{color:var(--ok)}.neg{color:var(--dg)}
 .cols{display:grid;gap:14px}
 @media(min-width:760px){.g4{grid-template-columns:repeat(4,1fr)}.cols{grid-template-columns:1fr 1fr}body{padding-bottom:90px}}
@@ -81,7 +82,11 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--pr);outlin
 .bac span{color:var(--mu);font-size:12.5px;overflow-wrap:anywhere}
 .bac b{font-size:16px;font-weight:800}
 .bac small.bom{color:var(--mu);font-size:11.5px}
-.rm{flex:1;min-width:0}.rm b{display:block;font-weight:700;overflow-wrap:anywhere}.rm span{font-size:12.5px;color:var(--mu)}
+.rm{flex:1;min-width:0}.rm b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.tr{display:grid;grid-template-columns:42px minmax(0,1fr) auto;grid-template-areas:"i t a" "i s k";column-gap:12px;row-gap:2px}
+.row.tr .ci{grid-area:i;align-self:center}.row.tr .rm{display:contents}.row.tr .rm b{grid-area:t;align-self:end}.row.tr .rm span{grid-area:s;align-self:start;padding-top:2px}
+.row.tr .ra{grid-area:a;align-self:end;text-align:end}.row.tr .rk{grid-area:k;display:flex;justify-content:flex-end;align-self:start;margin:-4px -6px 0}
+.ra.tf{text-align:end;line-height:1.35}.dt{white-space:nowrap}.ra.tf small{display:block;font-weight:600;font-size:12px;color:var(--mu)}.rm span{font-size:12.5px;color:var(--mu)}
 .ra{font-weight:800;white-space:nowrap}
 .btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--pr);color:#fff}
 .btn.sec{background:var(--pr2);color:var(--pr)}.btn.dg{background:var(--dg);color:#fff}
@@ -226,14 +231,18 @@ else if(vw==="c")h+='<button class="bpl'+st+'"'+at+'><span>'+esc(a.name)+'</span
 else if(vw!=="t")h+='<button class="bac'+st+'"'+at+'><span>🏦 '+esc(a.name)+'</span>'+am+eq+'</button>'});
 var sw='<div class="seg sm">'+[["g","▦"],["l","☰"],["c","⇆"],["t","Σ"]].map(function(o){return'<button data-a="bview" data-v="'+o[0]+'" class="'+(vw===o[0]?"on":"")+'" aria-label="'+t("bv"+o[0])+'" title="'+t("bv"+o[0])+'">'+o[1]+'</button>'}).join("")+'</div>';
 return'<div class="card"><div class="ch"><h2>💳 '+t("accbal")+'</h2>'+sw+'</div><div class="btl'+(vw==="t"?" big":"")+'">'+t("btot")+' '+M(tot,tot<0?"neg":"")+'</div>'+(vw==="t"?"":'<div class="'+(vw==="l"?"bli":vw==="c"?"bch":"bgr")+'">'+h+'</div>'+(nh?'<button class="btn sec sm" style="margin-top:10px" data-a="bhid">'+(ui.bh?"🙈 "+t("bhide"):"👁️ "+t("bshow"))+" ("+nh+')</button>':""))+'</div>'}
-function vDash(){return vBal()+vDash0()+panel()+vTx()}
-function vDash0(){var s=stats(ui.ym),rem=s.bud-s.sp,pct=s.bud>0?Math.min(100,s.sp/s.bud*100):0,ov=s.bud>0&&s.sp>s.bud;
-var h='<div class="card hero"><div class="lbl">'+t("left")+'</div><div class="big">'+(s.bud>0?fmt(rem):"—")+'<small>'+t("cur")+'</small></div>'+
+function vDash(){return vStats()+vBal()+vDash0()+panel()+vTx()}
+// budget page (opened from the header, next to reports) for the month shown
+function vBud(){var s=stats(ui.ym),rem=s.bud-s.sp,pct=s.bud>0?Math.min(100,s.sp/s.bud*100):0,ov=s.bud>0&&s.sp>s.bud;
+return '<div class="card hero"><div class="lbl">'+t("left")+'</div><div class="big">'+(s.bud>0?fmt(rem):"—")+'<small>'+t("cur")+'</small></div>'+
 '<div class="pb'+(ov?" over":"")+'"><i style="width:'+pct+'%"></i></div><div class="lbl">'+(s.bud>0?(ov?t("over")+" "+fmt(-rem)+" "+t("cur"):Math.round(s.sp/s.bud*100)+"% "+t("used")+" · "+fmt(s.sp)+" "+t("of")+" "+fmt(s.bud)):"")+
-'</div><div style="margin-top:10px"><button class="btn sm" style="background:rgba(255,255,255,.2)" data-a="cfg">'+t("setb")+'</button></div></div>';
-var sv=s.inc-s.sp,ts=totalSaved();
-h+='<div class="g4"><div class="st"><span>'+t("income")+'</span>'+M(s.inc)+'</div><div class="st"><span>'+t("spent")+'</span>'+M(s.sp,"neg")+'</div>'+
-'<div class="st"><span>'+t("saved")+'</span>'+M(sv,sv>=0?"pos":"neg")+'</div><div class="st"><span>'+t("tsaved")+'</span>'+M(ts,ts>=0?"pos":"neg")+'</div></div>';
+'</div><div style="margin-top:10px"><button class="btn sm" style="background:rgba(255,255,255,.2)" data-a="cfg">'+t("setb")+'</button></div></div>'}
+// month summary in one compact row at the top of the page
+function vStats(){var s=stats(ui.ym),sv=s.inc-s.sp,ts=totalSaved();
+return'<div class="g4 g4m"><div class="st"><span>'+t("income")+'</span>'+M(s.inc)+'</div><div class="st"><span>'+t("spent")+'</span>'+M(s.sp,"neg")+'</div>'+
+'<div class="st"><span>'+t("saved")+'</span>'+M(sv,sv>=0?"pos":"neg")+'</div><div class="st"><span>'+t("tsaved")+'</span>'+M(ts,ts>=0?"pos":"neg")+'</div></div>'}
+function vDash0(){var s=stats(ui.ym);
+var h="";
 if(!s.l.length&&!S.exp.some(function(e){return e.date.slice(0,7)===ui.ym&&(e.type||"x")==="i"}))return h+'<div class="card empty">'+t("nodata")+'</div>';
 var ents=allC().filter(function(c){return s.bc[c[0]]}).map(function(c){return[c,s.bc[c[0]]]}).sort(function(a,b){return b[1]-a[1]});
 var cd=cardData(),ty=ui.ct,off=0,circ="",sel=ui.sel&&cd.ents.some(function(x){return x.id===ui.sel})?ui.sel:null;
@@ -253,9 +262,9 @@ return h+'<div class="cols"><div class="card"><div class="ch"><h2>'+t(ui.ct==="i
 '<div class="g4" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><div class="st"><span>'+t("top")+'</span><b>'+topH+'</b></div><div class="st"><span>'+t("avg")+'</span>'+M(s.sp/(S.exp.length&&ui.ym===today().slice(0,7)?+today().slice(8):nd))+'</div></div></div></div>'}
 
 function row(e){var ty=e.type||"x",a=ea(e),cu=acur(a),ic,ti,sb,am;
-if(ty==="t"){ic='<div class="ci" style="background:var(--pr2)">🔁</div>';ti=esc(e.note||t("trf"));sb=esc(accN(a))+" → "+esc(accN(e.to))+" · "+e.date;am=fmtc(e.amount,cu)+" "+cu+(acur(e.to)!==cu?" → "+fmtc(e.amt2,acur(e.to))+" "+acur(e.to):"")}
-else{var c=cinfo(e.cat);ic=ty==="i"?'<div class="ci" style="background:var(--pr2)">'+(e.cat?c[1]:"💵")+'</div>':'<div class="ci" style="background:'+c[2]+'26">'+c[1]+'</div>';ti=esc(e.note||(e.cat?full(e.cat):t("ti")));sb=(ty==="i"?t("ti")+(e.cat?" · "+esc(full(e.cat)):""):esc(full(e.cat)))+" · "+esc(accN(a))+" · "+e.date;am=(ty==="i"?"+":"−")+fmtc(e.amount,cu)+" "+cu}
-return'<div class="row">'+ic+'<div class="rm"><b>'+ti+'</b><span>'+sb+'</span></div><div class="ra '+(ty==="i"?"in":ty==="t"?"tf":"ex")+'">'+am+'</div><button class="ib" data-a="edit" data-id="'+e.id+'" aria-label="'+t("edit")+'">✏️</button><button class="ib" data-a="delq" data-id="'+e.id+'" aria-label="'+t("del")+'">🗑️</button></div>'}
+if(ty==="t"){ic='<div class="ci" style="background:var(--pr2)">🔁</div>';ti=esc(e.note||t("trf"));sb=esc(accN(a))+" → "+esc(accN(e.to))+" · "+'<bdi class="dt">'+e.date+"</bdi>";am=fmtc(e.amount,cu)+" "+cu+(acur(e.to)!==cu?"<small>→ "+fmtc(e.amt2,acur(e.to))+" "+acur(e.to)+"</small>":"")}
+else{var c=cinfo(e.cat);ic=ty==="i"?'<div class="ci" style="background:var(--pr2)">'+(e.cat?c[1]:"💵")+'</div>':'<div class="ci" style="background:'+c[2]+'26">'+c[1]+'</div>';ti=esc(e.note||(e.cat?full(e.cat):t("ti")));sb=(ty==="i"?t("ti")+(e.cat?" · "+esc(full(e.cat)):""):esc(full(e.cat)))+" · "+esc(accN(a))+" · "+'<bdi class="dt">'+e.date+"</bdi>";am=(ty==="i"?"+":"−")+fmtc(e.amount,cu)+" "+cu}
+return'<div class="row tr">'+ic+'<div class="rm"><b title="'+ti+'">'+ti+'</b><span>'+sb+'</span></div><div class="ra '+(ty==="i"?"in":ty==="t"?"tf":"ex")+'"><bdi dir="ltr">'+am+'</bdi></div><div class="rk"><button class="ib" data-a="edit" data-id="'+e.id+'" aria-label="'+t("edit")+'">✏️</button><button class="ib" data-a="delq" data-id="'+e.id+'" aria-label="'+t("del")+'">🗑️</button></div></div>'}
 function vTx(){var q=ui.q.trim().toLowerCase(),tf=ui.tf||"all",tp=ui.tp||"m",cur=today().slice(0,7),from="";
 // period: m = the month shown above, 7/30 = last days including today, all = everything (search always looks at all)
 if(tp==="7"||tp==="30"){var fd=new Date();fd.setDate(fd.getDate()-(+tp-1));from=new Date(fd-fd.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
@@ -334,7 +343,7 @@ var st=function(k,v){return'<div class="st"><span>'+t(k)+'</span><b>'+v+'</b></d
 return'<div class="card" id="pnl"><div style="text-align:end;margin:-6px 0 2px"><button class="ib" data-a="pclose" aria-label="'+t("cancel")+'">✕</button></div>'+
 (l.length?l.map(row).join(""):'<div class="empty">'+t("nodata")+'</div>')+'</div>'}
 function render(){render0();if(ui.scr){var sc=ui.scr;ui.scr=0;var pe=$(sc==="tx"?"txl":"pnl");if(pe&&pe.scrollIntoView)pe.scrollIntoView({block:"nearest"})}}
-function sheet(){var k=ui.sh;if(!k)return"";return'<div class="ov" data-a="sovl"><div class="md wide" role="dialog" aria-modal="true"><div class="ch"><h3 style="margin:0">'+(k==="rep"?"📊 "+t("rep"):"⚙️ "+t("set"))+'</h3><button class="ib" data-a="sclose" aria-label="'+t("cancel")+'">✕</button></div>'+(k==="rep"?vRep():vSet())+'</div></div>'}
+function sheet(){var k=ui.sh;if(!k)return"";return'<div class="ov" data-a="sovl"><div class="md wide" role="dialog" aria-modal="true"><div class="ch"><h3 style="margin:0">'+(k==="rep"?"📊 "+t("rep"):k==="bud"?"🎯 "+t("budget")+" · "+mname(ui.ym):"⚙️ "+t("set"))+'</h3><button class="ib" data-a="sclose" aria-label="'+t("cancel")+'">✕</button></div>'+(k==="rep"?vRep():k==="bud"?vBud():vSet())+'</div></div>'}
 // month picker: the current month pinned on top, then every month by year back to the first month with data (at least 12)
 function monthSel(){var cur=today().slice(0,7),ms=allMonths(),first=shift(cur,-11),y="",h="",ln=S.lang==="ar"?"ar-u-nu-latn":"en-US";
 ms.forEach(function(m){if(m<first)first=m});
@@ -344,7 +353,7 @@ return'<select id="ymsel" class="mos" aria-label="'+t("pickm")+'"><option value=
 function render0(){var r=document.documentElement;r.lang=S.lang;r.dir=S.lang==="ar"?"rtl":"ltr";
 if(S.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme);document.title=t("app");
 var mo='<div class="mo"><button class="ib" data-a="pm" aria-label="prev">'+(S.lang==="ar"?"›":"‹")+'</button>'+monthSel()+'<button class="ib" data-a="nm" aria-label="next"'+(ui.ym>=today().slice(0,7)?" disabled":"")+'>'+(S.lang==="ar"?"‹":"›")+'</button></div>';
-var ics='<div class="ics"><button class="ib" data-a="sh" data-v="rep" aria-label="'+t("rep")+'">📊</button><button class="ib" data-a="sh" data-v="set" aria-label="'+t("set")+'">⚙️</button></div>';
+var ics='<div class="ics"><button class="ib" data-a="sh" data-v="bud" aria-label="'+t("budget")+'">🎯</button><button class="ib" data-a="sh" data-v="rep" aria-label="'+t("rep")+'">📊</button><button class="ib" data-a="sh" data-v="set" aria-label="'+t("set")+'">⚙️</button></div>';
 var fo=document.activeElement&&document.activeElement.id,pos=document.activeElement&&document.activeElement.selectionStart;
 var sw=document.querySelector(".md.wide"),sy=sw?sw.scrollTop:0;
 $("app").innerHTML='<div class="top"><h1>💰 '+t("app")+'</h1>'+ics+mo+'</div>'+smsBar()+vDash()+'<button class="fab" data-a="add" aria-label="'+t("add")+'">+</button>'+sheet()+modal()+smsModal();
