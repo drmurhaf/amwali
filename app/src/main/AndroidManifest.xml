@@ -4,6 +4,9 @@
     <!-- used to load the Tajawal font and to check for and download app updates -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Android 14 requires it for a background job that waits for a network -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <!-- installs a newer version of this app, only after the user confirms -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 

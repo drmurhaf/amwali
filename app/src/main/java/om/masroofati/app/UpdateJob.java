@@ -15,6 +15,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -38,6 +39,15 @@ public class UpdateJob extends JobService {
     private static final String LATEST = "https://api.github.com/repos/drmurhaf/masroofati/releases/latest";
 
     static void schedule(Context context) {
+        try {
+            plan(context);
+        } catch (RuntimeException e) {
+            // the background check is optional: it must never stop the app from opening
+            Log.w("UpdateJob", "could not schedule the update check", e);
+        }
+    }
+
+    private static void plan(Context context) {
         int current = version(context);
         if (current == 0) return;
         // a notification about the version that is now installed is out of date
