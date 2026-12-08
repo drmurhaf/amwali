@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
     private static final int SAVE = 2;
     private static final int SMS = 3;
     // updates are taken only from this public repository's releases
-    private static final String UPDATE_FROM = "https://github.com/drmurhaf/masroofati-releases/releases/download/";
+    private static final String UPDATE_FROM = "https://github.com/drmurhaf/masroofati/releases/download/";
     private static final String UPDATE_DONE = "om.masroofati.app.UPDATE_DONE";
 
     private WebView web;
