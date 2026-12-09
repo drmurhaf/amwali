@@ -508,7 +508,7 @@ case"lang":S.lang=d.v;save();break;case"bcp":ui.bcp=!ui.bcp;ui.bcq="";if(ui.bcp)
 default:return}
 render()}
 
-var ICO={medicare:"💊",household:"💡",personal_care:"🧴",food:"🍽️",shopping:"🛍️",automobile:"🚗",donation:"🤲",groceries:"🛒",accommodation:"🏠",utilities:"💡",gift_given:"🎁",gift_received:"🎁",entertainment:"🎮",alert:"⚠️",self_improvement:"📚"};
+var ICO={medicare:"💊",household:"💡",personal_care:"🧴",food:"🍽️",shopping:"🛍️",automobile:"🚗",donation:"🤲",groceries:"🛒",accommodation:"🏠",utilities:"💡",gift_given:"🎁",gift_received:"🎁",entertainment:"🎮",alert:"⚠️",self_improvement:"📚",income:"💰"};
 function hexdec(l){var s=l.split("").reverse().join("");if(s.length%2)s=s.slice(1);var b=new Uint8Array(s.length/2);for(var k=0;k<b.length;k++)b[k]=parseInt(s.substr(2*k,2),16);return new TextDecoder("utf-8").decode(b)}
 function psql(l){var m=/^INSERT INTO (\w+)\((.*?)\)\s*VALUES\((.*)\)\s*$/s.exec(l);if(!m)return null;var cols=m[2].split(",").map(function(c){return c.trim()}),v=m[3],n=v.length,vals=[],i=0;
 while(i<n){while(i<n&&(v[i]===" "||v[i]===","))i++;if(i>=n)break;if(v[i]==="'"){var j=i+1,x="";while(j<n){if(v[j]==="'"){if(v[j+1]==="'"){x+="'";j+=2;continue}break}x+=v[j++]}vals.push(x);i=j+1}else{var q=i;while(q<n&&v[q]!==",")q++;vals.push(v.slice(i,q).trim());i=q}}
@@ -523,19 +523,27 @@ var xa=function(){if(!am.mext){am.mext="mext";acc.push({id:"mext",name:"تحوي
 var mn=Infinity;R.tran.forEach(function(t){var m=+t.tran_date;if(ok(t)&&parseFloat(t.amount)&&m>=9.4e11&&m<mn)mn=m});if(mn===Infinity)mn=Date.now();
 R.tran.forEach(function(t){if(ok(t)&&t.transfer_account_id&&parseFloat(t.amount)>0){var k=t.account_id+"|"+t.transfer_account_id+"|"+t.tran_date;(pos[k]=pos[k]||[]).push({a:parseFloat(t.amount),t:t})}});
 R.tran.forEach(function(t){if(!ok(t))return;var a=parseFloat(t.amount),ms=+t.tran_date;if(!a)return;if(!(ms>=9.4e11))ms=mn;var d=new Date(ms),ds=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),ac=am[t.account_id];
-if(!ac){ac="mx";if(!am.mx){am.mx=1;acc.push({id:"mx",name:"—",cur:"OMR",open:0,src:1,hid:1})}}
+if(!ac)return;
 if(t.transfer_account_id){if(a>0)return;var to=am[t.transfer_account_id]||xa();var p=pos[t.transfer_account_id+"|"+t.account_id+"|"+t.tran_date];it.push({ty:"t",acc:ac,to:to,a:-a,a2:p&&p.length?p.shift().a:-a,date:ds,note:t.title||"",u:t.uuid});ntr++;return}
 var c=cat[t.category_id]||{name:"",type:"E"};if(/^Transfer/.test(c.name)){it.push(a<0?{ty:"t",acc:ac,to:xa(),a:-a,a2:-a,date:ds,note:t.title||"",u:t.uuid}:{ty:"t",acc:xa(),to:ac,a:a,a2:a,date:ds,note:t.title||"",u:t.uuid});ntr++;return}
 it.push({ty:a<0?"x":"i",acc:ac,a:Math.abs(a),date:ds,note:(t.title||"")+(t.remarks?" — "+t.remarks:""),c:c,u:t.uuid});if(a<0)ne++;else ni++});
 Object.keys(pos).forEach(function(k){pos[k].forEach(function(q){var t=q.t,ms=+t.tran_date,ac=am[t.account_id];if(!ac)return;if(!(ms>=9.4e11))ms=mn;var d=new Date(ms);it.push({ty:"t",acc:xa(),to:ac,a:q.a,a2:q.a,date:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),note:t.title||"",u:t.uuid});ntr++})});
-var bud=R.budget[0]&&R.budget[0].currency==="OMR"?parseFloat(R.budget[0].amount)||0:0;return{acc:acc,it:it,cur:Object.keys(cur),ne:ne,ni:ni,ntr:ntr,bud:bud}}
+var bud=R.budget[0]&&R.budget[0].currency==="OMR"?parseFloat(R.budget[0].amount)||0:0;return{acc:acc,it:it,cur:Object.keys(cur),ne:ne,ni:ni,ntr:ntr,bud:bud,cat:cat}}
 function doImport(){var I=ui.m.I;I.cur.forEach(function(c){var e=$("r-"+c),v=e?parseFloat(e.value):0;if(v>0&&c!==S.base&&v!==rb(c))S.rates[c]=v*rate(S.base)});
 S.exp=S.exp.filter(function(e){return!e.src});S.acc=S.acc.filter(function(a){return!a.src});
 var used={};S.exp.forEach(function(e){used[ea(e)]=1});S.acc=S.acc.filter(function(a){return used[a.id]||a.open||a.id!=="a1"});
 I.acc.forEach(function(a){S.acc.push(Object.assign({},a))});
-var byName={},pal=["#0f6b5c","#e0a526","#3b82c4","#d9534f","#9b59b6","#e07a9b","#2aa6a6","#7a8c2e","#c2410c","#5b6bd6"],nc=0,base=Date.now()*1000,ms={};S.cats.forEach(function(c){if(!c.par)byName[c.name]=c.id});
+var pal=["#0f6b5c","#e0a526","#3b82c4","#d9534f","#9b59b6","#e07a9b","#2aa6a6","#7a8c2e","#c2410c","#5b6bd6"],nc=0,base=Date.now()*1000,ms={},cm={},cx=0;
+/* Expense IQ categories -> Amwali: main + sub categories, expense and income, matched by name+parent so re-import never duplicates */
+var cc=function(h){h=(h||"").replace(/^#/,"");return /^[0-9a-f]{8}$/i.test(h)?"#"+h.slice(2):/^[0-9a-f]{6}$/i.test(h)?"#"+h:""};
+var ens=function(c,k){var key=k+c.uuid;if(cm[key])return cm[key];var arr=k==="i"?S.icats:S.cats,p=I.cat[c.parent_id];for(var g=0;p&&I.cat[p.parent_id]&&g<5;g++)p=I.cat[p.parent_id];if(p===c)p=null;
+var pid=p?ens(p,k):"",nm=(c.name||"").trim()||"أخرى",e=arr.filter(function(z){return z.name===nm&&(z.par||"")===pid})[0];
+if(!e&&pid)e=arr.filter(function(z){return z.name===nm&&!z.par&&z.id!==pid&&!arr.some(function(y){return y.par===z.id})})[0],e&&(e.par=pid);
+if(e)return cm[key]=e.id;var id;do{cx++;id=(k==="i"?"ni":"c")+cx}while(arr.some(function(z){return z.id===id}));
+e={id:id,name:nm,icon:ICO[c.icon]||(p&&ICO[p.icon])||"🏷️",color:cc(c.color)||pal[nc%pal.length]};if(pid)e.par=pid;nc++;arr.push(e);return cm[key]=id};
+Object.keys(I.cat).forEach(function(u){var c=I.cat[u];if(!/^Transfer/.test(c.name||""))ens(c,c.type==="I"?"i":"x")});
 I.it.forEach(function(x,i){var o={id:base+i,type:x.ty,acc:x.acc,amount:x.a,note:(x.note||"").slice(0,120),date:x.date,src:x.u};
-if(x.ty==="t"){o.to=x.to;o.amt2=x.a2}else if(x.ty==="x"){var nm=(x.c.name||"").trim()||"أخرى",id=byName[nm];if(!id){var cx=S.cats.length+1;while(S.cats.some(function(c){return c.id==="c"+cx}))cx++;id="c"+cx;byName[nm]=id;var col=/^[0-9a-f]{8}$/i.test(x.c.color||"")?"#"+x.c.color.slice(2):pal[nc%pal.length];nc++;S.cats.push({id:id,name:nm,icon:ICO[x.c.icon]||"🏷️",color:col})}o.cat=id}
+if(x.ty==="t"){o.to=x.to;o.amt2=x.a2}else if(x.ty==="x"){o.cat=ens(x.c.uuid?x.c:{uuid:"_"+((x.c.name||"").trim()||"أخرى"),name:x.c.name,parent_id:"",type:"E"},"x")}else if(x.ty==="i"&&x.c.uuid&&x.c.type==="I"){o.cat=ens(x.c,"i")}
 S.exp.push(o);ms[x.date.slice(0,7)]=1});
 S.exp.forEach(function(e){ms[e.date.slice(0,7)]=1});
 Object.keys(S.cfg).forEach(function(k){S.cfg[k].income=0});Object.keys(ms).forEach(function(k){var o=S.cfg[k]||{};S.cfg[k]={income:0,budget:o.budget||I.bud||0};if(o.budget&&o.cur)S.cfg[k].cur=o.cur});
