@@ -153,6 +153,8 @@ input.sq{width:100%;background:var(--bg);border:1px solid var(--br);border-radiu
 @media(prefers-reduced-motion:reduce){#splash .sp{animation:none}#splash{transition:none}}
 .md.wide{max-width:760px;animation:none;background:var(--bg);min-height:50vh}
 .md.wide .ch{margin-bottom:12px}
+/* while a full sheet is open only the sheet scrolls, never the page behind it */
+html.lock,html.lock body{overflow:hidden}.md.wide{overscroll-behavior:contain}
 .hd{border:0;background:transparent;color:var(--mu);cursor:grab;touch-action:none;font-size:20px;padding:4px 2px;user-select:none;-webkit-user-select:none;flex:none}
 .row.lift{position:relative;z-index:3;background:var(--sf);box-shadow:0 6px 18px rgba(0,0,0,.22);border-radius:12px}
 .row.acr{display:grid;grid-template-columns:auto 42px minmax(0,1fr);column-gap:10px;align-items:center}.ab{min-width:0}.an{display:block;font-weight:700;white-space:normal;overflow-wrap:break-word;word-break:normal}.al{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}.ak{display:flex;flex:none}
@@ -419,6 +421,7 @@ var list=[];for(var m=shift(cur,-1);m>=first;m=shift(m,-1))list.push(m);if(ui.ym
 list.forEach(function(m){var yr=m.slice(0,4);if(yr!==y){h+=(y?"</optgroup>":"")+'<optgroup label="'+yr+'">';y=yr}var p=m.split("-");h+='<option value="'+m+'"'+(m===ui.ym?" selected":"")+'>'+new Date(+p[0],+p[1]-1,1).toLocaleDateString(ln,{month:"long"})+(ms.indexOf(m)>-1?" •":"")+'</option>'});
 return'<select id="ymsel" class="mos" aria-label="'+t("pickm")+'"><option value="'+cur+'"'+(ui.ym===cur?" selected":"")+'>📌 '+mname(cur)+'</option>'+h+(y?"</optgroup>":"")+'</select>'}
 function render0(){var r=document.documentElement;r.lang=S.lang;r.dir=S.lang==="ar"?"rtl":"ltr";
+r.classList.toggle("lock",!!ui.sh);
 if(S.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme);document.title=t("app");
 var mo='<div class="mo"><button class="ib" data-a="pm" aria-label="prev">'+(S.lang==="ar"?"›":"‹")+'</button>'+monthSel()+'<button class="ib" data-a="nm" aria-label="next"'+(ui.ym>=today().slice(0,7)?" disabled":"")+'>'+(S.lang==="ar"?"‹":"›")+'</button></div>';
 var ics='<div class="ics"><button class="ib" data-a="sh" data-v="bud" aria-label="'+t("budget")+'">🎯</button><button class="ib" data-a="sh" data-v="rep" aria-label="'+t("rep")+'">📊</button><button class="ib" data-a="sh" data-v="set" aria-label="'+t("set")+'">'+gear()+'</button></div>';
