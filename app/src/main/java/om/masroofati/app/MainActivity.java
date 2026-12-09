@@ -36,7 +36,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-/** Shows the existing Masroofati page and gives it file open / save and bank messages. */
+/** Shows the existing Amwali page and gives it file open / save and bank messages. */
 public class MainActivity extends Activity {
     // fixed origin: the page's saved data belongs to it, so never change it
     private static final String HOST = "appassets.androidplatform.net";
@@ -46,7 +46,9 @@ public class MainActivity extends Activity {
     private static final int SMS = 3;
     private static final int NOTIFY = 4;
     // updates are taken only from this public repository's releases
-    private static final String UPDATE_FROM = "https://github.com/drmurhaf/masroofati/releases/download/";
+    private static final String UPDATE_FROM = "https://github.com/drmurhaf/amwali/releases/download/";
+    // the repository's name before it was renamed; kept so the move to the new name never blocks an update
+    private static final String UPDATE_FROM_OLD = "https://github.com/drmurhaf/masroofati/releases/download/";
     private static final String UPDATE_DONE = "om.masroofati.app.UPDATE_DONE";
 
     private WebView web;
@@ -214,7 +216,7 @@ public class MainActivity extends Activity {
             params.setAppPackageName(getPackageName());
             session = installer.openSession(installer.createSession(params));
             try (InputStream in = c.getInputStream();
-                 OutputStream out = session.openWrite("masroofati.apk", 0, total > 0 ? total : -1)) {
+                 OutputStream out = session.openWrite("amwali.apk", 0, total > 0 ? total : -1)) {
                 byte[] buffer = new byte[65536];
                 long done = 0;
                 int shown = -1;
@@ -297,7 +299,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void updInstall(final String url) {
-            if (url == null || !url.startsWith(UPDATE_FROM) || appVersion() == 0 || updating) return;
+            if (url == null || !(url.startsWith(UPDATE_FROM) || url.startsWith(UPDATE_FROM_OLD)) || appVersion() == 0 || updating) return;
             if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
                 runOnUiThread(new Runnable() {
                     @Override

@@ -1,13 +1,13 @@
-# مصروفاتي — تطبيق أندرويد
+# أموالي (Amwali) — تطبيق أندرويد
 
-تطبيق مصروفاتي الحالي (`app/src/main/assets/index.html`) داخل غلاف أندرويد. يقرأ رسائل البنك الواردة بعد تفعيلها من **الإعدادات ← رسائل البنك**. الرسائل غير البنكية لا تُحفظ.
+تطبيق أموالي الحالي (`app/src/main/assets/index.html`) داخل غلاف أندرويد. يقرأ رسائل البنك الواردة بعد تفعيلها من **الإعدادات ← رسائل البنك**. الرسائل غير البنكية لا تُحفظ.
 
 ## الرفع إلى GitHub
 أنشئي مستودعاً خاصاً وارفعي محتويات هذا المجلد، ومنها المجلد المخفي `.github`.
 
 ## التجربة الأولى (دون مفتاح توقيع)
 1. تبويب **Actions** ← **Build APK**، وانتظري انتهاء البناء.
-2. نزّلي `masroofati-TEST-only` وفكّي الضغط وثبّتي `masroofati.apk`.
+2. نزّلي `amwali-TEST-only` وفكّي الضغط وثبّتي `amwali.apk`.
 3. هذه نسخة تجريبية منفصلة. لا تعتمدي عليها لحفظ بياناتك، فقد يتطلب تحديثها حذفها.
 
 ## النسخة الدائمة
@@ -15,6 +15,8 @@
 
     keytool -genkeypair -keystore masroofati.jks -alias masroofati -keyalg RSA -keysize 2048 -validity 10000
     base64 -w0 masroofati.jks > keystore.txt      # macOS: base64 -i masroofati.jks -o keystore.txt
+
+اسم المفتاح `masroofati` (alias) ثابت في `app/build.gradle` ومرتبط بمفتاح التوقيع الحالي، فلا تغيّريه.
 
 في المستودع: **Settings ← Secrets and variables ← Actions**:
 - `KEYSTORE_BASE64`: محتوى `keystore.txt`

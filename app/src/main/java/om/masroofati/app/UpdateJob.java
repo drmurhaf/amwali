@@ -36,7 +36,7 @@ public class UpdateJob extends JobService {
     private static final int NOTE = 1;
     private static final long EVERY = 12L * 60 * 60 * 1000;
     // same repository as UPD_REPO in index.html
-    private static final String LATEST = "https://api.github.com/repos/drmurhaf/masroofati/releases/latest";
+    private static final String LATEST = "https://api.github.com/repos/drmurhaf/amwali/releases/latest";
 
     static void schedule(Context context) {
         try {

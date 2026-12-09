@@ -403,8 +403,8 @@ function dtl(){return'<span class="dt">'+new Date().toLocaleDateString(S.lang===
 function $(i){return document.getElementById(i)}
 
 function saveAs(name,type,txt){if(window.AndroidApp){window.AndroidApp.saveFile(name,type,txt);return}var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
-function backup(){var d=new Date();saveAs("masroofati-backup-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+".json","application/json",JSON.stringify({app:"masroofati",v:1,date:d.toISOString(),data:S}))}
-function readFull(txt){try{var o=JSON.parse(txt),d=o&&o.app==="masroofati"&&o.data,obj=function(x){return x&&typeof x==="object"};
+function backup(){var d=new Date();saveAs("amwali-backup-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+".json","application/json",JSON.stringify({app:"amwali",v:1,date:d.toISOString(),data:S}))}
+function readFull(txt){try{var o=JSON.parse(txt),d=o&&(o.app==="amwali"||o.app==="masroofati")&&o.data,obj=function(x){return x&&typeof x==="object"};
 if(!d||!Array.isArray(d.exp)||!Array.isArray(d.acc)||!obj(d.cfg)||!d.exp.every(function(e){return obj(e)&&typeof e.amount==="number"&&typeof e.date==="string"})||!d.acc.every(function(x){return obj(x)&&x.id&&x.cur}))return null;return d}catch(e){return null}}
 function csv(){var rows=[["date","type","account","to","category","note","amount","currency"]].concat(S.exp.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(e){return[e.date,e.type||"x",accN(ea(e)),e.to?accN(e.to):"",e.cat?full(e.cat):"",e.note||"",e.amount.toFixed(3),acur(ea(e))]}));
 var txt="\ufeff"+rows.map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
@@ -606,10 +606,10 @@ window.onBankSms=smsPull;
 document.addEventListener("input",function(ev){if(ev.target.id==="pname"){S.uname=ev.target.value.slice(0,40);save();return}var f=ui.sq,i=ev.target.id;if(!f)return;if(i==="q-amt")f.amt=ev.target.value;if(i==="q-note")f.note=ev.target.value;if(i==="q-date"&&ev.target.value){var x=S.smsQ.filter(function(q){return q.h===f.h})[0];if(x){x.p.date=ev.target.value;save()}}});
 document.addEventListener("change",function(ev){var f=ui.sq,i=ev.target.id;if(!f||!/^q-(ty|acc|other|cat)$/.test(i))return;var k=i.slice(2);f[k]=ev.target.value;if(k==="ty")f.cat="";f.err="";render()});
 /* ---- app update ---- */
-var UPD_REPO="drmurhaf/masroofati";
+var UPD_REPO="drmurhaf/amwali";
 /* ---- share the app ---- */
 // the release file name is fixed, so this link always gives the newest version
-function shareUrl(){return"https://github.com/"+UPD_REPO+"/releases/latest/download/masroofati.apk"}
+function shareUrl(){return"https://github.com/"+UPD_REPO+"/releases/latest/download/amwali.apk"}
 function vShare(){return'<div style="font-weight:700;font-size:14px;margin:0 0 4px">📤 '+t("shtitle")+'</div><div class="set"><span>'+t("shd")+'</span><button class="btn" data-a="share">'+t("shb")+'</button></div><p dir="ltr" style="font-size:12px;color:var(--mu);overflow-wrap:anywhere;text-align:left;user-select:all;margin:8px 0 0">'+shareUrl()+'</p><div id="shmsg" style="font-size:13px"></div>'}
 function shareApp(){var A=window.AndroidApp,txt=t("shmsg")+"\n"+shareUrl(),say=function(k){var e=$("shmsg");if(e)e.textContent=t(k)};
 if(A&&A.shareApp){A.shareApp(txt);return}
