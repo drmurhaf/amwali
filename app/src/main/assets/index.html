@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>أموالي · Amwali</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#eef3f1;--sf:#fff;--tx:#12302b;--mu:#62807a;--br:#d9e4e0;--pr:#0f6b5c;--pr2:#e1f1ed;--ac:#e0a526;--dg:#c2410c;--ok:#0f8a5f;--sh:0 1px 2px rgba(18,48,43,.06),0 6px 18px rgba(18,48,43,.05);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1917;--sf:#152623;--tx:#e6f1ee;--mu:#8fb0a9;--br:#25403b;--pr:#3fc4a8;--pr2:#183530;--ac:#f0b93a;--dg:#f08a5d;--ok:#4cd6a0;--sh:none;color-scheme:dark}}
@@ -245,7 +245,7 @@ function fmtc(n,c){var d=dec(c);return Number(n).toLocaleString("en-US",{minimum
 function rdc(x,c){var p=Math.pow(10,dec(c));return Math.round(x*p)/p}
 function stp(c){var d=dec(c);return d?"0."+"0".repeat(d-1)+"1":"1"}
 function bals(){var b={};S.acc.forEach(function(a){b[a.id]=a.open||0});S.exp.forEach(function(e){var ty=e.type||"x",a=ea(e);if(ty==="i")b[a]+=e.amount;else if(ty==="x")b[a]-=e.amount;else{b[a]-=e.amount;if(b[e.to]!=null)b[e.to]+=e.amt2||e.amount}});return b}
-function listC(ty){var f=function(c){return[c.id,c.icon,c.color,c.name,c.par]};if(ty==="i")return S.icats.map(f);var l=CATS.filter(function(c){return(S.catDel||[]).indexOf(c[0])<0}).map(function(c){var e=(S.catEdit||{})[c[0]];return e?[c[0],e.icon||c[1],c[2],e.name]:c}).concat(S.cats.map(f)),o=S.catOrder;if(!o)return l;var p=function(c){var i=o.indexOf(c[0]);return i<0?o.length+l.indexOf(c):i};return l.slice().sort(function(a,b){return p(a)-p(b)})}
+function listC(ty){var f=function(c){return[c.id,c.icon,c.color,c.name,c.par]};if(ty==="i")return S.icats.map(f);var l=CATS.filter(function(c){return(S.catDel||[]).indexOf(c[0])<0}).map(function(c){var e=(S.catEdit||{})[c[0]];return e?[c[0],e.icon||c[1],c[2],e.name]:c}).concat(S.cats.map(f)),o=S.catOrder;if(!o)return l;return l.map(function(c,j){var i=o.indexOf(c[0]);return[i<0?o.length+j:i,j,c]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(x){return x[2]})}
 function allC(){return listC("x")}
 function defCat(){return allC().some(function(c){return c[0]==="food"})?"food":tops("x")[0][0]}
 function isBase(id){return CATS.some(function(c){return c[0]===id})}
@@ -257,7 +257,7 @@ function moveCat(ty,id,to){var p=top(id),sib=(p===id?tops(ty):kids(ty,p)).map(fu
 var flat=[];(p===id?sib:tops(ty).map(function(c){return c[0]})).forEach(function(x){flat.push(x);(x===p&&p!==id?sib:kids(ty,x).map(function(c){return c[0]})).forEach(function(k){flat.push(k)})});
 if(ty==="i")S.icats.sort(function(a,b){return flat.indexOf(a.id)-flat.indexOf(b.id)});else S.catOrder=flat;save()}
 function cn(id){var c=cinfo(id);return c[3]||t(id)}
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function save(){CC=null;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function today(){var d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 var ui={ct:"x",cm:"all",cs:[],c1:"",fa:"all",tf:"all",lim:30,v:"dash",ym:today().slice(0,7),sel:null,day:null,fc:"all",q:"",m:null,err:""};
 var t=function(k){var v=T[S.lang][k]||k;if(S.base!=="OMR"&&/^(cur|amount|rate|rt|bal|rto)$/.test(k))v=v.replace(/ر\.ع\.|الريال العُماني|ريال العُماني|Omani rials|OMR/g,S.base);return v};
@@ -268,7 +268,12 @@ function mname(ym){var p=ym.split("-");return new Date(+p[0],+p[1]-1,1).toLocale
 function shift(ym,n){var p=ym.split("-"),d=new Date(+p[0],+p[1]-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
 function cfg(ym){var c=cfgRaw(ym),f=c.cur||"OMR";if(f===S.base)return c;var v=function(x){return rdc((x||0)*rb(f),S.base)};return{income:v(c.income),budget:v(c.budget)}}
 function cfgRaw(ym){if(S.cfg[ym])return S.cfg[ym];var ks=Object.keys(S.cfg).filter(function(k){return k<ym}).sort();return ks.length?S.cfg[ks[ks.length-1]]:{income:0,budget:0}}
-function cinfo(id){return allC().concat(listC("i")).filter(function(c){return c[0]===id})[0]||CATS[8]}
+// category lookup by id, built once and reused (it used to rebuild and sort every category list on every call);
+// cleared on save / render / every action, and also when the number of categories changes
+var CC=null;
+function cinfo(id){var f=S.cats.length+"|"+S.icats.length+"|"+(S.catDel||[]).length+"|"+(S.catOrder?S.catOrder.length:-1)+"|"+Object.keys(S.catEdit||{}).length;
+if(!CC||CC.f!==f){var m=Object.create(null);allC().concat(listC("i")).forEach(function(c){if(!(c[0] in m))m[c[0]]=c});CC={f:f,m:m}}
+return id in CC.m?CC.m[id]:CATS[8]}
 function stats(ym){var l=[],sp=0,bc={},bd={},ii=0;S.exp.forEach(function(e){if(e.date.slice(0,7)!==ym)return;var ty=e.type||"x";if(ty==="t")return;var v=e.amount*rb(acur(ea(e)));if(ty==="i"){ii+=v;return}l.push(e);sp+=v;bc[top(e.cat)]=(bc[top(e.cat)]||0)+v;var d=+e.date.slice(8);bd[d]=(bd[d]||0)+v});var c=cfg(ym);return{l:l,sp:sp,bc:bc,bd:bd,inc:(c.income||0)+ii,bud:c.budget||0}}
 function allMonths(){var s={};S.exp.forEach(function(e){s[e.date.slice(0,7)]=1});Object.keys(S.cfg).forEach(function(k){s[k]=1});return Object.keys(s).sort().reverse()}
 function totalSaved(){var cur=today().slice(0,7),tot=0;allMonths().forEach(function(m){if(m<=cur){var s=stats(m);if(s.inc>0)tot+=s.inc-s.sp}});return tot}
@@ -422,7 +427,7 @@ ms.forEach(function(m){if(m<first)first=m});
 var list=[];for(var m=shift(cur,-1);m>=first;m=shift(m,-1))list.push(m);if(ui.ym>cur)list.unshift(ui.ym);
 list.forEach(function(m){var yr=m.slice(0,4);if(yr!==y){h+=(y?"</optgroup>":"")+'<optgroup label="'+yr+'">';y=yr}var p=m.split("-");h+='<option value="'+m+'"'+(m===ui.ym?" selected":"")+'>'+new Date(+p[0],+p[1]-1,1).toLocaleDateString(ln,{month:"long"})+(ms.indexOf(m)>-1?" •":"")+'</option>'});
 return'<select id="ymsel" class="mos" aria-label="'+t("pickm")+'"><option value="'+cur+'"'+(ui.ym===cur?" selected":"")+'>📌 '+mname(cur)+'</option>'+h+(y?"</optgroup>":"")+'</select>'}
-function render0(){var r=document.documentElement;r.lang=S.lang;r.dir=S.lang==="ar"?"rtl":"ltr";
+function render0(){CC=null;var r=document.documentElement;r.lang=S.lang;r.dir=S.lang==="ar"?"rtl":"ltr";
 r.classList.toggle("lock",!!ui.sh);
 if(S.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme);document.title=t("app");
 var mo='<div class="mo"><button class="ib" data-a="pm" aria-label="prev">'+(S.lang==="ar"?"›":"‹")+'</button>'+monthSel()+'<button class="ib" data-a="nm" aria-label="next"'+(ui.ym>=today().slice(0,7)?" disabled":"")+'>'+(S.lang==="ar"?"‹":"›")+'</button></div>';
@@ -445,7 +450,7 @@ function csv(){var rows=[["date","type","account","to","category","note","amount
 var txt="\ufeff"+rows.map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
 saveAs("expenses.csv","text/csv",txt)}
 function find(id){return S.exp.filter(function(e){return e.id===+id})[0]}
-function act(el,ev){var a=el.dataset.a,d=el.dataset;
+function act(el,ev){CC=null;var a=el.dataset.a,d=el.dataset;
 switch(a){
 case"tab":ui.v=d.v;ui.pn=null;break;case"pm":ui.ym=shift(ui.ym,-1);ui.day=null;ui.sel=null;ui.pn=null;break;case"nm":if(ui.ym>=today().slice(0,7))return;ui.ym=shift(ui.ym,1);ui.day=null;ui.sel=null;ui.pn=null;break;
 case"gom":ui.ym=d.m;ui.sh=null;break;
