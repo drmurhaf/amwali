@@ -517,14 +517,17 @@ function readBak(txt){var L=txt.split(/\r?\n/);if((L[0]||"").trim()!=="[EASYMONE
 for(var i=1;i<L.length;i++){if(!L[i])continue;var p;try{p=psql(hexdec(L[i]))}catch(e){p=null}if(p&&R[p[0]])R[p[0]].push(p[1])}return R}
 function pad(n){return(n<10?"0":"")+n}
 function classify(R){var acc=[],am={},pos={},it=[],cat={},cur={},ne=0,ni=0,ntr=0;R.category.forEach(function(c){cat[c.uuid]=c});
-R.account.forEach(function(a,i){var id="m"+i,cu=a.currency||"OMR";am[a.uuid]=id;cur[cu]=1;acc.push({id:id,name:a.name,cur:cu,open:parseFloat(a.start_balance)||0,src:1})});
+R.account.forEach(function(a,i){var id="m"+i,cu=a.currency||"OMR";am[a.uuid]=id;cur[cu]=1;var o={id:id,name:a.name,cur:cu,open:parseFloat(a.start_balance)||0,src:1};if(a.hidden==="1")o.hid=1;acc.push(o)});
 var ok=function(t){return t.status!=="V"&&t.deleted!=="1"};
-R.tran.forEach(function(t){if(ok(t)&&t.transfer_account_id&&parseFloat(t.amount)>0){var k=t.account_id+"|"+t.transfer_account_id+"|"+t.tran_date;(pos[k]=pos[k]||[]).push(parseFloat(t.amount))}});
-R.tran.forEach(function(t){if(!ok(t))return;var a=parseFloat(t.amount),ms=+t.tran_date;if(!a||ms<9.4e11)return;var d=new Date(ms),ds=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),ac=am[t.account_id];
-if(!ac){ac="mx";if(!am.mx){am.mx=1;acc.push({id:"mx",name:"—",cur:"OMR",open:0,src:1})}}
-if(t.transfer_account_id){if(a>0)return;var to=am[t.transfer_account_id];if(!to)return;var p=pos[t.transfer_account_id+"|"+t.account_id+"|"+t.tran_date];it.push({ty:"t",acc:ac,to:to,a:-a,a2:p&&p.length?p.shift():-a,date:ds,note:t.title||"",u:t.uuid});ntr++;return}
-var c=cat[t.category_id]||{name:"",type:"E"};if(/^Transfer/.test(c.name))return;
+var xa=function(){if(!am.mext){am.mext="mext";acc.push({id:"mext",name:"تحويلات خارجية",cur:"OMR",open:0,src:1,hid:1})}return"mext"};
+var mn=Infinity;R.tran.forEach(function(t){var m=+t.tran_date;if(ok(t)&&parseFloat(t.amount)&&m>=9.4e11&&m<mn)mn=m});if(mn===Infinity)mn=Date.now();
+R.tran.forEach(function(t){if(ok(t)&&t.transfer_account_id&&parseFloat(t.amount)>0){var k=t.account_id+"|"+t.transfer_account_id+"|"+t.tran_date;(pos[k]=pos[k]||[]).push({a:parseFloat(t.amount),t:t})}});
+R.tran.forEach(function(t){if(!ok(t))return;var a=parseFloat(t.amount),ms=+t.tran_date;if(!a)return;if(!(ms>=9.4e11))ms=mn;var d=new Date(ms),ds=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),ac=am[t.account_id];
+if(!ac){ac="mx";if(!am.mx){am.mx=1;acc.push({id:"mx",name:"—",cur:"OMR",open:0,src:1,hid:1})}}
+if(t.transfer_account_id){if(a>0)return;var to=am[t.transfer_account_id]||xa();var p=pos[t.transfer_account_id+"|"+t.account_id+"|"+t.tran_date];it.push({ty:"t",acc:ac,to:to,a:-a,a2:p&&p.length?p.shift().a:-a,date:ds,note:t.title||"",u:t.uuid});ntr++;return}
+var c=cat[t.category_id]||{name:"",type:"E"};if(/^Transfer/.test(c.name)){it.push(a<0?{ty:"t",acc:ac,to:xa(),a:-a,a2:-a,date:ds,note:t.title||"",u:t.uuid}:{ty:"t",acc:xa(),to:ac,a:a,a2:a,date:ds,note:t.title||"",u:t.uuid});ntr++;return}
 it.push({ty:a<0?"x":"i",acc:ac,a:Math.abs(a),date:ds,note:(t.title||"")+(t.remarks?" — "+t.remarks:""),c:c,u:t.uuid});if(a<0)ne++;else ni++});
+Object.keys(pos).forEach(function(k){pos[k].forEach(function(q){var t=q.t,ms=+t.tran_date,ac=am[t.account_id];if(!ac)return;if(!(ms>=9.4e11))ms=mn;var d=new Date(ms);it.push({ty:"t",acc:xa(),to:ac,a:q.a,a2:q.a,date:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),note:t.title||"",u:t.uuid});ntr++})});
 var bud=R.budget[0]&&R.budget[0].currency==="OMR"?parseFloat(R.budget[0].amount)||0:0;return{acc:acc,it:it,cur:Object.keys(cur),ne:ne,ni:ni,ntr:ntr,bud:bud}}
 function doImport(){var I=ui.m.I;I.cur.forEach(function(c){var e=$("r-"+c),v=e?parseFloat(e.value):0;if(v>0&&c!==S.base&&v!==rb(c))S.rates[c]=v*rate(S.base)});
 S.exp=S.exp.filter(function(e){return!e.src});S.acc=S.acc.filter(function(a){return!a.src});
