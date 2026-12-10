@@ -596,9 +596,9 @@ Array.prototype.forEach.call(document.querySelectorAll("#a-ic button"),function(
 function smsInit(){S.smsQ=S.smsQ||[];S.smsSeen=S.smsSeen||[];S.smsRules=S.smsRules||{};S.smsAcc=S.smsAcc||{};S.smsOk=S.smsOk||{}}
 function dayOf(ts){var d=new Date(ts||Date.now());return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 function parseSms(body,ts){var s=String(body||"").replace(/[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g,"").replace(/\s+/g," ").trim(),m,A="([A-Z]{3}) ?([\\d,]+(?:\\.\\d+)?)",D="(\\d{2}/\\d{2}/\\d{4})";
-var num=function(x){return parseFloat(x.replace(/,/g,""))},iso=function(d){return/^\d{4}/.test(d)?d.replace(/\//g,"-"):d.slice(6)+"-"+d.slice(3,5)+"-"+d.slice(0,2)};
+var num=function(x){return parseFloat(x.replace(/,/g,""))},iso=function(d){var k=d.match(/^(\d{1,2}) ([A-Za-z]{3}) (\d{4})$/);if(k){var mi="JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC".indexOf(k[2].toUpperCase());return mi<0||mi%3?"":k[3]+"-"+("0"+(mi/3+1)).slice(-2)+"-"+("0"+k[1]).slice(-2)}return/^\d{4}/.test(d)?d.replace(/\//g,"-"):d.slice(6)+"-"+d.slice(3,5)+"-"+d.slice(0,2)};
 var r=function(kind,dir,cur,amt,date,acc,party){var v=num(amt),d=iso(date);return v>0&&!isNaN(Date.parse(d))?{kind:kind,dir:dir,cur:cur.toUpperCase(),amt:v,date:d,akey:acc.toUpperCase(),party:party||""}:null};
-if(m=s.match(new RegExp("Card of a/c (\\S+) used for "+A+" at (.+?) on "+D,"i")))return r("card","out",m[2],m[3],m[5],m[1],m[4]);
+if(m=s.match(new RegExp("Card of a/c (\\S+) used for "+A+" at (.+?) on (\\d{2}/\\d{2}/\\d{4}|\\d{1,2} [A-Za-z]{3} \\d{4})","i")))return r("card","out",m[2],m[3],m[5],m[1],m[4]);
 if(m=s.match(new RegExp("Salary "+A+" Credited to your Account "+D,"i")))return r("salary","in",m[1],m[2],m[3],"salary","salary");
 if(m=s.match(new RegExp(A+" is (debited from|credited to) your a/c (\\S+) on "+D,"i")))return r("plain",/^debited/i.test(m[3])?"out":"in",m[1],m[2],m[5],m[4],"");
 if(m=s.match(new RegExp("^(.+?) has transferred "+A+" to your [^.]*?account (\\S+) on (\\d{4}-\\d{2}-\\d{2})","i")))return r("named","in",m[2],m[3],m[5],m[4],m[1]);
