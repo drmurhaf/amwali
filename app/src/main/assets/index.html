@@ -24,6 +24,7 @@ button,input,select{font:inherit;color:inherit}
 .ib{border:0;background:transparent;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;color:var(--tx)}
 .ib:hover{background:var(--pr2)}
 .ib:disabled{opacity:.3;cursor:default;pointer-events:none}
+.ib.bq{position:relative}.ib .bdg{position:absolute;top:-5px;inset-inline-end:-5px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e5322d;color:#fff;font-size:11px;font-weight:700;line-height:17px;text-align:center;pointer-events:none}
 .card{background:var(--sf);border:1px solid var(--br);border-radius:16px;padding:16px;box-shadow:var(--sh);margin-bottom:14px}
 .card h2{font-size:16px;margin:0 0 12px;font-weight:700}
 .hero{background:var(--pr);color:#fff;border-color:transparent}
@@ -414,7 +415,7 @@ l=l.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id
 var st=function(k,v){return'<div class="st"><span>'+t(k)+'</span><b>'+v+'</b></div>'};
 return'<div class="card" id="pnl"><div style="text-align:end;margin:-6px 0 2px"><button class="ib" data-a="pclose" aria-label="'+t("cancel")+'">✕</button></div>'+
 (l.length?l.map(row).join(""):'<div class="empty">'+t("nodata")+'</div>')+'</div>'}
-function render(){render0();if(ui.scr){var sc=ui.scr;ui.scr=0;var pe=$(sc==="tx"?"txl":sc==="upd"?"updcard":"pnl");if(pe&&pe.scrollIntoView)pe.scrollIntoView({block:"nearest"})}}
+function render(){render0();if(ui.scr){var sc=ui.scr;ui.scr=0;var pe=sc==="sms"?document.querySelector('[data-a="stg"][data-v="sm"]'):$(sc==="tx"?"txl":sc==="upd"?"updcard":"pnl");if(pe&&pe.scrollIntoView)pe.scrollIntoView({block:sc==="sms"?"start":"nearest"})}}
 function bcAll(){var l=curList(S.base).filter(function(c){return S.rates[c]>0});Object.keys(WC).forEach(function(c){if(l.indexOf(c)<0)l.push(c)});return l}
 function bcRows(q){var k=nk(q),sc=function(c){var x=nk(c+" "+(CN[c]||(WC[c]&&WC[c][0])||"").replace("|"," ")),i=x.indexOf(k);return i<0?-1:i===0?0:/[\s(]/.test(x.charAt(i-1))?1:2},
 l=bcAll().filter(function(c){return!k||sc(c)>-1});if(k)l=l.map(function(c,i){return[sc(c),i,c]}).sort(function(x,y){return x[0]-y[0]||x[1]-y[1]}).map(function(x){return x[2]});
@@ -432,7 +433,7 @@ function render0(){CC=null;var r=document.documentElement;r.lang=S.lang;r.dir=S.
 r.classList.toggle("lock",!!ui.sh);
 if(S.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme);document.title=t("app");
 var mo='<div class="mo"><button class="ib" data-a="pm" aria-label="prev">'+(S.lang==="ar"?"›":"‹")+'</button>'+monthSel()+'<button class="ib" data-a="nm" aria-label="next"'+(ui.ym>=today().slice(0,7)?" disabled":"")+'>'+(S.lang==="ar"?"‹":"›")+'</button></div>';
-var ics='<div class="ics"><button class="ib" data-a="sh" data-v="bud" aria-label="'+t("budget")+'">🎯</button><button class="ib" data-a="sh" data-v="rep" aria-label="'+t("rep")+'">📊</button><button class="ib" data-a="sh" data-v="set" aria-label="'+t("set")+'">'+gear()+'</button></div>';
+var qn=(S.smsQ||[]).length,ics='<div class="ics"><button class="ib" data-a="sh" data-v="bud" aria-label="'+t("budget")+'">🎯</button><button class="ib bq" data-a="qhdr" aria-label="'+t("qbank")+(qn?" "+qn:"")+'">📩'+(qn?'<span class="bdg">'+(qn>99?"99+":qn)+'</span>':"")+'</button><button class="ib" data-a="sh" data-v="rep" aria-label="'+t("rep")+'">📊</button><button class="ib" data-a="sh" data-v="set" aria-label="'+t("set")+'">'+gear()+'</button></div>';
 var fo=document.activeElement&&document.activeElement.id,pos=document.activeElement&&document.activeElement.selectionStart;
 var sw=document.querySelector(".md.wide"),sy=sw?sw.scrollTop:0;
 $("app").innerHTML='<div class="top"><div class="tr"><h1'+(greet()?' class="g"':'')+'><img class="alogo" src="'+LOGO+'" alt="">'+(greet()||t("app"))+'</h1>'+ics+'</div><div class="tr">'+dtl()+mo+'</div></div>'+smsBar()+updBar()+vDash()+'<button class="fab" data-a="add" aria-label="'+t("add")+'">+</button>'+sheet()+modal()+smsModal();
@@ -506,7 +507,7 @@ case"sc":S.cfg[ui.ym]={income:Math.max(0,parseFloat($("c-i").value)||0),budget:M
 case"delq":ui.m={k:"del",id:d.id};break;case"dx":S.exp=S.exp.filter(function(e){return e.id!==+ui.m.id});ui.m=null;save();break;
 case"clrq":ui.m={k:"clr"};break;case"cx":try{localStorage.removeItem(K)}catch(e){}location.reload();return;
 case"baopen":ui.ba=1;break;case"baclose":ui.ba=0;break;case"txopen":ui.tx=1;ui.lim=30;break;case"txclose":ui.tx=0;ui.lim=30;ui.scr="tx";break;case"more":ui.lim+=200;break;case"bk":backup();return;case"rsf":$("rs").click();return;case"rsgo":try{localStorage.setItem(K,JSON.stringify(ui.m.d))}catch(e){ui.m={k:"msg",text:t("rsfail")};break}location.reload();return;
-case"qopen":smsForm();break;case"qok":ui.sadd=0;break;case"qsave":smsSave();break;case"qskip":smsDrop(ui.sq.h);save();break;
+case"qopen":smsForm();break;case"qhdr":if((S.smsQ||[]).length)smsForm();else{ui.sh="set";ui.sm=true;ui.scr="sms"}break;case"qok":ui.sadd=0;break;case"qsave":smsSave();break;case"qskip":smsDrop(ui.sq.h);save();break;
 case"qperm":window.AndroidApp.askSms();return;case"upchk":updCheck();return;case"upopen":ui.sh="set";ui.su=true;ui.scr="upd";break;case"upgo":if(!ui.upd||!ui.upd.url)return;ui.upd.st="dl";ui.upd.pct=0;ui.upd.e="";window.AndroidApp.updInstall(ui.upd.url);break;case"qread":var qv=$("q-paste").value.trim(),qr=smsTake("",qv);ui.smsg=t("qr_"+qr);save();if(qr==="review"){ui.sh=null;ui.smsg="";smsForm()}break;
 case"impf":$("imp").click();return;case"impgo":doImport();return;
 case"x":ui.sq=null;ui.m=null;ui.err="";break;
