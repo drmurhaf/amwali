@@ -440,8 +440,17 @@ else{b='<h3>'+(m.k==="del"?t("delq"):t("clearq"))+'</h3><div class="acts"><butto
 return'<div class="ov" data-a="ovl"><div class="md'+(m.k==="abt"?" abfull":"")+'" role="dialog" aria-modal="true">'+b+'</div></div>'}
 
 function catPick(){var m=ui.m,ty=m.ty,sel=ty==="i"?m.icat:m.cat,tp=sel?top(sel):"",sub=tp?kids(ty,tp):[];
-if(m.auto&&!m.catOpen&&sel&&!(m.e&&m.e.id))return'<div class="chips" style="margin:0"><button type="button" class="on" data-a="cato">'+esc(cinfo(sel)[1])+" "+esc(full(sel))+'</button><button type="button" data-a="cato">'+t("chcat")+' ▾</button></div>';
-return'<div class="cats">'+tops(ty).map(function(c){return'<button data-a="pc" data-c="'+c[0]+'" class="'+(tp===c[0]?"on":"")+'"><span>'+esc(c[1])+'</span>'+esc(cn(c[0]))+'</button>'}).join("")+'</div>'+(sub.length?'<div class="chips" style="margin:8px 0 0">'+sub.map(function(c){return'<button data-a="pc" data-c="'+c[0]+'" class="'+(sel===c[0]?"on":"")+'">'+esc(c[1])+" "+esc(cn(c[0]))+'</button>'}).join("")+'</div>':"")}
+if(m.auto&&!m.catOpen&&sel&&!(m.e&&m.e.id)&&!m.nc)return'<div class="chips" style="margin:0"><button type="button" class="on" data-a="cato">'+esc(cinfo(sel)[1])+" "+esc(full(sel))+'</button><button type="button" data-a="cato">'+t("chcat")+' ▾</button><button type="button" data-a="ncnew">+ '+t("ncat")+'</button></div>';
+var h='<div class="cats">'+tops(ty).map(function(c){return'<button data-a="pc" data-c="'+c[0]+'" class="'+(tp===c[0]?"on":"")+'"><span>'+esc(c[1])+'</span>'+esc(cn(c[0]))+'</button>'}).join("")+'</div>'+(sub.length?'<div class="chips" style="margin:8px 0 0">'+sub.map(function(c){return'<button data-a="pc" data-c="'+c[0]+'" class="'+(sel===c[0]?"on":"")+'">'+esc(c[1])+" "+esc(cn(c[0]))+'</button>'}).join("")+'</div>':"");
+if(m.nc){var par=m.nc.par;h+='<div style="margin-top:10px;border:1px solid var(--br);border-radius:12px;padding:10px"><b>'+t(par?"nsub":"ncat")+(par?" · "+esc(cn(par)):"")+'</b><div style="display:flex;gap:6px;margin-top:8px"><input id="nc-i" maxlength="8" placeholder="🏷️" aria-label="'+t("icn")+'" value="'+esc(m.nc.icon||"")+'" style="width:56px;margin:0;text-align:center"><input id="nc-n" maxlength="30" placeholder="'+t("cnm")+'" aria-label="'+t("cnm")+'" value="'+esc(m.nc.name||"")+'" style="flex:1;margin:0"></div><div class="acts" style="margin-top:8px"><button class="btn sec sm" data-a="nccancel">'+t("cancel")+'</button><button class="btn sm" data-a="ncsave">+ '+t(par?"nsub":"ncat")+'</button></div></div>'}
+else h+='<div class="chips" style="margin:8px 0 0"><button type="button" data-a="ncnew">+ '+t("ncat")+'</button>'+(tp?'<button type="button" data-a="ncsub" data-c="'+tp+'">+ '+t("nsub")+" · "+esc(cn(tp))+'</button>':"")+'</div>';
+return h}
+// add a category (or subcategory under par) right away; returns its id, or "" if the name is empty/duplicate
+function addCat(ty,par,name,icon){name=String(name||"").trim();icon=String(icon||"").replace(/[<>&"'\s]/g,"");
+var sibs=par?kids(ty,par):tops(ty);if(!name||sibs.some(function(c){return nk(cn(c[0]))===nk(name)}))return"";
+var arr=ty==="i"?S.icats:S.cats,pc=par?cinfo(par):null,id=(ty==="i"?"n":"u")+Date.now().toString(36);
+arr.push({id:id,name:name,icon:icon||(pc?pc[1]:"🏷️"),color:pc?pc[2]:["#0f6b5c","#e0a526","#3b82c4","#d9534f","#9b59b6","#e07a9b","#2aa6a6","#7a8c2e"][arr.length%8],par:par||undefined});
+save();return id}                   
 function nk(s){return String(s||"").toLowerCase().replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim()}
 function items(ty){var seen=Object.create(null),l=[];S.exp.filter(function(e){return(e.type||"x")===ty&&nk(e.note)}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id}).forEach(function(e){var k=nk(e.note);if(!seen[k]){seen[k]={k:k,name:e.note,cat:e.cat};l.push(seen[k])}else if(!seen[k].cat)seen[k].cat=e.cat});return l}
 function pickCat(c,auto){if(!listC(ui.m.ty).some(function(x){return x[0]===c}))return;ui.m[ui.m.ty==="i"?"icat":"cat"]=c;if(auto)ui.m.auto=1;$("f-cats").innerHTML=catPick()}
@@ -512,6 +521,10 @@ case"edit":var e=find(d.id);ui.err="";ui.m={k:"exp",e:e,ty:e.type||"x",cat:(e.ty
 case"sg":var sg=ui.sg[+d.i];$("f-n").value=sg.name;if(sg.cat)pickCat(sg.cat,1);$("f-sg").innerHTML="";return;
 case"cato":snap();ui.m.catOpen=1;break;
 case"pc":snap();var ck=ui.m.ty==="i"?"icat":"cat";if(ui.m[ck]!==d.c)ui.m[ck]=d.c;else if(top(d.c)!==d.c)ui.m[ck]=top(d.c);else if(ck==="icat")ui.m[ck]="";break;
+case"ncnew":snap();ui.m.nc={par:""};ui.m.catOpen=1;ui.err="";break;
+case"ncsub":snap();ui.m.nc={par:d.c};ui.err="";break;
+case"nccancel":snap();ui.m.nc=null;ui.err="";break;
+case"ncsave":snap();ui.m.nc.name=$("nc-n").value;ui.m.nc.icon=$("nc-i").value;var nid=addCat(ui.m.ty,ui.m.nc.par,ui.m.nc.name,ui.m.nc.icon);if(!nid){ui.err=t("cdup");break}ui.m[ui.m.ty==="i"?"icat":"cat"]=nid;ui.m.nc=null;ui.m.auto=0;ui.m.catOpen=1;ui.err="";break;
 case"ty":snap();ui.m.ty=d.v;ui.m.auto=0;ui.m.catOpen=0;ui.err="";break;
 case"sx":snap();var m=ui.m,e2=m.e||{},amt=parseFloat(e2.amount);if(!(amt>0)||!isFinite(amt)){ui.err=t("bad");break}
 var o={type:m.ty,acc:m.acc,amount:rdc(amt,acur(m.acc)),note:(e2.note||"").trim(),date:e2.date||today()};if(!(o.amount>0)){ui.err=t("bad");break}if(m.ty==="x")o.cat=m.cat;if(m.ty==="i"&&m.icat)o.cat=m.icat;
