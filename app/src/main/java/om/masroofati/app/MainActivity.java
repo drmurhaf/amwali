@@ -284,6 +284,12 @@ public class MainActivity extends Activity {
             SmsReceiver.done(MainActivity.this, ids);
         }
 
+        /** The bank message formats the user added in the app; the message filter must know them too. */
+        @JavascriptInterface
+        public void setSmsFormats(String json) {
+            SmsReceiver.setFormats(MainActivity.this, json);
+        }
+
         /** 0 for the test build, which must not replace itself with the real app. */
         @JavascriptInterface
         public int appVersion() {

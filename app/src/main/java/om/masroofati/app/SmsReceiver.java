@@ -24,6 +24,10 @@ public class SmsReceiver extends BroadcastReceiver {
     static final String PREFS = "sms";
     private static final String KEY = "queue";
     private static final int LIMIT = 500;
+    // message formats the user added in the app's bank message settings (kept apart from the queue's file)
+    private static final String FMT_PREFS = "smsfmt";
+    private static final String FMT_KEY = "rules";
+    private static final int FMT_LIMIT = 30;
     private static final String CHANNEL = "bank_sms";
     private static final int NOTE = 2; // 1 is the update notification
     // true while the app's screen is open, so that no notification is shown over it
@@ -51,9 +55,53 @@ public class SmsReceiver extends BroadcastReceiver {
             if (part != null && part.getMessageBody() != null) body.append(part.getMessageBody());
         }
         // direction marks inside Arabic messages would break the match
-        if (!BANK.matcher(body.toString().replaceAll("[\\u200e\\u200f\\u061c\\u202a-\\u202e\\u2066-\\u2069]", "")).find()) return;
+        String text = body.toString().replaceAll("[\\u200e\\u200f\\u061c\\u202a-\\u202e\\u2066-\\u2069]", "");
+        if (!BANK.matcher(text).find() && !matchesAdded(context, text)) return;
         add(context, parts[0].getOriginatingAddress(), body.toString());
         notifyUser(context);
+    }
+
+    /** True when the message has the shape of a format the user added; the same patterns the page uses. */
+    private static boolean matchesAdded(Context context, String text) {
+        try {
+            JSONArray rules = new JSONArray(context.getSharedPreferences(FMT_PREFS, Context.MODE_PRIVATE)
+                    .getString(FMT_KEY, "[]"));
+            // the page reads messages with every run of spaces and line breaks made into one space
+            String flat = text.replaceAll("[\\s\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+", " ").trim();
+            for (int i = 0; i < rules.length() && i < FMT_LIMIT; i++) {
+                try {
+                    if (Pattern.compile(rules.getString(i), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE)
+                            .matcher(flat).find()) return true;
+                } catch (RuntimeException | JSONException ignored) {
+                    // one damaged format must not stop the others
+                }
+            }
+        } catch (JSONException | RuntimeException ignored) {
+            // no added formats: only the built-in ones apply
+        }
+        return false;
+    }
+
+    /** Keeps the formats the page sends, replacing the earlier list. Invalid ones are dropped. */
+    static synchronized void setFormats(Context context, String json) {
+        try {
+            JSONArray in = new JSONArray(json);
+            JSONArray out = new JSONArray();
+            for (int i = 0; i < in.length() && out.length() < FMT_LIMIT; i++) {
+                String rule = in.getString(i);
+                if (rule.length() > 6000) continue;
+                try {
+                    Pattern.compile(rule, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+                    out.put(rule);
+                } catch (RuntimeException ignored) {
+                    // not a valid pattern
+                }
+            }
+            context.getSharedPreferences(FMT_PREFS, Context.MODE_PRIVATE).edit()
+                    .putString(FMT_KEY, out.toString()).commit();
+        } catch (JSONException | RuntimeException ignored) {
+            // keep the earlier list
+        }
     }
 
     /** Tells the user that a bank message is waiting. The message text is not shown, so it stays private. */
