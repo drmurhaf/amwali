@@ -169,7 +169,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        SmsReceiver.appOpen = true;
+        SmsReceiver.clearNotice(this);
         tellPage();
+    }
+
+    @Override
+    protected void onPause() {
+        SmsReceiver.appOpen = false;
+        super.onPause();
     }
 
     private void tellPage() {

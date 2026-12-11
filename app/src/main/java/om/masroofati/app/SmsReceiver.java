@@ -1,9 +1,14 @@
 package om.masroofati.app;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.provider.Telephony;
 import android.telephony.SmsMessage;
 
@@ -19,6 +24,10 @@ public class SmsReceiver extends BroadcastReceiver {
     static final String PREFS = "sms";
     private static final String KEY = "queue";
     private static final int LIMIT = 500;
+    private static final String CHANNEL = "bank_sms";
+    private static final int NOTE = 2; // 1 is the update notification
+    // true while the app's screen is open, so that no notification is shown over it
+    static volatile boolean appOpen;
 
     // same message shapes as parseSms in index.html
     private static final Pattern BANK = Pattern.compile(
@@ -44,6 +53,44 @@ public class SmsReceiver extends BroadcastReceiver {
         // direction marks inside Arabic messages would break the match
         if (!BANK.matcher(body.toString().replaceAll("[\\u200e\\u200f\\u061c\\u202a-\\u202e\\u2066-\\u2069]", "")).find()) return;
         add(context, parts[0].getOriginatingAddress(), body.toString());
+        notifyUser(context);
+    }
+
+    /** Tells the user that a bank message is waiting. The message text is not shown, so it stays private. */
+    private static void notifyUser(Context context) {
+        if (appOpen) return;
+        try {
+            NotificationManager manager = context.getSystemService(NotificationManager.class);
+            if (manager == null || !manager.areNotificationsEnabled()) return;
+            Notification.Builder note;
+            if (Build.VERSION.SDK_INT >= 26) {
+                manager.createNotificationChannel(new NotificationChannel(CHANNEL,
+                        context.getString(R.string.sms_channel), NotificationManager.IMPORTANCE_DEFAULT));
+                note = new Notification.Builder(context, CHANNEL);
+            } else {
+                note = new Notification.Builder(context);
+            }
+            Intent open = new Intent(context, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            manager.notify(NOTE, note
+                    .setSmallIcon(android.R.drawable.stat_notify_chat)
+                    .setContentTitle(context.getString(R.string.sms_title))
+                    .setContentText(context.getString(R.string.sms_text))
+                    .setContentIntent(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE))
+                    .setAutoCancel(true)
+                    .build());
+        } catch (RuntimeException ignored) {
+            // a notification problem must never disturb the phone's message delivery
+        }
+    }
+
+    /** Removes the notification once the user is in the app. */
+    static void clearNotice(Context context) {
+        try {
+            context.getSystemService(NotificationManager.class).cancel(NOTE);
+        } catch (RuntimeException ignored) {
+            // nothing to remove
+        }
     }
 
     private static synchronized void add(Context context, String sender, String body) {
