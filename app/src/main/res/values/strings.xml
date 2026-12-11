@@ -5,5 +5,8 @@
     <string name="sms_denied">لم تُمنح صلاحية الرسائل. من معلومات التطبيق فعّل "السماح بالإعدادات المقيّدة" ثم صلاحية الرسائل</string>
     <string name="update_channel">تحديثات التطبيق</string>
     <string name="update_title">توجد نسخة جديدة من أموالي</string>
+    <string name="sms_channel">رسائل البنك</string>
+    <string name="sms_title">رسالة بنكية جديدة</string>
+    <string name="sms_text">اضغط لفتح أموالي ومراجعتها</string>
     <string name="update_text">الإصدار %1$s متاح. اضغط لفتح التطبيق وتحديثه</string>
 </resources>
