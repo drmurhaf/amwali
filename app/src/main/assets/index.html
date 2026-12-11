@@ -333,7 +333,7 @@ else if(vw==="c")h+='<button class="bpl'+st+'"'+at+'><span><i class="bic">'+aico
 else if(vw!=="t")h+='<button class="bac'+st+'"'+at+'><span><i class="bic">'+aicoH(aico(a))+'</i> '+esc(a.name)+'</span>'+am+eq+'</button>'});
 var sw='<div class="seg sm">'+[["g","▦"],["l","☰"],["c","⇆"],["t","Σ"]].map(function(o){return'<button data-a="bview" data-v="'+o[0]+'" class="'+(vw===o[0]?"on":"")+'" aria-label="'+t("bv"+o[0])+'" title="'+t("bv"+o[0])+'">'+o[1]+'</button>'}).join("")+'</div>';
 return'<div class="card"><div class="ch"><h2>💳 '+t("accbal")+'</h2>'+sw+'</div><div class="btl'+(vw==="t"?" big":"")+'">'+t("btot")+' '+M(tot,tot<0?"neg":"")+'</div>'+(vw==="t"?"":'<div class="'+(vw==="l"?"bli":vw==="c"?"bch":"bgr")+'">'+h+'</div>'+(nv>5?'<div style="text-align:center;margin-top:10px"><button class="btn sec sm" data-a="'+(ui.ba?"baclose":"baopen")+'">'+(ui.ba?t("baless"):t("baall")+" ("+nv+")")+'</button></div>':"")+(nh?'<button class="btn sec sm" style="margin-top:10px" data-a="bhid">'+(ui.bh?"🙈 "+t("bhide"):"👁️ "+t("bshow"))+" ("+nh+')</button>':""))+'</div>'}
-function vDash(){return vStats()+vBal()+vTx()+vDash0()+panel()}
+function vDash(){return vStats()+vBal()+vTx()+vDash0()+panel("day")}
 // budget page (opened from the header, next to reports) for the month shown
 function vBud(){var s=stats(ui.ym),rem=s.bud-s.sp,pct=s.bud>0?Math.min(100,s.sp/s.bud*100):0,ov=s.bud>0&&s.sp>s.bud;
 return '<div class="card hero"><div class="lbl">'+t("left")+'</div><div class="big">'+(s.bud>0?fmt(rem):"—")+'<small>'+t("cur")+'</small></div>'+
@@ -343,11 +343,8 @@ return '<div class="card hero"><div class="lbl">'+t("left")+'</div><div class="b
 function vStats(){var s=stats(ui.ym),sv=s.inc-s.sp,ts=totalSaved();
 return'<div class="g4 g4m"><div class="st"><span>'+t("income")+'</span>'+M(s.inc)+'</div><div class="st"><span>'+t("spent")+'</span>'+M(s.sp,"neg")+'</div>'+
 '<div class="st"><span>'+t("saved")+'</span>'+M(sv,sv>=0?"pos":"neg")+'</div><div class="st"><span>'+t("tsaved")+'</span>'+M(ts,ts>=0?"pos":"neg")+'</div></div>'}
-function vDash0(){var s=stats(ui.ym);
-var h="";
-if(!s.l.length&&!S.exp.some(function(e){return e.date.slice(0,7)===ui.ym&&(e.type||"x")==="i"}))return h+'<div class="card empty">'+t("nodata")+'</div>';
-var ents=allC().filter(function(c){return s.bc[c[0]]}).map(function(c){return[c,s.bc[c[0]]]}).sort(function(a,b){return b[1]-a[1]});
-var cd=cardData(),ty=ui.ct,off=0,circ="",sel=ui.sel&&cd.ents.some(function(x){return x.id===ui.sel})?ui.sel:null;
+// spending/income by category (donut) — first card in Reports, with its item details under it
+function vByCat(){var cd=cardData(),ty=ui.ct,off=0,circ="",sel=ui.sel&&cd.ents.some(function(x){return x.id===ui.sel})?ui.sel:null;
 cd.ents.forEach(function(x){var p=x.v/cd.tot*100;circ+='<circle class="sg'+(sel===x.id?" on":"")+'" data-a="sel" data-c="'+x.id+'" cx="21" cy="21" r="15.9155" stroke="'+x.color+'" stroke-dasharray="'+Math.max(p-.6,.1)+' '+(100-Math.max(p-.6,.1))+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 21 21)"/>';off+=p});
 var sx=sel?cd.ents.filter(function(x){return x.id===sel})[0]:null,ctr=sx?[sx.name,sx.v]:[t(ty==="i"?"income":"spent"),cd.tot];
 var tseg='<div class="seg sm">'+[["x","tx"],["i","ti"]].map(function(o){return'<button data-a="cty" data-v="'+o[0]+'" class="'+(ty===o[0]?"on":"")+'">'+t(o[1])+'</button>'}).join("")+'</div>';
@@ -356,12 +353,16 @@ var it=function(a,id,on,lb){return'<button data-a="'+a+'" data-id="'+id+'" class
 var ctl='<div class="ddw"><button class="dds" data-a="ddt" aria-expanded="'+!!ui.ddo+'"><b>'+sm+'</b><i>▾</i></button>'+(ui.ddo?'<div class="dd">'+it("call","",!ui.cs.length,t("accl"))+S.acc.map(function(a){return it("ctog",a.id,ui.cs.indexOf(a.id)>-1,esc(a.name)+" ("+a.cur+")")}).join("")+'</div>':"")+'</div>';
 var dn=ctl+(cd.ents.length?'<div class="donut"><svg viewBox="0 0 42 42">'+circ+'<text x="21" y="20" text-anchor="middle" font-size="2.9" fill="var(--mu)">'+esc(ctr[0])+'</text><text x="21" y="25" text-anchor="middle" font-size="4" font-weight="800" fill="var(--tx)">'+fmt(ctr[1])+'</text></svg><div class="lg">'+
 cd.ents.map(function(x){return'<button data-a="sel" data-c="'+x.id+'" class="'+(sel===x.id?"on":"")+'"><i style="background:'+x.color+'"></i>'+x.icon+" "+esc(x.name)+'<em>'+fmt(x.v)+'</em><u>'+Math.round(x.v/cd.tot*100)+'%</u></button>'}).join("")+'</div></div>':'<div class="empty">'+t("nodata")+'</div>');
+return'<div class="card"><div class="ch"><h2>'+t(ui.ct==="i"?"byacc":"bycat")+'</h2>'+tseg+'</div>'+dn+'</div>'}
+function vDash0(){var s=stats(ui.ym);
+if(!s.l.length&&!S.exp.some(function(e){return e.date.slice(0,7)===ui.ym&&(e.type||"x")==="i"}))return'<div class="card empty">'+t("nodata")+'</div>';
+var ents=allC().filter(function(c){return s.bc[c[0]]}).map(function(c){return[c,s.bc[c[0]]]}).sort(function(a,b){return b[1]-a[1]});
 var p=ui.ym.split("-"),nd=new Date(+p[0],+p[1],0).getDate(),mx=Math.max.apply(null,Object.keys(s.bd).map(function(k){return s.bd[k]})),bars="";
 for(var d=1;d<=nd;d++){var v=s.bd[d]||0,hh=v?Math.max(4,v/mx*88):1.5;bars+='<rect data-a="day" data-d="'+d+'" x="'+((d-1)*10+1)+'" y="'+(96-hh)+'" width="8" height="'+hh+'" rx="2" class="'+(ui.day===d?"on":"")+'"/>'}
 var tip=ui.day?ui.day+" "+mname(ui.ym)+" — "+fmt(s.bd[ui.day]||0)+" "+t("cur"):t("tapday");
-var days=Object.keys(s.bd).length,topH=ents[0]?ents[0][0][1]+" "+esc(cn(ents[0][0][0])):"—";
-return h+'<div class="cols"><div class="card"><div class="ch"><h2>'+t(ui.ct==="i"?"byacc":"bycat")+'</h2>'+tseg+'</div>'+dn+'</div><div class="card"><h2>'+t("byday")+'</h2><svg class="days" viewBox="0 0 '+nd*10+' 100" preserveAspectRatio="none">'+bars+'</svg><div class="tip">'+tip+'</div>'+
-'<div class="g4" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><div class="st"><span>'+t("top")+'</span><b>'+topH+'</b></div><div class="st"><span>'+t("avg")+'</span>'+M(s.sp/(S.exp.length&&ui.ym===today().slice(0,7)?+today().slice(8):nd))+'</div></div></div></div>'}
+var topH=ents[0]?ents[0][0][1]+" "+esc(cn(ents[0][0][0])):"—";
+return'<div class="card"><h2>'+t("byday")+'</h2><svg class="days" viewBox="0 0 '+nd*10+' 100" preserveAspectRatio="none">'+bars+'</svg><div class="tip">'+tip+'</div>'+
+'<div class="g4" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><div class="st"><span>'+t("top")+'</span><b>'+topH+'</b></div><div class="st"><span>'+t("avg")+'</span>'+M(s.sp/(S.exp.length&&ui.ym===today().slice(0,7)?+today().slice(8):nd))+'</div></div></div>'}
 
 function rowP(e){var ty=e.type||"x",a=ea(e),cu=acur(a),ic,ti,sb,am;
 if(ty==="t"){ic='<div class="ci" style="background:var(--pr2)">🔁</div>';ti=esc(e.note||t("trf"));sb=esc(accN(a))+" → "+esc(accN(e.to));am=fmtc(e.amount,cu)+" "+cu+(acur(e.to)!==cu?"<small>→ "+fmtc(e.amt2,acur(e.to))+" "+acur(e.to)+"</small>":"")}
@@ -382,16 +383,18 @@ return'<div class="card" id="txl"><div class="ch"><h2>'+t(q?"srch":"txl")+" · "
 (ui.fa!=="all"&&accO(ui.fa)?'<button class="btn sec sm" data-a="fclr" style="margin-bottom:8px">'+esc(accN(ui.fa))+' ✕</button>':"")+
 (l.length?(!ui.tx&&!q?l.slice(0,5).map(row).join("")+(l.length>5?'<div style="text-align:center;padding-top:10px"><button class="btn sec" data-a="txopen">'+t("txall")+" ("+l.length+')</button></div>':""):l.slice(0,ui.lim).map(row).join("")+(l.length>ui.lim?'<div style="text-align:center;padding-top:10px"><button class="btn sec" data-a="more">'+t("more")+'</button></div>':"")+(ui.tx&&!q&&l.length>5?'<div style="text-align:center;padding-top:10px"><button class="btn sec" data-a="txclose">'+t("txless")+'</button></div>':"")):'<div class="empty">'+t("nodata")+'</div>')+(l.length&&!S.lpHint?'<div class="lph">👆 '+t("lphint")+'</div>':"")+'</div>'}
 function scard(k,ti,fn){var o=!!ui[k];return'<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><button class="ah" data-a="stg" data-v="'+k+'" aria-expanded="'+o+'"><h2>'+ti+'</h2><i>'+(o?"▴":"▾")+'</i></button></div>'+(o?fn():"")+'</div>'}
+// leaving Settings closes every settings card, so it always opens tidy next time
+function closeSetCards(){ui.pf=ui.ao=ui.co=ui.sm=ui.dt=ui.su=ui.ab=false;ui.bcp=false}
 function vAcc(){var b=bals(),o=!!ui.ao;
 var h='<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><button class="ah" data-a="atg" aria-expanded="'+o+'"><h2>'+t("acc")+" · "+S.acc.length+'</h2><i>'+(o?"▴":"▾")+'</i></button><button class="btn sm" data-a="anew">+ '+t("newa")+'</button></div>';
 if(o){S.acc.forEach(function(a){var v=b[a.id];h+='<div class="row acr" data-a="gacc" data-id="'+a.id+'" style="cursor:pointer"><button class="hd" data-a="nop" aria-label="'+t("reord")+'" title="'+t("reord")+'">⠿</button><div class="ci" style="background:var(--pr2)">'+aicoH(aico(a))+'</div><div class="ab"><b class="an">'+esc(a.name)+'</b><div class="al"><div class="ra '+(v<0?"neg":"")+'">'+fmtc(v,a.cur)+" "+a.cur+(a.cur!==S.base?'<br><span style="font-weight:500;font-size:12px;color:var(--mu)">≈ '+fmt(v*rb(a.cur))+" "+t("cur")+'</span>':"")+'</div><div class="ak"><button class="ib" data-a="aedit" data-id="'+a.id+'" aria-label="'+t("edita")+'">✏️</button><button class="ib" data-a="adq" data-id="'+a.id+'" aria-label="'+t("del")+'">🗑️</button></div></div></div></div>'})}
 return h+'</div>'}
-function vRep(){var ms=allMonths();if(!ms.length)return'<div class="card empty">'+t("nom")+'</div>';
+function vRep(){var ms=allMonths();if(!ms.length)return vByCat()+panel("cat")+'<div class="card empty">'+t("nom")+'</div>';
 var last=[];for(var i=5;i>=0;i--)last.push(shift(ui.ym,-i));
 var vals=last.map(function(m){return stats(m)}),mx=Math.max.apply(null,vals.map(function(s){return Math.max(s.sp,s.bud)}).concat([1]));
 var tp='<div class="tp">'+last.map(function(m,i){var s=vals[i];return'<div title="'+mname(m)+'"><span>'+(s.sp?fmt(s.sp).split(".")[0]:"")+'</span><i class="'+(s.bud&&s.sp>s.bud?"o":"")+'" style="height:'+Math.max(2,s.sp/mx*85)+'%"></i><span>'+m.slice(5)+'</span></div>'}).join("")+'</div>';
 var rows=ms.map(function(m){var s=stats(m),sv=s.inc-s.sp;return'<tr data-a="gom" data-m="'+m+'"><td><b>'+mname(m)+'</b></td><td>'+fmt(s.inc)+'</td><td>'+fmt(s.sp)+'</td><td class="'+(sv>=0?"pos":"neg")+'">'+fmt(sv)+'</td><td>'+(s.inc>0?'<span dir="ltr">'+Math.round(sv/s.inc*100)+'%</span>':"—")+'</td></tr>'}).join("");
-return'<div class="card"><h2>'+t("trend")+'</h2>'+tp+'</div><div class="card"><h2>'+t("rep")+'</h2><div class="tbl"><table><tr><th>'+t("month")+'</th><th>'+t("income")+'</th><th>'+t("spent")+'</th><th>'+t("saved")+'</th><th>'+t("pct")+'</th></tr>'+rows+'</table></div></div>'}
+return vByCat()+panel("cat")+'<div class="card"><h2>'+t("trend")+'</h2>'+tp+'</div><div class="card"><h2>'+t("rep")+'</h2><div class="tbl"><table><tr><th>'+t("month")+'</th><th>'+t("income")+'</th><th>'+t("spent")+'</th><th>'+t("saved")+'</th><th>'+t("pct")+'</th></tr>'+rows+'</table></div></div>'}
 function seg(k,opts){return'<div class="seg">'+opts.map(function(o){return'<button data-a="'+k+'" data-v="'+o[0]+'" class="'+(S[k]===o[0]?"on":"")+'">'+o[1]+'</button>'}).join("")+'</div>'}
 function vCat(){var o=!!ui.co,ty=ui.cty||"x";
 var h='<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><button class="ah" data-a="ctg" aria-expanded="'+o+'"><h2>'+t("cats")+'</h2><i>'+(o?"▴":"▾")+'</i></button><button class="btn sm" data-a="cnew">+ '+t("ncat")+'</button></div>';
@@ -458,7 +461,7 @@ function suggest(){var box=$("f-sg");if(!box)return;var q=nk($("f-n").value),ty=
 ui.sg=all.filter(function(x){return x.k!==q&&x.k.indexOf(q)>-1}).sort(function(a,b){return(a.k.indexOf(q)?1:0)-(b.k.indexOf(q)?1:0)}).slice(0,6);
 box.innerHTML=ui.sg.map(function(x,i){return'<button type="button" data-a="sg" data-i="'+i+'">'+esc(x.cat?cinfo(x.cat)[1]:"💵")+" "+esc(x.name)+'</button>'}).join("")}
 function snap(){var m=ui.m;if(!m||m.k!=="exp"||!$("f-a"))return;m.e=Object.assign({},m.e,{amount:$("f-a").value,amt2:$("f-a2")?$("f-a2").value:(m.e||{}).amt2,note:$("f-n").value,date:$("f-d").value});if($("f-ac"))m.acc=$("f-ac").value;if($("f-to"))m.to=$("f-to").value}
-function panel(){var p=ui.pn;if(!p||ui.v!=="dash")return"";var s=stats(ui.ym),l,ti,ic,col,tot;
+function panel(k){var p=ui.pn;if(!p||p.k!==k||ui.v!=="dash")return"";var s=stats(ui.ym),l,ti,ic,col,tot;
 if(p.k==="cat"){l=cardData().list.filter(function(e){return(ui.ct==="i"?ea(e):top(e.cat))===p.id})}
 else{l=s.l.filter(function(e){return+e.date.slice(8)===p.d});ti=p.d+" · "+mname(ui.ym);ic="📅";col="#0f6b5c";tot=s.bd[p.d]||0}
 l=l.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
@@ -509,7 +512,7 @@ function act(el,ev){CC=null;var a=el.dataset.a,d=el.dataset;
 switch(a){
 case"tab":ui.v=d.v;ui.pn=null;break;case"pm":ui.ym=shift(ui.ym,-1);ui.day=null;ui.sel=null;ui.pn=null;break;case"nm":if(ui.ym>=today().slice(0,7))return;ui.ym=shift(ui.ym,1);ui.day=null;ui.sel=null;ui.pn=null;break;
 case"gom":ui.ym=d.m;ui.sh=null;break;
-case"sh":ui.sh=d.v;break;case"sclose":ui.sh=null;break;case"sovl":if(ev.target!==el)return;ui.sh=null;break;case"sel":ui.sel=d.c;ui.day=null;ui.pn={k:"cat",id:d.c};ui.scr=1;break;case"day":ui.day=+d.d;ui.sel=null;ui.pn={k:"day",d:+d.d};ui.scr=1;break;
+case"sh":if(d.v==="set")closeSetCards();ui.sh=d.v;break;case"sclose":ui.sh=null;closeSetCards();break;case"sovl":if(ev.target!==el)return;ui.sh=null;closeSetCards();break;case"sel":ui.sel=d.c;ui.day=null;ui.pn={k:"cat",id:d.c};ui.scr=1;break;case"day":ui.day=+d.d;ui.sel=null;ui.pn={k:"day",d:+d.d};ui.scr=1;break;
 case"cty":ui.ct=d.v;ui.sel=null;ui.pn=null;break;
 case"cmode":ui.cm=d.v;if(d.v==="man"&&!ui.cs.length)ui.cs=S.acc.map(function(a){return a.id});if(d.v==="one"&&!accO(ui.c1))ui.c1=S.acc[0].id;ui.sel=null;ui.pn=null;break;
 case"ctog":var ix2=ui.cs.indexOf(d.id);if(ix2>-1)ui.cs.splice(ix2,1);else ui.cs.push(d.id);if(ui.cs.length>=S.acc.length)ui.cs=[];ui.sel=null;ui.pn=null;break;
@@ -643,7 +646,7 @@ document.addEventListener("click",function(ev){if(fired&&down<=fired){fired=0;ev
 document.addEventListener("input",function(ev){if(ev.target.id==="bcq"){ui.bcq=ev.target.value;var l=$("bcl");if(l)l.innerHTML=bcRows(ui.bcq)}});
 document.addEventListener("input",function(ev){if(ev.target.id==="q"){ui.q=ev.target.value;ui.lim=30;render()}});
 document.addEventListener("change",function(ev){var i=ev.target.id;if(i==="basecur"){S.base=ev.target.value;save();render();return}if(i==="ymsel"){ui.ym=ev.target.value;ui.day=null;ui.sel=null;ui.pn=null;render();return}if(i==="tp"){ui.tp=ev.target.value;ui.lim=30;render();return}if(i==="cs"){var cv=ev.target.value;if(cv==="all")ui.cm="all";else if(cv==="man"){ui.cm="man";if(!ui.cs.length)ui.cs=S.acc.map(function(a){return a.id})}else{ui.cm="one";ui.c1=cv}ui.sel=null;ui.pn=null;render();return}if(i==="a-c"){var cc=ev.target.value;$("a-r").value=rf(cc);$("a-rl").textContent=rlab(cc);$("a-rm").style.display=cc==="USD"?"none":"";$("a-r").style.display=$("a-rl").style.display=rhide(cc)?"none":"";$("a-d").value=dec(cc);return}if(i==="f-ac"||i==="f-to"){snap();render();return}if(i==="fa"){ui.fa=ev.target.value;ui.lim=30;render();return}if(ev.target.id==="fc"){ui.fc=ev.target.value;ui.lim=30;render()}});
-document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){if(ui.m){ui.m=null;render()}else if(ui.sh){ui.sh=null;render()}else if(ui.pn){ui.pn=null;ui.sel=null;ui.day=null;render()}}});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){if(ui.m){ui.m=null;render()}else if(ui.sh){ui.sh=null;closeSetCards();render()}else if(ui.pn){ui.pn=null;ui.sel=null;ui.day=null;render()}}});
 /* ---- bank SMS ---- */
 document.addEventListener("change",function(ev){if(ev.target.id!=="a-f")return;var f=ev.target.files&&ev.target.files[0];ev.target.value="";if(!f)return;
 var er=$("a-ic")&&$("a-ic").closest(".fm").nextElementSibling,bad=function(){if(er)er.textContent=t("aimgbad")};
