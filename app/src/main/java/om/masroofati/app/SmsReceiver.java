@@ -42,7 +42,14 @@ public class SmsReceiver extends BroadcastReceiver {
                     + "|you\\s+have\\s+sent\\s+[A-Z]{3}\\s*[\\d,.]+\\s+to\\s[\\s\\S]+?\\sfrom\\s+your\\s+a/c"
                     + "|withdrawn\\s+from\\s+your\\s+a/c"
                     + "|تم\\s+[إا]يداع[\\s\\S]+?حسابك"
-                    + "|you\\s+have\\s+received\\s+[A-Z]{3}\\s*[\\d,.]+\\s+from\\s[\\s\\S]+?\\sin\\s+your\\s+a/c",
+                    + "|you\\s+have\\s+received\\s+[A-Z]{3}\\s*[\\d,.]+\\s+from\\s[\\s\\S]+?\\sin\\s+your\\s+a/c"
+                    // Saudi bank messages (Arabic)
+                    + "|شراء\\s+عبر\\s+نقاط\\s+البيع\\s+بطاقة\\s*:[\\s\\S]+?لدى\\s*:[\\s\\S]+?مبلغ\\s*:"
+                    + "|شراء\\s+[إا]نترنت\\s+ب\\u0640?\\s*[A-Z]{2,3}\\s*[\\d,.]+\\s+عبر"
+                    + "|استرداد\\s+مبلغ\\s+بطاقة\\s*:[\\s\\S]+?مبلغ\\s*:[\\s\\S]+?التاجر\\s*:"
+                    + "|حوالة\\s+داخلية\\s+صادرة\\s+ب\\u0640?\\s*[A-Z]{2,3}\\s*[\\d,.]+\\s+من"
+                    + "|عملية\\s+[إا]نترنت\\s+ب\\s*:\\s*[\\d,.]+\\s+من\\s*:[\\s\\S]+?بطاقة\\s*:"
+                    + "|مدفوعات\\s+[إا]نترنت\\s+[A-Z]{2,3}\\s*[\\d,.]+",
             Pattern.CASE_INSENSITIVE);
 
     @Override
