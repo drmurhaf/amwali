@@ -651,6 +651,15 @@ if(m=s.match(new RegExp("You have received "+A+" from (.+?) in your a/c (\\S+) u
 if(m=s.match(new RegExp("You have sent "+A+" to (.+?) from your a/c (\\S+) on "+D,"i")))return r("sent","out",m[1],m[2],m[5],m[4],m[3]);
 if(m=s.match(new RegExp(A+" withdrawn from your a/c (\\S+) through ATM on "+D,"i")))return r("atm","out",m[1],m[2],m[4],m[3],"");
 if(m=s.match(/تم [إا]يداع ([\d,]+(?:\.\d+)?) ?([A-Z]{3}) [إا]لى حسابك رقم ?([0-9Xx*#]+) ?بتاريخ ?(\d{4}\/\d{2}\/\d{2})/))return r(/ATM/i.test(s)?"atm":"plain","in",m[2],m[1],m[4],m[3],"");
+/* Saudi bank messages (Arabic). "SR" means SAR; a message without a currency is taken as SAR; a message without a card gets the account key ONLINE */
+var N="([\\d,]+(?:\\.\\d+)?)",C="([0-9*#Xx]+)",Y="([A-Za-z]{2,3})",T="(\\d{1,4}[/.-]\\d{1,2}[/.-]\\d{1,4}) \\d{1,2}:\\d{2}",BL="(?: رصيد ?: ?[\\d,]+(?:\\.\\d+)?(?: ?[A-Za-z]{2,3})?)?",p,
+sa=function(k,dr,c,a,dt,ac,pt){var x=smfDate(String(dt).replace(/^(\d{1,2}[\/.-]\d{1,2}[\/.-])(\d)$/,function(w,b,d){return b+"0"+d}),ts);return x?r(k,dr,/^SR$/i.test(c)?"SAR":c,a,x,String(ac).replace(/^[*#Xx]+/,"")||"ONLINE",pt):null};
+if((m=s.match(new RegExp("شراء عبر نقاط البيع بطاقة ?: ?"+C+" ?;.+? لدى ?: ?(.+?) مبلغ ?: ?"+N+" ?"+Y+BL+" "+T,"i")))&&(p=sa("card","out",m[4],m[3],m[5],m[1],m[2])))return p;
+if((m=s.match(new RegExp("شراء [إا]نترنت بـ? ?"+Y+" ?"+N+" عبر ?"+C+" ?;.+? لـ ?(.+?)"+BL+" "+T,"i")))&&(p=sa("card","out",m[1],m[2],m[5],m[3],m[4])))return p;
+if((m=s.match(new RegExp("استرداد مبلغ بطاقة ?: ?"+C+" ?;.+? مبلغ ?: ?"+N+" ?"+Y+" التاجر ?: ?(.+?) في ?: ?"+T,"i")))&&(p=sa("named","in",m[3],m[2],m[5],m[1],m[4])))return p;
+if((m=s.match(new RegExp("حوالة داخلية صادرة بـ? ?"+Y+" ?"+N+" من ?"+C+" لـ? ?(?:[0-9*#Xx]+ ?; ?)?(.+?) "+T,"i")))&&(p=sa("sent","out",m[1],m[2],m[5],m[3],m[4])))return p;
+if((m=s.match(new RegExp("عملية [إا]نترنت ب ?: ?"+N+" من ?: ?(.+?) بطاقة ?: ?"+C+" في ?: ?"+T,"i")))&&(p=sa("card","out","SAR",m[1],m[4],m[3],m[2])))return p;
+if((m=s.match(new RegExp("(?:الرمز ?: ?\\d+ )?مدفوعات [إا]نترنت "+Y+" ?"+N+" (.+?) "+T,"i")))&&(p=sa("card","out",m[1],m[2],m[4],"",m[3])))return p;
 return smsCustom(s,ts)}
 function smsHash(b){var s=String(b).replace(/\s+/g," ").trim(),h=5381,i;for(i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+"-"+s.length}
 function ruleKey(p){return p.party?p.kind+":"+nk(p.party):""}
@@ -728,7 +737,13 @@ var SMF_BUILT=[
 ["استلام مبلغ","Money received","You have received {cur} {amt} from {party} in your a/c {acc} using …"],
 ["تحويل صادر","Money sent","You have sent {cur} {amt} to {party} from your a/c {acc} on {date}"],
 ["سحب من الصراف","ATM withdrawal","{cur} {amt} withdrawn from your a/c {acc} through ATM on {date}"],
-["إيداع (رسالة عربية)","Deposit (Arabic message)","تم إيداع {amt} {cur} إلى حسابك رقم {acc} بتاريخ {date}"]];
+["إيداع (رسالة عربية)","Deposit (Arabic message)","تم إيداع {amt} {cur} إلى حسابك رقم {acc} بتاريخ {date}"],
+["شراء بنقاط البيع (السعودية)","Point-of-sale purchase (Saudi)","شراء عبر نقاط البيع بطاقة:{acc};… لدى:{party} مبلغ:{amt} {cur} رصيد:… {date} {time}"],
+["شراء إنترنت (السعودية)","Online purchase (Saudi)","شراء إنترنت بـ{cur} {amt} عبر{acc};… لـ{party} رصيد:… {date} {time}"],
+["استرداد مبلغ على البطاقة (السعودية)","Card refund (Saudi)","استرداد مبلغ بطاقة: {acc}; … مبلغ: {amt} {cur} التاجر: {party} في: {date} {time}"],
+["حوالة داخلية صادرة (السعودية)","Outgoing local transfer (Saudi)","حوالة داخلية صادرة بـ{cur} {amt} من{acc} لـ…;{party} {date} {time}"],
+["عملية إنترنت بالبطاقة (السعودية)","Online card operation (Saudi)","عملية انترنت ب: {amt} من:{party} بطاقة:{acc} في:{date} {time}"],
+["مدفوعات إنترنت برمز التحقق (السعودية)","Online payment with a code (Saudi)","الرمز:{num} مدفوعات انترنت {cur} {amt} {party} {date} {time}"]];
 var SMF_B=Object.create(null),SMF_C=Object.create(null);
 function smfKey(w){w=String(w).toLowerCase();for(var i=0;i<SMF_TAGS.length;i++)if(SMF_TAGS[i][1]===w||SMF_TAGS[i][2]===w)return SMF_TAGS[i][0];return""}
 function smfTok(k){for(var i=0;i<SMF_TAGS.length;i++)if(SMF_TAGS[i][0]===k)return SMF_TAGS[i][S.lang==="en"?2:1];return k}
