@@ -177,6 +177,39 @@ html.lock,html.lock body{overflow:hidden}.md.wide{overscroll-behavior:contain}
 .mact button{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:14px;background:var(--bg);padding:14px 16px;font-weight:700;font-size:15px;cursor:pointer;text-align:start;color:var(--tx)}
 .mact button i{font-style:normal;font-size:18px;width:26px;text-align:center}
 .mact button:active{background:var(--pr2)}.mact .dg{color:var(--dg)}.mact .mc{justify-content:center;background:transparent;color:var(--mu);font-weight:600}
+.abc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.abc img{width:76px;height:76px;border-radius:22px;box-shadow:0 10px 24px -10px var(--pr);margin-bottom:4px}
+.abc b{font-size:19px}
+.abc p{margin:0;color:var(--mu);font-size:13.5px;line-height:1.8}
+.abp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 12px}
+.abp span{background:var(--pr2);color:var(--pr);border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:700}
+.abh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.abh h3{margin:0}
+.abx{border:1px solid var(--br);background:var(--bg);color:var(--tx);width:34px;height:34px;border-radius:99px;font-size:15px;cursor:pointer;flex:none}
+.abv{overflow:hidden;border-radius:18px;touch-action:pan-y}
+.abk{display:flex;transition:transform .42s cubic-bezier(.3,.7,.2,1);will-change:transform}
+.abs{flex:0 0 100%;min-width:0;box-sizing:border-box;padding:4px 4px 6px;height:min(60vh,452px);overflow-y:auto;display:flex;flex-direction:column;align-items:center;text-align:center}
+.abi{position:relative;width:88px;height:88px;border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:44px;margin:8px 0 16px;flex:none;box-shadow:0 14px 28px -12px var(--g)}
+.abi::before{content:"";position:absolute;inset:-9px;border-radius:36px;border:1.5px dashed var(--g);opacity:.4}
+.abs h4{margin:0 0 6px;font-size:20px;line-height:1.4}
+.abs .abl{margin:0 0 14px;color:var(--mu);font-size:14px;line-height:1.85}
+.abf{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:8px;text-align:start}
+.abf li{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--br);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.75}
+.abf li i{font-style:normal;font-size:18px;line-height:1.5;flex:none}
+.abs.on .abi{animation:abpop .55s cubic-bezier(.3,1.4,.5,1) both}
+.abs.on h4,.abs.on .abl{animation:abup .5s .08s both}
+.abs.on .abf li{animation:abup .5s both}
+.abs.on .abf li:nth-child(1){animation-delay:.14s}.abs.on .abf li:nth-child(2){animation-delay:.2s}.abs.on .abf li:nth-child(3){animation-delay:.26s}.abs.on .abf li:nth-child(4){animation-delay:.32s}.abs.on .abf li:nth-child(5){animation-delay:.38s}
+@keyframes abpop{from{transform:scale(.5) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes abup{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.abd{display:flex;justify-content:center;gap:6px;margin:12px 0 10px}
+.abd button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:var(--br);cursor:pointer;transition:width .3s,background .3s}
+.abd button.on{width:24px;background:var(--pr)}
+.abn{display:flex;gap:8px;align-items:center}
+.abn .btn{flex:1}
+.abn .btn:disabled{opacity:.4;cursor:default}
+.abn span{font-size:12.5px;color:var(--mu);min-width:44px;text-align:center}
+@media(prefers-reduced-motion:reduce){.abk{transition:none}.abs.on .abi,.abs.on h4,.abs.on .abl,.abs.on .abf li{animation:none}}
 </style>
 </head>
 <body>
@@ -368,7 +401,7 @@ return h+'</div>'}
 function vSet(){return scard("pf","👤 "+t("prof"),function(){return'<div class="set"><b>'+t("pname")+'</b><input id="pname" class="sq" type="text" maxlength="40" autocomplete="off" style="width:210px;margin:0" value="'+esc(S.uname||"")+'" placeholder="'+t("pnameph")+'" aria-label="'+t("pname")+'"></div><div class="set"><b>'+t("lang")+'</b><div style="width:210px">'+seg("lang",[["ar","العربية"],["en","English"]])+'</div></div>'+
 '<div class="set"><b>'+t("basec")+'</b><button class="bcb" data-a="bcp" style="width:210px;margin:0" aria-expanded="'+!!ui.bcp+'" aria-label="'+t("basec")+'"><span>'+S.base+" — "+esc(cname(S.base))+'</span><i>'+(ui.bcp?"▴":"▾")+'</i></button></div>'+(ui.bcp?bcPick():"")+
 '<div class="set"><b>'+t("theme")+'</b><div style="width:230px">'+seg("theme",[["auto",t("auto")],["light",t("light")],["dark",t("dark")]])+'</div></div>'})+vAcc()+vCat()+vSms()+
-scard("dt",t("data"),function(){return'<div class="set"><span>'+t("impd")+'</span><button class="btn" data-a="impf">'+t("impb")+'</button><input type="file" id="imp" hidden></div><div class="set"><span>'+t("bkd")+'</span><button class="btn" data-a="bk">'+t("bkb")+'</button></div><div class="set"><span>'+t("rsd")+'</span><button class="btn sec" data-a="rsf">'+t("rsb")+'</button><input type="file" id="rs" accept=".json,application/json" hidden></div><div class="set"><span>'+t("csvd")+'</span><button class="btn sec" data-a="csv">'+t("csv")+'</button></div><div class="set"><span>'+t("clearq").split(".")[0]+'</span><button class="btn dg" data-a="clrq">'+t("clear")+'</button></div>'})+scard("su","📤 "+t("shup"),function(){return vShare()+vUpd()})}
+scard("dt",t("data"),function(){return'<div class="set"><span>'+t("impd")+'</span><button class="btn" data-a="impf">'+t("impb")+'</button><input type="file" id="imp" hidden></div><div class="set"><span>'+t("bkd")+'</span><button class="btn" data-a="bk">'+t("bkb")+'</button></div><div class="set"><span>'+t("rsd")+'</span><button class="btn sec" data-a="rsf">'+t("rsb")+'</button><input type="file" id="rs" accept=".json,application/json" hidden></div><div class="set"><span>'+t("csvd")+'</span><button class="btn sec" data-a="csv">'+t("csv")+'</button></div><div class="set"><span>'+t("clearq").split(".")[0]+'</span><button class="btn dg" data-a="clrq">'+t("clear")+'</button></div>'})+scard("su","📤 "+t("shup"),function(){return vShare()+vUpd()})+vAbout()}
 
 function modal(){var m=ui.m;if(!m)return"";var b="";
 function accOpts(sel,ex){return S.acc.filter(function(a){return a.id!==ex}).map(function(a){return'<option value="'+a.id+'"'+(a.id===sel?" selected":"")+'>'+esc(a.name)+" ("+a.cur+")</option>"}).join("")}
@@ -391,6 +424,7 @@ else if(m.k==="cfg"){var c=cfg(ui.ym);b='<h3>'+t("setb")+" · "+mname(ui.ym)+'</
 else if(m.k==="imp"){var I=m.I;b='<h3>'+t("imp")+'</h3><p style="margin:0 0 8px"><b>'+I.ne+'</b> '+t("found")+' · <b>'+I.ni+'</b> '+t("incn")+' · <b>'+I.ntr+'</b> '+t("trn")+' · <b>'+I.acc.length+'</b> '+t("accsn")+'</p><div class="fm">'+I.cur.map(function(c){return'<label>'+c+' — '+t("rt")+'</label><input id="r-'+c+'" type="number" step="any" min="0" value="'+rb(c)+'"'+(c===S.base?" disabled":"")+'>'}).join("")+'</div><div class="acts"><button class="btn sec" data-a="x">'+t("cancel")+'</button><button class="btn" data-a="impgo">'+t("go")+'</button></div>'}
 else if(m.k==="aopt"){var oa=accO(m.id);if(oa){var ov=bals()[oa.id]||0,ob=function(v,ic,k,x){return'<button class="btn sec" data-a="aop" data-v="'+v+'"'+(x||"")+'><span class="aoi">'+ic+'</span>'+t(k)+'</button>'};
 b='<h3><i class="bic">'+aicoH(aico(oa))+'</i> '+esc(oa.name)+'</h3><p style="margin:-4px 0 14px;font-weight:800"><span dir="ltr" class="'+(ov<0?"neg":"")+'">'+fmtc(ov,oa.cur)+" "+oa.cur+'</span></p><div class="aop">'+ob("x","💸","aopay")+ob("i","💰","aodep")+ob("t","🔁","aotr",S.acc.length<2?" disabled":"")+ob("tx","📋","aotx")+'<button class="btn sec" data-a="adq" data-id="'+oa.id+'" style="color:var(--dg)"><span class="aoi">🗑️</span>'+t("del")+'</button>'+(oa.hid?ob("show","👁️","aoshow"):ob("hide","🙈","aohide"))+'</div><div class="acts"><button class="btn sec" data-a="x">'+t("cancel")+'</button></div>'}}
+else if(m.k==="abt"){b=abtModal()}
 else if(m.k==="smf"){b=smfModal()}
 else if(m.k==="news"){b='<h3>✨ '+t("wnew")+' · <span dir="ltr">'+esc(m.name)+'</span></h3><p dir="auto" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto">'+esc(m.text)+'</p><div class="acts"><button class="btn" data-a="x">'+t("ok")+'</button></div>'}
 else if(m.k==="rowm"){var re=find(m.id);if(!re){ui.m=null;return""}var rp=rowP(re);
@@ -509,7 +543,8 @@ case"delq":ui.m={k:"del",id:d.id};break;case"dx":S.exp=S.exp.filter(function(e){
 case"clrq":ui.m={k:"clr"};break;case"cx":try{localStorage.removeItem(K)}catch(e){}location.reload();return;
 case"baopen":ui.ba=1;break;case"baclose":ui.ba=0;break;case"txopen":ui.tx=1;ui.lim=30;break;case"txclose":ui.tx=0;ui.lim=30;ui.scr="tx";break;case"more":ui.lim+=200;break;case"bk":backup();return;case"rsf":$("rs").click();return;case"rsgo":try{localStorage.setItem(K,JSON.stringify(ui.m.d))}catch(e){ui.m={k:"msg",text:t("rsfail")};break}location.reload();return;
 case"qopen":smsForm();break;case"qhdr":if((S.smsQ||[]).length)smsForm();else{ui.sh="set";ui.sm=true;ui.scr="sms"}break;case"qok":ui.sadd=0;break;case"qsave":smsSave();break;case"qskip":smsDrop(ui.sq.h);save();break;
-case"qperm":window.AndroidApp.askSms();return;case"upchk":updCheck();return;case"upopen":ui.sh="set";ui.su=true;ui.scr="upd";break;case"upgo":if(!ui.upd||!ui.upd.url)return;ui.upd.st="dl";ui.upd.pct=0;ui.upd.e="";window.AndroidApp.updInstall(ui.upd.url);break;case"smopen":ui.m={k:"smf"};break;case"smadd":ui.m={k:"smf",f:{name:"",sample:"",tpl:"",dir:"out",cur:S.base||"OMR",tdirty:0,err:""}};break;case"smdel":ui.m.cdel=d.id;break;case"smdelx":ui.m.cdel=null;break;case"smdelok":S.smsCustom=(S.smsCustom||[]).filter(function(c){return c&&c.id!==d.id});ui.m.cdel=null;save();smsSync();break;case"smsave":smfSave();break;case"smtag":var smF=ui.m&&ui.m.f,smT=$("sf-t");if(!smF||!smT)return;var smA=smT.selectionStart,smB=smT.selectionEnd,smK="{"+smfTok(d.v)+"}";if(typeof smA!=="number"){smA=smB=smT.value.length}smT.value=smT.value.slice(0,smA)+smK+smT.value.slice(smB);smF.tpl=smT.value;smF.tdirty=1;smF.err="";try{smT.focus();smT.setSelectionRange(smA+smK.length,smA+smK.length)}catch(e){}smfShowChk(smF);return;case"qread":var qv=$("q-paste").value.trim(),qr=smsTake("",qv);ui.smsg=t("qr_"+qr);save();if(qr==="review"){ui.sh=null;ui.smsg="";smsForm()}break;
+case"qperm":window.AndroidApp.askSms();return;case"upchk":updCheck();return;case"upopen":ui.sh="set";ui.su=true;ui.scr="upd";break;case"upgo":if(!ui.upd||!ui.upd.url)return;ui.upd.st="dl";ui.upd.pct=0;ui.upd.e="";window.AndroidApp.updInstall(ui.upd.url);break;case"abopen":ui.m={k:"abt",i:0};break;case"abn":abtGo((ui.m&&ui.m.i||0)+1);return;case"abp":abtGo((ui.m&&ui.m.i||0)-1);return;case"abg":abtGo(+d.i);return;
+case"smopen":ui.m={k:"smf"};break;case"smadd":ui.m={k:"smf",f:{name:"",sample:"",tpl:"",dir:"out",cur:S.base||"OMR",tdirty:0,err:""}};break;case"smdel":ui.m.cdel=d.id;break;case"smdelx":ui.m.cdel=null;break;case"smdelok":S.smsCustom=(S.smsCustom||[]).filter(function(c){return c&&c.id!==d.id});ui.m.cdel=null;save();smsSync();break;case"smsave":smfSave();break;case"smtag":var smF=ui.m&&ui.m.f,smT=$("sf-t");if(!smF||!smT)return;var smA=smT.selectionStart,smB=smT.selectionEnd,smK="{"+smfTok(d.v)+"}";if(typeof smA!=="number"){smA=smB=smT.value.length}smT.value=smT.value.slice(0,smA)+smK+smT.value.slice(smB);smF.tpl=smT.value;smF.tdirty=1;smF.err="";try{smT.focus();smT.setSelectionRange(smA+smK.length,smA+smK.length)}catch(e){}smfShowChk(smF);return;case"qread":var qv=$("q-paste").value.trim(),qr=smsTake("",qv);ui.smsg=t("qr_"+qr);save();if(qr==="review"){ui.sh=null;ui.smsg="";smsForm()}break;
 case"impf":$("imp").click();return;case"impgo":doImport();return;
 case"x":ui.sq=null;ui.m=null;ui.err="";break;
 case"ovl":if(ev.target===el){ui.m=null;ui.err=""}else return;break;
@@ -776,6 +811,89 @@ document.addEventListener("change",function(ev){var m=ui.m,f=m&&m.k==="smf"&&m.f
 smsSync();
 Object.assign(T.ar,{smf:"إعدادات رسائل البنك",smfd:"هذه هي النماذج التي يتعرف عليها التطبيق عند قراءة رسائل البنك. إن فتحتَ حساباً في بنك جديد ولم يتعرف التطبيق على رسائله، أضف نموذج رسالته هنا ليُقبل إلى جانب النماذج الحالية. النماذج التي تضيفها تخصّك وحدك على هذا الجهاز.",smfo:"النماذج",smfb:"النماذج المدمجة في التطبيق",smfbn:"للاطلاع فقط ولا يمكن تعديلها",smfc:"النماذج التي أضفتها",smfn:"لم تضف أي نموذج بعد",smfa:"إضافة نموذج جديد",smfs:"١) الصق رسالة البنك كما وصلتك",smft:"٢) النموذج: حدّد الجزء المتغيّر في الرسالة ثم اضغط الوسم المناسب",smfh:"مثال: حدّد الرقم داخل النموذج ثم اضغط وسم «المبلغ» فيحلّ محلّه. أبقِ بقية النص كما هو حرفياً. أما «أي شيء» فيناسب الأجزاء التي تتغير ولا تحتاجها.",smfnm:"اسم النموذج (اختياري)",smfdir:"نوع العملية",smfcur:"العملة إن لم تكن مكتوبة في الرسالة",smfdef:"نموذج",smfx:"إغلاق",smfdo:"صرف (خصم من الحساب)",smfdi:"دخل (إيداع في الحساب)",smfda:"سحب نقدي من صراف",smfdb:"إيداع نقدي في صراف",smfok:"تم التعرف على الرسالة:",smfnodate:"التاريخ من وقت وصول الرسالة",smfe_len:"النموذج قصير جداً أو طويل جداً",smfe_amt:"يلزم وسم «المبلغ» في النموذج مكان المبلغ",smfe_dup:"لا يمكن تكرار الوسم نفسه في النموذج",smfe_wild:"استخدم وسمَي «الطرف» و«أي شيء» مرتين على الأكثر",smfe_lit:"أبقِ جزءاً ثابتاً من نص الرسالة ليميّز النموذج عن غيره",smfe_nosmp:"الصق رسالة البنك أولاً للتأكد من النموذج",smfe_nomatch:"النموذج لا يطابق الرسالة الملصقة. تأكد أن النص الثابت بقي كما هو حرفياً",smfe_max:"وصلت للحد الأقصى من النماذج (30)",smfe_same:"هذا النموذج مضاف مسبقاً"});
 Object.assign(T.en,{smf:"Bank message settings",smfd:"These are the message formats the app recognises when it reads bank messages. If you open an account at a new bank and the app does not recognise its messages, add its format here so it is accepted alongside the current ones. Formats you add are yours alone on this device.",smfo:"Formats",smfb:"Formats built into the app",smfbn:"For reference only, they cannot be edited",smfc:"Formats you added",smfn:"You have not added any format yet",smfa:"Add a new format",smfs:"1) Paste the bank message as you received it",smft:"2) The format: select the part that changes, then tap the matching tag",smfh:"Example: select the number in the format, then tap the “amount” tag to replace it. Keep the rest of the text exactly as it is. “any” suits parts that change and that you do not need.",smfnm:"Format name (optional)",smfdir:"Type of transaction",smfcur:"Currency, if the message does not state it",smfdef:"Format",smfx:"Close",smfdo:"Expense (taken from the account)",smfdi:"Income (paid into the account)",smfda:"Cash withdrawal at an ATM",smfdb:"Cash deposit at an ATM",smfok:"Message recognised:",smfnodate:"date taken from when the message arrived",smfe_len:"The format is too short or too long",smfe_amt:"The format needs the “amount” tag where the amount is",smfe_dup:"The same tag cannot appear twice in a format",smfe_wild:"Use the “party” and “any” tags twice at most",smfe_lit:"Keep some fixed text from the message so the format can be told apart",smfe_nosmp:"Paste the bank message first so the format can be checked",smfe_nomatch:"The format does not match the pasted message. Make sure the fixed text is exactly as it was",smfe_max:"You have reached the maximum number of formats (30)",smfe_same:"This format has already been added"});
+/* ---- About Amwali: a card in the settings and a slide tour ---- */
+var ABT=[
+{c:["#0f6b5c","#46c79b"],e:"💚",
+ar:{h:"أموالي: كل أموالك في مكان واحد",l:"تطبيق عربي أنيق يجمع حساباتك ومصروفاتك ودخلك وميزانيتك في شاشة واحدة، ليصبح قرارك المالي أوضح وأسهل كل يوم.",
+f:[["🌙","عربي أولاً، مع واجهة إنجليزية كاملة وتبديل فوري بينهما"],["🔒","بياناتك المالية محفوظة على جهازك، دون تسجيل حساب ودون رفعها إلى أي خادم"],["⚡","تسجيل العمليات سريع ولا يحتاج إلى إنترنت"],["🎨","تصميم هادئ بمظهر فاتح وداكن وتلقائي"]]},
+en:{h:"Amwali: all your money in one place",l:"An elegant Arabic-first app that brings your accounts, spending, income and budget together on one screen, so every money decision gets clearer and easier.",
+f:[["🌙","Arabic first, with a full English interface and an instant switch between them"],["🔒","Your financial data stays on your device: no sign-up and nothing uploaded to a server"],["⚡","Recording is quick and needs no internet"],["🎨","A calm design with light, dark and automatic looks"]]}},
+{c:["#3b82c4","#78b0e4"],e:"🏠",
+ar:{h:"لوحة تخبرك بحالك من النظرة الأولى",l:"افتح التطبيق فترى شهرك المالي كاملاً: ما دخل وما صُرف وما تبقّى.",
+f:[["📅","اختر أي شهر لتراجعه والانتقال بين الأشهر بلمسة"],["💰","الدخل والميزانية والمصروف والمتبقي، ومدخرات الشهر وإجمالي المدخرات"],["📊","رسوم للمصروفات حسب الفئة وحسب اليوم، واضغط على أي عمود لترى تفاصيله"],["🔎","أعلى فئة إنفاقاً، ومتوسط الإنفاق اليومي، ومتوسط قيمة العملية"]]},
+en:{h:"A dashboard that tells you where you stand at a glance",l:"Open the app and see your whole month: what came in, what went out and what is left.",
+f:[["📅","Pick any month to review it and move between months with a tap"],["💰","Income, budget, spending and what is left, plus the month's savings and total savings"],["📊","Charts of spending by category and by day. Tap any bar to see its details"],["🔎","Your top category, your daily average and your average transaction"]]}},
+{c:["#e0a526","#f4cd6a"],e:"✍️",
+ar:{h:"تسجيل العمليات في ثوانٍ",l:"زر + واحد يفتح لك تسجيل مصروف أو دخل أو تحويل بين حساباتك.",
+f:[["💡","اكتب البند ويقترح التطبيق الفئة التي اخترتها سابقاً لبنود مشابهة"],["👆","اضغط مطولاً على أي عملية لتعديلها أو حذفها"],["🔍","ابحث في عملياتك بالملاحظة أو الفئة أو الحساب أو المبلغ"],["⏱️","استعرضها لهذا الشهر أو آخر 7 أو 30 يوماً أو كل الوقت"]]},
+en:{h:"Record transactions in seconds",l:"One + button opens an expense, an income or a transfer between your accounts.",
+f:[["💡","Type the item and the app suggests the category you chose before for similar items"],["👆","Press and hold any transaction to edit or delete it"],["🔍","Search your transactions by note, category, account or amount"],["⏱️","Browse them for this month, the last 7 or 30 days, or all time"]]}},
+{c:["#7c5cc4","#b094ec"],e:"🏦",
+ar:{h:"حساباتك كلها، بأي عملة",l:"أنشئ حساباً لكل بنك أو محفظة أو نقد، وراقب أرصدتها مجتمعة بعملتك الأساسية.",
+f:[["🖼️","رصيد افتتاحي وأيقونة لكل حساب، أو صورة من معرض هاتفك"],["💱","حسابات بعملات مختلفة بسعر صرف تضبطه أنت، وعملة أساسية تختارها لعرض الإجماليات"],["🔄","حوّل بين حساباتك، وإن اختلفت العملتان يحسب التطبيق المبلغ المستلم أو تحدده بنفسك"],["🧭","رتّب الحسابات بالسحب، وأخفِ ما لا تريده، واعرض الأرصدة شبكة أو قائمة أو شريطاً مختصراً"]]},
+en:{h:"All your accounts, in any currency",l:"Create an account for each bank, wallet or cash, and watch their balances together in your base currency.",
+f:[["🖼️","An opening balance and an icon for each account, or a picture from your gallery"],["💱","Accounts in different currencies with an exchange rate you set, and a base currency of your choice for totals"],["🔄","Transfer between your accounts. If the currencies differ, the app works out the amount received, or you set it yourself"],["🧭","Drag to reorder accounts, hide the ones you do not want and show balances as a grid, a list or a compact strip"]]}},
+{c:["#e07a9b","#f5a9c1"],e:"🗂️",
+ar:{h:"فئات على ذوقك",l:"نظّم إنفاقك ودخلك بالطريقة التي تفكر بها.",
+f:[["🌳","فئات رئيسية وفرعية لتفصيل أدق"],["😀","اختر رمزاً تعبيرياً لكل فئة، وأعد ترتيبها كما تشاء"],["💼","فئات للدخل أيضاً: راتب ومكافأة وعمل حر واستثمار وغيرها"],["🛡️","لا يحذف التطبيق فئة مستخدمة في عمليات، فلا تضيع بياناتك بالخطأ"]]},
+en:{h:"Categories your way",l:"Organise your spending and income the way you think about them.",
+f:[["🌳","Main categories and subcategories for finer detail"],["😀","Choose an emoji for each category and reorder them as you like"],["💼","Income categories too: salary, bonus, freelance, investment and more"],["🛡️","A category that is used in transactions cannot be deleted, so nothing is lost by mistake"]]}},
+{c:["#d9534f","#f2976f"],e:"🎯",
+ar:{h:"ميزانية تحت السيطرة وتقارير تلهمك",l:"حدّد دخلك وميزانيتك لكل شهر، وتابع كم استهلكت منها.",
+f:[["📏","شريط تقدّم يوضح نسبة ما استُهلك من الميزانية ويتغير حين تتجاوزها"],["📈","تقارير لآخر 6 أشهر برسم بياني، وجدول بالأشهر يوضح مدخراتك، واضغط شهراً لتنتقل إليه"],["💡","نسبة الادخار وإجمالي المدخرات بوضوح"],["💵","الدخل موزعاً حسب الحساب"]]},
+en:{h:"A budget under control and reports that inspire",l:"Set your income and budget for each month and follow how much you have used.",
+f:[["📏","A progress bar shows how much of the budget is used and changes when you go over it"],["📈","Reports for the last 6 months with a chart and a table of your savings. Tap a month to open it"],["💡","Your savings rate and total savings at a glance"],["💵","Income shown by account"]]}},
+{c:["#0f8a5f","#55dba6"],e:"📩",
+ar:{h:"رسائل البنك تتحول إلى عمليات",l:"على أندرويد، فعّل القراءة من الإعدادات ← رسائل البنك، ودع التطبيق يلتقط رسائل بنكك ويجهّزها لك.",
+f:[["🧾","يقرأ المبلغ والتاريخ والحساب والجهة من الرسالة، وتبقى لك لمسة مراجعة واختيار الفئة"],["🧠","يتعلّم من اختياراتك، ولا يضيف تلقائياً إلا ما سبق أن وافقتَ عليه"],["⚠️","ينبّهك إلى احتمال التكرار، واختلاف العملة، وكون الرسالة تحويلاً بين حساباتك"],["🔐","الرسائل غير البنكية لا تُحفظ، والإشعار لا يعرض نص الرسالة"]]},
+en:{h:"Bank messages become transactions",l:"On Android, turn on reading from Settings → Bank messages and let the app pick up your bank's messages and prepare them for you.",
+f:[["🧾","It reads the amount, date, account and party from the message, and you only review it and pick the category"],["🧠","It learns from your choices and adds automatically only what you approved before"],["⚠️","It warns you about possible duplicates, a different currency, or a message that may be a transfer between your accounts"],["🔐","Messages that are not from a bank are not saved, and the notification never shows the message text"]]}},
+{c:["#2aa6a6","#69d3d0"],e:"🧩",
+ar:{h:"بنك جديد؟ علّم التطبيق صيغته",l:"يتعرف التطبيق على 8 صيغ جاهزة لرسائل البنوك، وتستطيع إضافة صيغ جديدة بنفسك متى فتحت حساباً في بنك آخر.",
+f:[["📋","من الإعدادات ← رسائل البنك ← النماذج، الصق رسالة بنكك"],["🏷️","حدّد الجزء المتغيّر واضغط الوسم المناسب: المبلغ أو العملة أو الحساب أو التاريخ أو الطرف"],["✅","يتحقق التطبيق فوراً ويعرض ما فهمه من الرسالة قبل أن تحفظ"],["👤","النماذج التي تضيفها تخصّك على جهازك، وتدخل في نسختك الاحتياطية"]]},
+en:{h:"A new bank? Teach the app its format",l:"The app recognises 8 ready-made bank message formats, and you can add new ones yourself whenever you open an account at another bank.",
+f:[["📋","From Settings → Bank messages → Formats, paste a message from your bank"],["🏷️","Select the part that changes and tap the matching tag: amount, currency, account, date or party"],["✅","The app checks it at once and shows what it understood before you save"],["👤","Formats you add are yours on your device, and they are included in your backup"]]}},
+{c:["#4a67c9","#86a0ee"],e:"💾",
+ar:{h:"بياناتك ملكك وحدك",l:"كل شيء محفوظ على جهازك، ولك حرية نقله وحفظه كما تشاء.",
+f:[["🛟","نسخة احتياطية كاملة بلمسة، واستعادة سريعة على أي جهاز"],["📥","استيراد ملفات .bak من تطبيق Easy Money دون تكرار"],["📤","تصدير كل مصروفاتك كملف جدول CSV"],["🧹","مسح كل البيانات متى شئت، مع تأكيد قبل التنفيذ"]]},
+en:{h:"Your data is yours alone",l:"Everything is stored on your device, and you are free to move it and keep it as you wish.",
+f:[["🛟","A full backup in one tap and a quick restore on any device"],["📥","Import .bak files from Easy Money without duplicates"],["📤","Export all your expenses as a CSV spreadsheet"],["🧹","Erase all data whenever you wish, with a confirmation first"]]}},
+{c:["#9b59b6","#cc8fe6"],e:"✨",
+ar:{h:"تجربة مريحة كل يوم",l:"تفاصيل صغيرة تجعل استخدامه ممتعاً.",
+f:[["🌗","مظهر فاتح أو داكن أو تلقائي مع نظام هاتفك"],["🌍","العربية والإنجليزية بتبديل فوري، مع اسمك وعملتك الأساسية"],["🔄","تحديث من داخل التطبيق على أندرويد، وبياناتك تبقى كما هي"],["📲","شارك التطبيق مع من تحب برابط التنزيل من الإعدادات"]]},
+en:{h:"A comfortable experience every day",l:"Small details that make it a pleasure to use.",
+f:[["🌗","A light, dark or automatic look that follows your phone"],["🌍","Arabic and English with an instant switch, plus your name and base currency"],["🔄","Update from inside the app on Android, and your data stays as it is"],["📲","Share the app with people you like through the download link in Settings"]]}},
+{c:["#0f6b5c","#e0a526"],e:"🚀",
+ar:{h:"ابدأ في أربع خطوات",l:"دقائق قليلة وتصبح أموالك أمامك بوضوح.",
+f:[["1️⃣","أضف حساباتك: البنك والنقد والمحفظة، برصيدها الحالي"],["2️⃣","حدّد دخلك وميزانية الشهر"],["3️⃣","سجّل أول عملية بزر +، أو فعّل رسائل البنك ودع التطبيق يجهّز لك الباقي"],["4️⃣","تابع تقاريرك كل شهر وشاهد مدخراتك تنمو"]]},
+en:{h:"Start in four steps",l:"A few minutes and your money is clear in front of you.",
+f:[["1️⃣","Add your accounts: bank, cash and wallet, with their current balance"],["2️⃣","Set your income and the month's budget"],["3️⃣","Record your first transaction with +, or turn on bank messages and let the app prepare the rest"],["4️⃣","Follow your reports every month and watch your savings grow"]]}}];
+Object.assign(T.ar,{abt:"عن أموالي",abtag:"إدارة أموالك .. بكل سهولة",abgo:"ابدأ الآن",abstart:"ابدأ الجولة التعريفية",abnext:"التالي",abprev:"السابق",abclose:"إغلاق",abn:"شريحة",abp1:"حساباتك",abp2:"مصروفاتك ودخلك",abp3:"ميزانيتك وتقاريرك",abp4:"رسائل البنك",abp5:"نسخ احتياطي"});
+Object.assign(T.en,{abt:"About Amwali",abtag:"Manage your money .. with ease",abgo:"Get started",abstart:"Start the tour",abnext:"Next",abprev:"Back",abclose:"Close",abn:"slides",abp1:"Accounts",abp2:"Spending & income",abp3:"Budget & reports",abp4:"Bank messages",abp5:"Backup"});
+function vAbout(){return scard("ab","💚 "+t("abt"),function(){return'<div class="abc"><img src="'+LOGO2+'" alt=""><b>'+t("app")+'</b><p>'+t("abtag")+'</p></div>'
++'<div class="abp"><span>🏦 '+t("abp1")+'</span><span>✍️ '+t("abp2")+'</span><span>🎯 '+t("abp3")+'</span><span>📩 '+t("abp4")+'</span><span>💾 '+t("abp5")+'</span></div>'
++'<button class="btn" data-a="abopen" style="width:100%">▶ '+t("abstart")+' · '+ABT.length+' '+t("abn")+'</button>'})}
+function abtLab(n){var r=document.documentElement.dir==="rtl";return n>=ABT.length-1?t("abgo"):t("abnext")+" "+(r?"←":"→")}
+function abtPrev(){return(document.documentElement.dir==="rtl"?"→":"←")+" "+t("abprev")}
+function abtModal(){var m=ui.m,en=S.lang==="en",N=ABT.length,n=Math.max(0,Math.min(N-1,m.i||0)),r=document.documentElement.dir==="rtl";m.i=n;
+var sl=ABT.map(function(s,j){var x=s[en?"en":"ar"];return'<section class="abs'+(j===n?" on":"")+'" aria-hidden="'+(j===n?"false":"true")+'"><div class="abi" style="background:linear-gradient(135deg,'+s.c[0]+','+s.c[1]+');--g:'+s.c[0]+'">'+s.e+'</div><h4>'+esc(x.h)+'</h4><p class="abl">'+esc(x.l)+'</p><ul class="abf">'+x.f.map(function(f){return'<li><i>'+f[0]+'</i><span>'+esc(f[1])+'</span></li>'}).join("")+'</ul></section>'}).join("");
+var dots=ABT.map(function(s,j){return'<button type="button" data-a="abg" data-i="'+j+'" class="'+(j===n?"on":"")+'" aria-label="'+(j+1)+'"></button>'}).join("");
+return'<div class="abh"><h3>💚 '+t("abt")+'</h3><button class="abx" data-a="x" aria-label="'+t("abclose")+'">✕</button></div>'
++'<div class="abv" id="ab-v"><div class="abk" id="ab-k" style="transform:translateX('+(r?1:-1)*n*100+'%)">'+sl+'</div></div>'
++'<div class="abd" id="ab-d">'+dots+'</div>'
++'<div class="abn"><button class="btn sec" id="ab-p" data-a="abp"'+(n===0?" disabled":"")+'>'+abtPrev()+'</button><span id="ab-c">'+(n+1)+' / '+N+'</span><button class="btn" id="ab-n" data-a="'+(n>=N-1?"x":"abn")+'">'+abtLab(n)+'</button></div>'}
+/* moves between slides without redrawing the page, so the movement stays smooth */
+function abtGo(n){var m=ui.m;if(!m||m.k!=="abt")return;var N=ABT.length,k=$("ab-k"),r=document.documentElement.dir==="rtl";if(!k)return;n=Math.max(0,Math.min(N-1,n));m.i=n;
+k.style.transform="translateX("+(r?1:-1)*n*100+"%)";
+[].forEach.call(k.children,function(s,j){s.classList.toggle("on",j===n);s.setAttribute("aria-hidden",j===n?"false":"true");if(j===n)s.scrollTop=0});
+[].forEach.call($("ab-d").children,function(b,j){b.classList.toggle("on",j===n)});
+$("ab-c").textContent=(n+1)+" / "+N;$("ab-p").disabled=n===0;var nx=$("ab-n");nx.dataset.a=n>=N-1?"x":"abn";nx.textContent=abtLab(n)}
+(function(){var x0=null,y0=0,rtl=function(){return document.documentElement.dir==="rtl"};
+document.addEventListener("pointerdown",function(e){var v=e.target.closest&&e.target.closest("#ab-v");x0=v?e.clientX:null;y0=e.clientY});
+document.addEventListener("pointerup",function(e){if(x0===null)return;var dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
+if(!ui.m||ui.m.k!=="abt"||Math.abs(dx)<45||Math.abs(dx)<1.3*Math.abs(dy))return;abtGo((ui.m.i||0)+((dx>0)===rtl()?1:-1))});
+document.addEventListener("pointercancel",function(){x0=null});
+document.addEventListener("keydown",function(e){if(!ui.m||ui.m.k!=="abt")return;var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();abtGo((ui.m.i||0)+(rtl()?-d:d))})})();
 window.onBankSms=smsPull;
 document.addEventListener("input",function(ev){if(ev.target.id==="pname"){S.uname=ev.target.value.slice(0,40);save();return}var f=ui.sq,i=ev.target.id;if(!f)return;if(i==="q-amt")f.amt=ev.target.value;if(i==="q-note")f.note=ev.target.value;if(i==="q-date"&&ev.target.value){var x=S.smsQ.filter(function(q){return q.h===f.h})[0];if(x){x.p.date=ev.target.value;save()}}});
 document.addEventListener("change",function(ev){var f=ui.sq,i=ev.target.id;if(!f||!/^q-(ty|acc|other|cat)$/.test(i))return;var k=i.slice(2);f[k]=ev.target.value;if(k==="ty")f.cat="";f.err="";render()});
