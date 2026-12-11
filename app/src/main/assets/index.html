@@ -356,19 +356,23 @@ function planChart(parts,inc,hero){var ar=S.lang==="ar",cols=["#0f8a5f","#e0a526
 parts.forEach(function(x,i){var p=x[2];circ+='<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+cols[i%cols.length]+'" stroke-width="6" stroke-dasharray="'+Math.max(p-.6,.1)+' '+(100-Math.max(p-.6,.1))+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 21 21)"/>';off+=p});
 return'<div style="display:flex;align-items:center;gap:14px;margin:10px 0"><svg viewBox="0 0 42 42" style="width:128px;height:128px;flex:none">'+circ+'<text x="21" y="20" text-anchor="middle" font-size="2.9" fill="'+(hero?"rgba(255,255,255,.75)":"var(--mu)")+'">'+(ar?"الدخل":"Income")+'</text><text x="21" y="25" text-anchor="middle" font-size="4" font-weight="800" fill="'+(hero?"#fff":"var(--tx)")+'">'+fmt(inc)+'</text></svg><div style="flex:1;min-width:0">'+
 parts.map(function(x,i){return'<div style="display:flex;align-items:center;gap:8px;padding:4px 0"><i style="width:12px;height:12px;border-radius:4px;flex:none;background:'+cols[i%cols.length]+'"></i><span style="flex:1">'+(ar?x[0]:x[1])+'</span><b dir="ltr">'+x[2]+'%</b><b dir="ltr">'+fmt(inc*x[2]/100)+'</b></div>'}).join("")+'</div></div>'}
-// needs vs wants classification per top category (user-editable, sensible defaults)
-function kindOf(id){var k=(S.catKind||{})[id];if(k)return k;return["food","housing","transport","health","bills"].indexOf(id)>-1?"n":"w"}
-function planActual(s){var ar=S.lang==="ar",parts=(S.plan&&S.plan.parts)||[],inc=s.inc,need=0,want=0;
-Object.keys(s.bc).forEach(function(id){if(kindOf(id)==="n")need+=s.bc[id];else want+=s.bc[id]});
-var rows=[];
-if(parts.length>=3&&!parts[0][3]&&!parts[1][3]){rows.push([ar?parts[0][0]:parts[0][1],need,inc*parts[0][2]/100]);rows.push([ar?parts[1][0]:parts[1][1],want,inc*parts[1][2]/100])}
-else if(parts.length)rows.push([ar?"المصروف":"Spending",s.sp,inc*(100-(S.plan.save||0))/100]);
-if(S.plan&&S.plan.save)rows.push([ar?"التوفير":"Saving",inc-s.sp,inc*S.plan.save/100]);
-return rows.map(function(r){var pct=r[2]>0?Math.max(0,Math.min(100,r[1]/r[2]*100)):0,over=r[1]>r[2]&&r[0]!==(ar?"التوفير":"Saving");
+// categories are classified into the current plan's own sections (needs/wants, living, charity, investing, ...)
+function planParts(){return (S.plan&&S.plan.parts&&S.plan.parts.length)?S.plan.parts:[["احتياجات","Needs",50,0],["رغبات","Wants",30,0],["توفير","Saving",20,1]]}
+function defPart(id,parts){var find=function(words){for(var i=0;i<parts.length;i++)if(words.some(function(w){return parts[i][0].indexOf(w)>-1||parts[i][1].toLowerCase().indexOf(w)>-1}))return i;return -1};
+var need=["food","housing","transport","health","bills"].indexOf(id)>-1,i;
+if(id==="edu"){i=find(["تعليم","education"]);if(i>-1)return i}
+if(id==="fun"){i=find(["ترفيه","رغبات","fun","wants"]);if(i>-1)return i}
+if(need){i=find(["احتياجات","ضروريات","معيشة","needs","necessities","living"]);if(i>-1)return i}
+i=find(["رغبات","ترفيه","معيشة","مصاريف","صرف","wants","fun","living","spending"]);return i>-1?i:0}
+function catPart(id){var parts=planParts(),v=(S.planCat||{})[((S.plan&&S.plan.id)||"def")+":"+id];return (typeof v==="number"&&v>=0&&v<parts.length)?v:defPart(id,parts)}
+function planActual(s){var ar=S.lang==="ar",parts=planParts(),inc=s.inc,act=parts.map(function(){return 0}),saveParts=parts.filter(function(x){return x[3]}).length;
+Object.keys(s.bc).forEach(function(id){act[catPart(id)]+=s.bc[id]});
+var rows=parts.map(function(x,i){var a=act[i];if(x[3]&&saveParts===1&&!a)a=inc-s.sp;return[ar?x[0]:x[1],a,inc*x[2]/100,!!x[3]]});
+return rows.map(function(r){var pct=r[2]>0?Math.max(0,Math.min(100,r[1]/r[2]*100)):0,over=!r[3]&&r[1]>r[2];
 return'<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>'+r[0]+'</span><b dir="ltr" class="'+(over?"neg":"")+'">'+fmt(r[1])+" / "+fmt(r[2])+'</b></div><div class="pb'+(over?" over":"")+'"><i style="width:'+pct+'%"></i></div></div>'}).join("")}
-function kindList(){var ar=S.lang==="ar";
-return'<p style="margin:12px 0 6px"><b>'+(ar?"تصنيف الفئات: احتياج أم رغبة؟":"Classify categories: need or want?")+'</b></p><div class="chips" style="margin:0">'+
-tops("x").map(function(c){var k=kindOf(c[0]);return'<button data-a="ckind" data-v="'+c[0]+'" class="'+(k==="n"?"on":"")+'">'+esc(c[1])+" "+esc(cn(c[0]))+" · "+(k==="n"?(ar?"احتياج":"Need"):(ar?"رغبة":"Want"))+'</button>'}).join("")+'</div><p style="color:var(--mu);margin:6px 0 0">'+(ar?"اضغط أي فئة للتبديل بين احتياج ورغبة. الفئات الفرعية تتبع فئتها الرئيسية.":"Tap a category to switch between need and want. Subcategories follow their parent.")+'</p>'}
+function kindList(){var ar=S.lang==="ar",parts=planParts(),pn=S.plan&&S.plan.id&&S.plan.id!=="none"?(PLANS().filter(function(p){return p.id===S.plan.id})[0]||{}):null;
+return'<p style="margin:12px 0 6px"><b>'+(ar?"تصنيف الفئات حسب أقسام الخطة":"Classify categories by plan section")+(pn?" · "+(ar?pn.n[0]:pn.n[1]):"")+'</b></p><div class="chips" style="margin:0">'+
+tops("x").map(function(c){var x=parts[catPart(c[0])];return'<button data-a="ckind" data-v="'+c[0]+'">'+esc(c[1])+" "+esc(cn(c[0]))+" · "+(ar?x[0]:x[1])+'</button>'}).join("")+'</div><p style="color:var(--mu);margin:6px 0 0">'+(ar?"اضغط أي فئة لنقلها للقسم التالي في الخطة المختارة. الفئات الفرعية تتبع فئتها الرئيسية.":"Tap a category to move it to the next section of the chosen plan. Subcategories follow their parent.")+'</p>'}
 function vPlans(s){var ar=S.lang==="ar",L=function(x){return ar?x[0]:x[1]},cur=S.plan&&S.plan.id,inc=s.inc;
 var h='<div class="card"><div class="ch"><button class="ah" data-a="pltog" aria-expanded="'+!!ui.plOpen+'"><h2>🧭 '+(ar?"ضبط الميزانية واختيار خطة":"Set budget & choose a plan")+'</h2><i>'+(ui.plOpen?"▴":"▾")+'</i></button></div>';
 if(cur&&cur!=="none"){var cp=PLANS().filter(function(p){return p.id===cur})[0],sv=inc-s.sp,tgt=inc*(S.plan.save||0)/100;
@@ -436,6 +440,7 @@ return'<div class="card" id="txl"><div class="ch"><h2>'+t(q?"srch":"txl")+" · "
 function scard(k,ti,fn){var o=!!ui[k];return'<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><button class="ah" data-a="stg" data-v="'+k+'" aria-expanded="'+o+'"><h2>'+ti+'</h2><i>'+(o?"▴":"▾")+'</i></button></div>'+(o?fn():"")+'</div>'}
 // leaving Settings closes every settings card, so it always opens tidy next time
 function closeSetCards(){ui.pf=ui.ao=ui.co=ui.sm=ui.dt=ui.su=ui.ab=false;ui.bcp=false}
+function closePlanCard(){ui.plOpen=false;ui.plSel=null}
 function vAcc(){var b=bals(),o=!!ui.ao;
 var h='<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><button class="ah" data-a="atg" aria-expanded="'+o+'"><h2>'+t("acc")+" · "+S.acc.length+'</h2><i>'+(o?"▴":"▾")+'</i></button><button class="btn sm" data-a="anew">+ '+t("newa")+'</button></div>';
 if(o){S.acc.forEach(function(a){var v=b[a.id];h+='<div class="row acr" data-a="gacc" data-id="'+a.id+'" style="cursor:pointer"><button class="hd" data-a="nop" aria-label="'+t("reord")+'" title="'+t("reord")+'">⠿</button><div class="ci" style="background:var(--pr2)">'+aicoH(aico(a))+'</div><div class="ab"><b class="an">'+esc(a.name)+'</b><div class="al"><div class="ra '+(v<0?"neg":"")+'">'+fmtc(v,a.cur)+" "+a.cur+(a.cur!==S.base?'<br><span style="font-weight:500;font-size:12px;color:var(--mu)">≈ '+fmt(v*rb(a.cur))+" "+t("cur")+'</span>':"")+'</div><div class="ak"><button class="ib" data-a="aedit" data-id="'+a.id+'" aria-label="'+t("edita")+'">✏️</button><button class="ib" data-a="adq" data-id="'+a.id+'" aria-label="'+t("del")+'">🗑️</button></div></div></div></div>'})}
@@ -563,7 +568,7 @@ function act(el,ev){CC=null;var a=el.dataset.a,d=el.dataset;
 switch(a){
 case"tab":ui.v=d.v;ui.pn=null;break;case"pm":ui.ym=shift(ui.ym,-1);ui.day=null;ui.sel=null;ui.pn=null;break;case"nm":if(ui.ym>=today().slice(0,7))return;ui.ym=shift(ui.ym,1);ui.day=null;ui.sel=null;ui.pn=null;break;
 case"gom":ui.ym=d.m;ui.sh=null;break;
-case"sh":if(d.v==="set")closeSetCards();ui.sh=d.v;break;case"sclose":ui.sh=null;closeSetCards();break;case"sovl":if(ev.target!==el)return;ui.sh=null;closeSetCards();break;case"sel":ui.sel=d.c;ui.day=null;ui.pn={k:"cat",id:d.c};ui.scr=1;break;case"day":ui.day=+d.d;ui.sel=null;ui.pn={k:"day",d:+d.d};ui.scr=1;break;
+case"sh":if(d.v==="set")closeSetCards();if(d.v==="bud")closePlanCard();ui.sh=d.v;break;case"sclose":ui.sh=null;closeSetCards();closePlanCard();break;case"sovl":if(ev.target!==el)return;ui.sh=null;closeSetCards();closePlanCard();break;case"sel":ui.sel=d.c;ui.day=null;ui.pn={k:"cat",id:d.c};ui.scr=1;break;case"day":ui.day=+d.d;ui.sel=null;ui.pn={k:"day",d:+d.d};ui.scr=1;break;
 case"cty":ui.ct=d.v;ui.sel=null;ui.pn=null;break;
 case"cmode":ui.cm=d.v;if(d.v==="man"&&!ui.cs.length)ui.cs=S.acc.map(function(a){return a.id});if(d.v==="one"&&!accO(ui.c1))ui.c1=S.acc[0].id;ui.sel=null;ui.pn=null;break;
 case"ctog":var ix2=ui.cs.indexOf(d.id);if(ix2>-1)ui.cs.splice(ix2,1);else ui.cs.push(d.id);if(ui.cs.length>=S.acc.length)ui.cs=[];ui.sel=null;ui.pn=null;break;
@@ -615,7 +620,7 @@ case"gacc":ui.fa=d.id;ui.tx=1;ui.sh=null;ui.lim=30;ui.pn=null;ui.scr="tx";break;
 case"fclr":ui.fa="all";ui.lim=30;break;case"tf":ui.tf=d.v;ui.lim=30;break;case"gtx":ui.tf=d.v;ui.tp="m";ui.tx=1;ui.lim=30;ui.q="";ui.fa="all";ui.pn=null;ui.scr="tx";break;
 case"cfg":ui.m={k:"cfg"};break;
 case"sc":S.cfg[ui.ym]={income:Math.max(0,parseFloat($("c-i").value)||0),budget:Math.max(0,parseFloat($("c-b").value)||0),cur:S.base};ui.m=null;save();break;
-case"pltog":ui.plOpen=!ui.plOpen;break;case"ckind":S.catKind=S.catKind||{};S.catKind[d.v]=kindOf(d.v)==="n"?"w":"n";save();break;case"plx":ui.plSel=ui.plSel===d.v?null:d.v;ui.err="";break;
+case"pltog":ui.plOpen=!ui.plOpen;break;case"ckind":S.planCat=S.planCat||{};S.planCat[((S.plan&&S.plan.id)||"def")+":"+d.v]=(catPart(d.v)+1)%planParts().length;save();break;case"plx":ui.plSel=ui.plSel===d.v?null:d.v;ui.err="";break;
 case"plapply":var pp=PLANS().filter(function(x){return x.id===d.v})[0];if(!pp)break;var ps=stats(ui.ym),pinc=ps.inc,parts=pp.parts;
 if(pp.id==="custom"){var pn=parseFloat($("pl-n").value)||0,pw=parseFloat($("pl-w").value)||0,psv=parseFloat($("pl-s").value)||0;
 if(Math.round(pn+pw+psv)!==100||pn<0||pw<0||psv<0){ui.err=S.lang==="ar"?"مجموع النسب يجب أن يكون 100%":"Percentages must total 100%";break}
@@ -706,7 +711,7 @@ document.addEventListener("click",function(ev){if(fired&&down<=fired){fired=0;ev
 document.addEventListener("input",function(ev){if(ev.target.id==="bcq"){ui.bcq=ev.target.value;var l=$("bcl");if(l)l.innerHTML=bcRows(ui.bcq)}});
 document.addEventListener("input",function(ev){if(ev.target.id==="q"){ui.q=ev.target.value;ui.lim=30;render()}});
 document.addEventListener("change",function(ev){var i=ev.target.id;if(i==="basecur"){S.base=ev.target.value;save();render();return}if(i==="ymsel"){ui.ym=ev.target.value;ui.day=null;ui.sel=null;ui.pn=null;render();return}if(i==="tp"){ui.tp=ev.target.value;ui.lim=30;render();return}if(i==="tpd"){ui.td=ev.target.value;ui.lim=30;render();return}if(i==="tpd2"){ui.td2=ev.target.value;ui.lim=30;render();return}if(i==="cs"){var cv=ev.target.value;if(cv==="all")ui.cm="all";else if(cv==="man"){ui.cm="man";if(!ui.cs.length)ui.cs=S.acc.map(function(a){return a.id})}else{ui.cm="one";ui.c1=cv}ui.sel=null;ui.pn=null;render();return}if(i==="a-c"){var cc=ev.target.value;$("a-r").value=rf(cc);$("a-rl").textContent=rlab(cc);$("a-rm").style.display=cc==="USD"?"none":"";$("a-r").style.display=$("a-rl").style.display=rhide(cc)?"none":"";$("a-d").value=dec(cc);return}if(i==="f-ac"||i==="f-to"){snap();render();return}if(i==="fa"){ui.fa=ev.target.value;ui.lim=30;render();return}if(ev.target.id==="fc"){ui.fc=ev.target.value;ui.lim=30;render()}});
-document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){if(ui.m){ui.m=null;render()}else if(ui.sh){ui.sh=null;closeSetCards();render()}else if(ui.pn){ui.pn=null;ui.sel=null;ui.day=null;render()}}});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){if(ui.m){ui.m=null;render()}else if(ui.sh){ui.sh=null;closeSetCards();closePlanCard();render()}else if(ui.pn){ui.pn=null;ui.sel=null;ui.day=null;render()}}});
 /* ---- bank SMS ---- */
 document.addEventListener("change",function(ev){if(ev.target.id!=="a-f")return;var f=ev.target.files&&ev.target.files[0];ev.target.value="";if(!f)return;
 var er=$("a-ic")&&$("a-ic").closest(".fm").nextElementSibling,bad=function(){if(er)er.textContent=t("aimgbad")};
