@@ -391,6 +391,7 @@ else if(m.k==="cfg"){var c=cfg(ui.ym);b='<h3>'+t("setb")+" · "+mname(ui.ym)+'</
 else if(m.k==="imp"){var I=m.I;b='<h3>'+t("imp")+'</h3><p style="margin:0 0 8px"><b>'+I.ne+'</b> '+t("found")+' · <b>'+I.ni+'</b> '+t("incn")+' · <b>'+I.ntr+'</b> '+t("trn")+' · <b>'+I.acc.length+'</b> '+t("accsn")+'</p><div class="fm">'+I.cur.map(function(c){return'<label>'+c+' — '+t("rt")+'</label><input id="r-'+c+'" type="number" step="any" min="0" value="'+rb(c)+'"'+(c===S.base?" disabled":"")+'>'}).join("")+'</div><div class="acts"><button class="btn sec" data-a="x">'+t("cancel")+'</button><button class="btn" data-a="impgo">'+t("go")+'</button></div>'}
 else if(m.k==="aopt"){var oa=accO(m.id);if(oa){var ov=bals()[oa.id]||0,ob=function(v,ic,k,x){return'<button class="btn sec" data-a="aop" data-v="'+v+'"'+(x||"")+'><span class="aoi">'+ic+'</span>'+t(k)+'</button>'};
 b='<h3><i class="bic">'+aicoH(aico(oa))+'</i> '+esc(oa.name)+'</h3><p style="margin:-4px 0 14px;font-weight:800"><span dir="ltr" class="'+(ov<0?"neg":"")+'">'+fmtc(ov,oa.cur)+" "+oa.cur+'</span></p><div class="aop">'+ob("x","💸","aopay")+ob("i","💰","aodep")+ob("t","🔁","aotr",S.acc.length<2?" disabled":"")+ob("tx","📋","aotx")+'<button class="btn sec" data-a="adq" data-id="'+oa.id+'" style="color:var(--dg)"><span class="aoi">🗑️</span>'+t("del")+'</button>'+(oa.hid?ob("show","👁️","aoshow"):ob("hide","🙈","aohide"))+'</div><div class="acts"><button class="btn sec" data-a="x">'+t("cancel")+'</button></div>'}}
+else if(m.k==="smf"){b=smfModal()}
 else if(m.k==="news"){b='<h3>✨ '+t("wnew")+' · <span dir="ltr">'+esc(m.name)+'</span></h3><p dir="auto" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto">'+esc(m.text)+'</p><div class="acts"><button class="btn" data-a="x">'+t("ok")+'</button></div>'}
 else if(m.k==="rowm"){var re=find(m.id);if(!re){ui.m=null;return""}var rp=rowP(re);
 b='<div class="mh">'+rp.ic+'<div class="rm"><b>'+rp.ti+'</b><span>'+rp.sb+' · <bdi class="dt">'+sdt(re.date)+'</bdi></span></div><div class="ra '+rp.k+'"><bdi dir="ltr">'+rp.am+'</bdi></div></div><div class="mact"><button data-a="edit" data-id="'+re.id+'"><i>✏️</i>'+t("medit")+'</button><button class="dg" data-a="delq" data-id="'+re.id+'"><i>🗑️</i>'+t("del")+'</button><button class="mc" data-a="x">'+t("cancel")+'</button></div>'}
@@ -508,7 +509,7 @@ case"delq":ui.m={k:"del",id:d.id};break;case"dx":S.exp=S.exp.filter(function(e){
 case"clrq":ui.m={k:"clr"};break;case"cx":try{localStorage.removeItem(K)}catch(e){}location.reload();return;
 case"baopen":ui.ba=1;break;case"baclose":ui.ba=0;break;case"txopen":ui.tx=1;ui.lim=30;break;case"txclose":ui.tx=0;ui.lim=30;ui.scr="tx";break;case"more":ui.lim+=200;break;case"bk":backup();return;case"rsf":$("rs").click();return;case"rsgo":try{localStorage.setItem(K,JSON.stringify(ui.m.d))}catch(e){ui.m={k:"msg",text:t("rsfail")};break}location.reload();return;
 case"qopen":smsForm();break;case"qhdr":if((S.smsQ||[]).length)smsForm();else{ui.sh="set";ui.sm=true;ui.scr="sms"}break;case"qok":ui.sadd=0;break;case"qsave":smsSave();break;case"qskip":smsDrop(ui.sq.h);save();break;
-case"qperm":window.AndroidApp.askSms();return;case"upchk":updCheck();return;case"upopen":ui.sh="set";ui.su=true;ui.scr="upd";break;case"upgo":if(!ui.upd||!ui.upd.url)return;ui.upd.st="dl";ui.upd.pct=0;ui.upd.e="";window.AndroidApp.updInstall(ui.upd.url);break;case"qread":var qv=$("q-paste").value.trim(),qr=smsTake("",qv);ui.smsg=t("qr_"+qr);save();if(qr==="review"){ui.sh=null;ui.smsg="";smsForm()}break;
+case"qperm":window.AndroidApp.askSms();return;case"upchk":updCheck();return;case"upopen":ui.sh="set";ui.su=true;ui.scr="upd";break;case"upgo":if(!ui.upd||!ui.upd.url)return;ui.upd.st="dl";ui.upd.pct=0;ui.upd.e="";window.AndroidApp.updInstall(ui.upd.url);break;case"smopen":ui.m={k:"smf"};break;case"smadd":ui.m={k:"smf",f:{name:"",sample:"",tpl:"",dir:"out",cur:S.base||"OMR",tdirty:0,err:""}};break;case"smdel":ui.m.cdel=d.id;break;case"smdelx":ui.m.cdel=null;break;case"smdelok":S.smsCustom=(S.smsCustom||[]).filter(function(c){return c&&c.id!==d.id});ui.m.cdel=null;save();smsSync();break;case"smsave":smfSave();break;case"smtag":var smF=ui.m&&ui.m.f,smT=$("sf-t");if(!smF||!smT)return;var smA=smT.selectionStart,smB=smT.selectionEnd,smK="{"+smfTok(d.v)+"}";if(typeof smA!=="number"){smA=smB=smT.value.length}smT.value=smT.value.slice(0,smA)+smK+smT.value.slice(smB);smF.tpl=smT.value;smF.tdirty=1;smF.err="";try{smT.focus();smT.setSelectionRange(smA+smK.length,smA+smK.length)}catch(e){}smfShowChk(smF);return;case"qread":var qv=$("q-paste").value.trim(),qr=smsTake("",qv);ui.smsg=t("qr_"+qr);save();if(qr==="review"){ui.sh=null;ui.smsg="";smsForm()}break;
 case"impf":$("imp").click();return;case"impgo":doImport();return;
 case"x":ui.sq=null;ui.m=null;ui.err="";break;
 case"ovl":if(ev.target===el){ui.m=null;ui.err=""}else return;break;
@@ -609,7 +610,7 @@ if(m=s.match(new RegExp("You have received "+A+" from (.+?) in your a/c (\\S+) u
 if(m=s.match(new RegExp("You have sent "+A+" to (.+?) from your a/c (\\S+) on "+D,"i")))return r("sent","out",m[1],m[2],m[5],m[4],m[3]);
 if(m=s.match(new RegExp(A+" withdrawn from your a/c (\\S+) through ATM on "+D,"i")))return r("atm","out",m[1],m[2],m[4],m[3],"");
 if(m=s.match(/تم [إا]يداع ([\d,]+(?:\.\d+)?) ?([A-Z]{3}) [إا]لى حسابك رقم ?([0-9Xx*#]+) ?بتاريخ ?(\d{4}\/\d{2}\/\d{2})/))return r(/ATM/i.test(s)?"atm":"plain","in",m[2],m[1],m[4],m[3],"");
-return null}
+return smsCustom(s,ts)}
 function smsHash(b){var s=String(b).replace(/\s+/g," ").trim(),h=5381,i;for(i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+"-"+s.length}
 function ruleKey(p){return p.party?p.kind+":"+nk(p.party):""}
 function conv(v,from,to){return rdc(v*rate(from)/rate(to),to)}
@@ -665,13 +666,116 @@ function smsDrop(h){S.smsQ=S.smsQ.filter(function(q){return q.h!==h});smsForm()}
 function smsBar(){var n=(S.smsQ||[]).length,h="";if(ui.sadd)h+='<div class="card"><div class="set"><span>✅ '+t("qadded")+" "+ui.sadd+'</span><button class="btn sec sm" data-a="qok">✕</button></div></div>';
 if(n)h+='<div class="card"><div class="set"><span>📩 '+t("qwait")+" "+n+'</span><button class="btn sm" data-a="qopen">'+t("qreview")+'</button></div></div>';return h}
 function vSms(){var A=window.AndroidApp,can=A&&A.smsAllowed,on=can&&A.smsAllowed();
-return scard("sm","📩 "+t("qbank"),function(){return'<div class="set"><span>'+t(can?(on?"qon":"qoff"):"qweb")+'</span>'+(can&&!on?'<button class="btn" data-a="qperm">'+t("qenable")+'</button>':"")+'</div><div class="fm"><label>'+t("qpaste")+'</label><textarea id="q-paste" rows="3" dir="ltr" style="width:100%;box-sizing:border-box"></textarea></div><div class="err">'+esc(ui.smsg||"")+'</div><button class="btn sec" data-a="qread">'+t("qreadb")+'</button>'})}
+return scard("sm","📩 "+t("qbank"),function(){return'<div class="set"><span>'+t(can?(on?"qon":"qoff"):"qweb")+'</span>'+(can&&!on?'<button class="btn" data-a="qperm">'+t("qenable")+'</button>':"")+'</div><div class="set"><b>'+t("smf")+'</b><button class="btn sec sm" data-a="smopen">'+t("smfo")+' · '+(SMF_BUILT.length+(S.smsCustom||[]).length)+'</button></div><div class="fm"><label>'+t("qpaste")+'</label><textarea id="q-paste" rows="3" dir="ltr" style="width:100%;box-sizing:border-box"></textarea></div><div class="err">'+esc(ui.smsg||"")+'</div><button class="btn sec" data-a="qread">'+t("qreadb")+'</button>'})}
 function smsPull(){var A=window.AndroidApp;if(!A||!A.smsList)return;var list;try{list=JSON.parse(A.smsList())}catch(e){return}
 var added=0;list.forEach(function(m){if(smsTake(m.sender,m.body,m.ts)==="added")added++});
 if(list.length){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){return}A.smsDone(JSON.stringify(list.map(function(m){return m.id})))}
 ui.sadd=(ui.sadd||0)+added;
 // never redraw over a form the user is filling in
 if(!ui.m&&!ui.sq)render()}
+/* ---- custom bank message formats (added by the user, kept in S.smsCustom) ---- */
+var SMF_TAGS=[["amt","المبلغ","amount"],["cur","العملة","currency"],["acc","الحساب","account"],["date","التاريخ","date"],["party","الطرف","party"],["any","أي شيء","any"]];
+var SMF_RX={amt:"([\\d,]+(?:\\.\\d+)?)",cur:"([A-Za-z]{3})",acc:"([A-Za-z0-9*#]+)",date:"(\\d{1,2}[/-]\\d{1,2}[/-]\\d{4}|\\d{4}[/-]\\d{1,2}[/-]\\d{1,2}|\\d{1,2}\\s+[A-Za-z]{3}\\s+\\d{4})",party:"(.+?)",any:"(?:.+?)"};
+var SMF_TAG_RE=/\{(المبلغ|العملة|الحساب|التاريخ|الطرف|أي شيء|amount|currency|account|date|party|any)\}/gi;
+var SMF_MARKS=/[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g;
+var SMF_BUILT=[
+["شراء بالبطاقة","Card purchase","Card of a/c {acc} used for {cur} {amt} at {party} on {date}"],
+["الراتب","Salary","Salary {cur} {amt} Credited to your Account {date}"],
+["خصم أو إيداع في الحساب","Debit or credit to the account","{cur} {amt} is debited from / credited to your a/c {acc} on {date}"],
+["تحويل وارد باسم المحوِّل","Incoming transfer with the sender's name","{party} has transferred {cur} {amt} to your {any} account {acc} on {date}"],
+["استلام مبلغ","Money received","You have received {cur} {amt} from {party} in your a/c {acc} using …"],
+["تحويل صادر","Money sent","You have sent {cur} {amt} to {party} from your a/c {acc} on {date}"],
+["سحب من الصراف","ATM withdrawal","{cur} {amt} withdrawn from your a/c {acc} through ATM on {date}"],
+["إيداع (رسالة عربية)","Deposit (Arabic message)","تم إيداع {amt} {cur} إلى حسابك رقم {acc} بتاريخ {date}"]];
+var SMF_B=Object.create(null),SMF_C=Object.create(null);
+function smfKey(w){w=String(w).toLowerCase();for(var i=0;i<SMF_TAGS.length;i++)if(SMF_TAGS[i][1]===w||SMF_TAGS[i][2]===w)return SMF_TAGS[i][0];return""}
+function smfTok(k){for(var i=0;i<SMF_TAGS.length;i++)if(SMF_TAGS[i][0]===k)return SMF_TAGS[i][S.lang==="en"?2:1];return k}
+function smfNorm(x){return String(x||"").replace(SMF_MARKS,"").replace(/\s+/g," ").trim()}
+/* turns a format text into a regular expression source; the same source is sent to the phone's message filter */
+function smfBuild(tpl){var s=smfNorm(tpl);if(SMF_B[s])return SMF_B[s];
+if(s.length<8||s.length>300)return{err:"smfe_len"};
+var keys=[],src="",last=0,lit=0,wild=0,seen={},m,k;
+var add=function(x){if(!x)return;lit+=x.replace(/\s/g,"").length;src+=x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/ /g,"\\s+")};
+SMF_TAG_RE.lastIndex=0;
+while((m=SMF_TAG_RE.exec(s))){add(s.slice(last,m.index));k=smfKey(m[1]);
+if(k==="any"||k==="party")wild++;
+if(k!=="any"){if(seen[k])return{err:"smfe_dup"};seen[k]=1;keys.push(k)}
+src+=SMF_RX[k];last=m.index+m[0].length}
+add(s.slice(last));
+if(!seen.amt)return{err:"smfe_amt"};
+if(wild>2)return{err:"smfe_wild"};
+if(lit<4)return{err:"smfe_lit"};
+src=src.replace(/\(\.\+\?\)$/,"(.+)").replace(/\(\?:\.\+\?\)$/,"(?:.+)");
+return SMF_B[s]={src:src,keys:keys,tpl:s}}
+function smfRx(src){if(!(src in SMF_C)){try{SMF_C[src]=new RegExp(src,"i")}catch(e){SMF_C[src]=null}}return SMF_C[src]}
+function smfDate(x){var m,y,mo,d,i;x=String(x).trim();
+if(m=x.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/)){d=+m[1];mo=+m[2];y=+m[3]}
+else if(m=x.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/)){y=+m[1];mo=+m[2];d=+m[3]}
+else if(m=x.match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/)){i="JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC".indexOf(m[2].toUpperCase());if(i<0||i%3)return"";d=+m[1];mo=i/3+1;y=+m[3]}
+else return"";
+var dt=new Date(Date.UTC(y,mo-1,d));if(mo<1||mo>12||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return"";
+return y+"-"+("0"+mo).slice(-2)+"-"+("0"+d).slice(-2)}
+/* s is a message already cleaned the way parseSms cleans it; returns the same shape as parseSms or null */
+function smfRun(c,s,ts){try{var b=smfBuild(c.tpl);if(b.err)return null;var rx=smfRx(b.src),m=rx&&s.match(rx);if(!m)return null;
+var v={},i;for(i=0;i<b.keys.length;i++)v[b.keys[i]]=m[i+1];
+var amt=parseFloat(String(v.amt).replace(/,/g,""));if(!(amt>0))return null;
+var date,nodate=0;if(v.date){date=smfDate(v.date);if(!date)return null}else{date=dayOf(ts);nodate=1}
+var atm=c.dir==="atmo"||c.dir==="atmi",party=String(v.party||"").trim(),
+p={kind:atm?"atm":party?"named":"plain",dir:c.dir==="in"||c.dir==="atmi"?"in":"out",cur:String(v.cur||c.cur||S.base||"OMR").toUpperCase(),amt:amt,date:date,akey:String(v.acc||"FMT-"+c.id).toUpperCase(),party:party};
+if(nodate)p.nodate=1;return p}catch(e){return null}}
+function smsCustom(s,ts){var l=S.smsCustom||[],i,p;for(i=0;i<l.length;i++){if(!l[i]||typeof l[i].tpl!=="string")continue;p=smfRun(l[i],s,ts);if(p)return p}return null}
+/* gives the phone's message filter the formats, so that their messages are queued like the built-in ones */
+function smsSync(){var A=window.AndroidApp;if(!A||!A.setSmsFormats)return;
+try{A.setSmsFormats(JSON.stringify((S.smsCustom||[]).map(function(c){var b=c&&typeof c.tpl==="string"?smfBuild(c.tpl):{err:1};return b.err?"":b.src}).filter(Boolean)))}catch(e){}}
+function smfCheck(f){if(!String(f.tpl||"").trim())return{ok:0,msg:""};
+var b=smfBuild(f.tpl);if(b.err)return{ok:0,msg:t(b.err)};
+var smp=smfNorm(f.sample);if(!smp)return{ok:0,msg:t("smfe_nosmp")};
+var p=smfRun({tpl:f.tpl,dir:f.dir||"out",cur:f.cur,id:"x"},smp,Date.now());
+if(!p)return{ok:0,msg:t("smfe_nomatch")};
+return{ok:1,msg:t("smfok")+" "+t("qamt")+" "+p.amt+" "+p.cur+" · "+t("date")+" "+p.date+(p.nodate?" ("+t("smfnodate")+")":"")+(p.party?" · "+p.party:"")+(p.akey.slice(0,4)==="FMT-"?"":" · "+p.akey)}}
+function smfChkAttr(c){return'class="'+(c.msg&&!c.ok?"err":"")+'" style="font-size:13px;margin:8px 0;overflow-wrap:anywhere;'+(c.ok?"color:var(--pr)":"")+'"'}
+function smfShowChk(f){var el=$("sf-chk"),er=$("sf-err");if(er)er.textContent=f.err||"";if(!el)return;var c=smfCheck(f);
+el.className=c.msg&&!c.ok?"err":"";el.style.cssText="font-size:13px;margin:8px 0;overflow-wrap:anywhere;"+(c.ok?"color:var(--pr)":"");
+el.textContent=c.msg?(c.ok?"✅ ":"⚠️ ")+c.msg:""}
+function smfSave(){var f=ui.m&&ui.m.f;if(!f)return;var c=smfCheck(f);if(!c.ok){f.err=c.msg||t("smfe_nosmp");return}
+var l=S.smsCustom=S.smsCustom||[],b=smfBuild(f.tpl);
+if(l.length>=30){f.err=t("smfe_max");return}
+if(l.some(function(x){return x&&smfBuild(x.tpl).src===b.src})){f.err=t("smfe_same");return}
+l.push({id:"f"+Date.now().toString(36),name:String(f.name||"").trim().slice(0,40)||t("smfdef")+" "+(l.length+1),tpl:b.tpl,dir:f.dir||"out",cur:/^[A-Za-z]{3}$/.test(f.cur||"")?f.cur.toUpperCase():S.base||"OMR"});
+ui.m={k:"smf"};save();smsSync()}
+function smfModal(){var m=ui.m,l=S.smsCustom||[],h,TA="width:100%;box-sizing:border-box;background:var(--bg);color:var(--tx);border:1px solid var(--br);border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;outline:0";
+var show=function(x){return x.replace(/\{(\w+)\}/g,function(a,k){return"{"+smfTok(k)+"}"})},en=S.lang==="en";
+if(m.f){var f=m.f,c=smfCheck(f),dirs=[["out","smfdo"],["in","smfdi"],["atmo","smfda"],["atmi","smfdb"]];
+h='<h3>'+t("smfa")+'</h3><div class="fm"><label>'+t("smfnm")+'</label><input id="sf-n" maxlength="40" value="'+esc(f.name)+'">'
++'<label>'+t("smfs")+'</label><textarea id="sf-s" rows="3" dir="auto" style="'+TA+'">'+esc(f.sample)+'</textarea>'
++'<label>'+t("smft")+'</label><textarea id="sf-t" rows="3" dir="auto" style="'+TA+'">'+esc(f.tpl)+'</textarea>'
++'<div class="chips" style="margin:6px 0 0">'+SMF_TAGS.map(function(g){return'<button type="button" data-a="smtag" data-v="'+g[0]+'">{'+esc(smfTok(g[0]))+'}</button>'}).join("")+'</div>'
++'<p style="margin:4px 0 8px;font-size:12px;opacity:.75">'+t("smfh")+'</p>'
++'<label>'+t("smfdir")+'</label><select id="sf-d">'+dirs.map(function(d){return'<option value="'+d[0]+'"'+(f.dir===d[0]?" selected":"")+'>'+t(d[1])+'</option>'}).join("")+'</select>'
++'<label>'+t("smfcur")+'</label><input id="sf-c" maxlength="3" dir="ltr" value="'+esc(f.cur)+'"></div>'
++'<div id="sf-chk" '+smfChkAttr(c)+'>'+(c.msg?(c.ok?"✅ ":"⚠️ ")+esc(c.msg):"")+'</div><div id="sf-err" class="err">'+esc(f.err||"")+'</div>'
++'<div class="acts"><button class="btn sec" data-a="x">'+t("cancel")+'</button><button class="btn" data-a="smsave">'+t("save")+'</button></div>';return h}
+h='<h3>📩 '+t("smf")+'</h3><p style="margin:0 0 10px;font-size:13px;opacity:.8">'+t("smfd")+'</p>'
++'<b>'+t("smfc")+' · '+l.length+'</b>';
+if(!l.length)h+='<p style="margin:6px 0;font-size:13px;opacity:.7">'+t("smfn")+'</p>';
+l.forEach(function(c){if(!c||typeof c.tpl!=="string")return;
+h+='<div class="set" style="align-items:flex-start"><div style="min-width:0;flex:1"><b>'+esc(c.name)+'</b> <span style="font-size:12px;opacity:.7">· '+t({out:"smfdo",in:"smfdi",atmo:"smfda",atmi:"smfdb"}[c.dir]||"smfdo")+'</span>'
++'<div dir="auto" style="font-size:12px;opacity:.75;overflow-wrap:anywhere">'+esc(c.tpl)+'</div></div>'
++(m.cdel===c.id?'<button class="btn sec sm" data-a="smdelx">'+t("cancel")+'</button><button class="btn dg sm" data-a="smdelok" data-id="'+esc(c.id)+'">'+t("del")+'</button>'
+:'<button class="btn sec sm" data-a="smdel" data-id="'+esc(c.id)+'">'+t("del")+'</button>')+'</div>'});
+h+='<button class="btn" data-a="smadd" style="width:100%;margin:12px 0">+ '+t("smfa")+'</button>'
++'<details><summary style="cursor:pointer;font-weight:800;margin-bottom:6px">'+t("smfb")+' · '+SMF_BUILT.length+'</summary><p style="margin:0 0 6px;font-size:12px;opacity:.7">'+t("smfbn")+'</p>'
++SMF_BUILT.map(function(x){return'<div style="margin:0 0 8px"><b style="font-size:13px">'+esc(x[en?1:0])+'</b><div dir="ltr" style="font-size:12px;opacity:.75;overflow-wrap:anywhere;text-align:left">'+esc(show(x[2]))+'</div></div>'}).join("")+'</details>'
++'<div class="acts"><button class="btn sec" data-a="x">'+t("smfx")+'</button></div>';return h}
+document.addEventListener("input",function(ev){var m=ui.m,f=m&&m.k==="smf"&&m.f,i=ev.target.id||"";if(!f||i.slice(0,3)!=="sf-")return;var v=ev.target.value,te;
+if(i==="sf-n")f.name=v;else if(i==="sf-c")f.cur=v;
+else if(i==="sf-s"){f.sample=v;if(!f.tdirty){f.tpl=v;te=$("sf-t");if(te)te.value=v}}
+else if(i==="sf-t"){f.tpl=v;f.tdirty=v.trim()?1:0}
+f.err="";smfShowChk(f)});
+document.addEventListener("change",function(ev){var m=ui.m,f=m&&m.k==="smf"&&m.f;if(f&&ev.target.id==="sf-d"){f.dir=ev.target.value;f.err="";smfShowChk(f)}});
+smsSync();
+Object.assign(T.ar,{smf:"إعدادات رسائل البنك",smfd:"هذه هي النماذج التي يتعرف عليها التطبيق عند قراءة رسائل البنك. إن فتحتَ حساباً في بنك جديد ولم يتعرف التطبيق على رسائله، أضف نموذج رسالته هنا ليُقبل إلى جانب النماذج الحالية. النماذج التي تضيفها تخصّك وحدك على هذا الجهاز.",smfo:"النماذج",smfb:"النماذج المدمجة في التطبيق",smfbn:"للاطلاع فقط ولا يمكن تعديلها",smfc:"النماذج التي أضفتها",smfn:"لم تضف أي نموذج بعد",smfa:"إضافة نموذج جديد",smfs:"١) الصق رسالة البنك كما وصلتك",smft:"٢) النموذج: حدّد الجزء المتغيّر في الرسالة ثم اضغط الوسم المناسب",smfh:"مثال: حدّد الرقم داخل النموذج ثم اضغط وسم «المبلغ» فيحلّ محلّه. أبقِ بقية النص كما هو حرفياً. أما «أي شيء» فيناسب الأجزاء التي تتغير ولا تحتاجها.",smfnm:"اسم النموذج (اختياري)",smfdir:"نوع العملية",smfcur:"العملة إن لم تكن مكتوبة في الرسالة",smfdef:"نموذج",smfx:"إغلاق",smfdo:"صرف (خصم من الحساب)",smfdi:"دخل (إيداع في الحساب)",smfda:"سحب نقدي من صراف",smfdb:"إيداع نقدي في صراف",smfok:"تم التعرف على الرسالة:",smfnodate:"التاريخ من وقت وصول الرسالة",smfe_len:"النموذج قصير جداً أو طويل جداً",smfe_amt:"يلزم وسم «المبلغ» في النموذج مكان المبلغ",smfe_dup:"لا يمكن تكرار الوسم نفسه في النموذج",smfe_wild:"استخدم وسمَي «الطرف» و«أي شيء» مرتين على الأكثر",smfe_lit:"أبقِ جزءاً ثابتاً من نص الرسالة ليميّز النموذج عن غيره",smfe_nosmp:"الصق رسالة البنك أولاً للتأكد من النموذج",smfe_nomatch:"النموذج لا يطابق الرسالة الملصقة. تأكد أن النص الثابت بقي كما هو حرفياً",smfe_max:"وصلت للحد الأقصى من النماذج (30)",smfe_same:"هذا النموذج مضاف مسبقاً"});
+Object.assign(T.en,{smf:"Bank message settings",smfd:"These are the message formats the app recognises when it reads bank messages. If you open an account at a new bank and the app does not recognise its messages, add its format here so it is accepted alongside the current ones. Formats you add are yours alone on this device.",smfo:"Formats",smfb:"Formats built into the app",smfbn:"For reference only, they cannot be edited",smfc:"Formats you added",smfn:"You have not added any format yet",smfa:"Add a new format",smfs:"1) Paste the bank message as you received it",smft:"2) The format: select the part that changes, then tap the matching tag",smfh:"Example: select the number in the format, then tap the “amount” tag to replace it. Keep the rest of the text exactly as it is. “any” suits parts that change and that you do not need.",smfnm:"Format name (optional)",smfdir:"Type of transaction",smfcur:"Currency, if the message does not state it",smfdef:"Format",smfx:"Close",smfdo:"Expense (taken from the account)",smfdi:"Income (paid into the account)",smfda:"Cash withdrawal at an ATM",smfdb:"Cash deposit at an ATM",smfok:"Message recognised:",smfnodate:"date taken from when the message arrived",smfe_len:"The format is too short or too long",smfe_amt:"The format needs the “amount” tag where the amount is",smfe_dup:"The same tag cannot appear twice in a format",smfe_wild:"Use the “party” and “any” tags twice at most",smfe_lit:"Keep some fixed text from the message so the format can be told apart",smfe_nosmp:"Paste the bank message first so the format can be checked",smfe_nomatch:"The format does not match the pasted message. Make sure the fixed text is exactly as it was",smfe_max:"You have reached the maximum number of formats (30)",smfe_same:"This format has already been added"});
 window.onBankSms=smsPull;
 document.addEventListener("input",function(ev){if(ev.target.id==="pname"){S.uname=ev.target.value.slice(0,40);save();return}var f=ui.sq,i=ev.target.id;if(!f)return;if(i==="q-amt")f.amt=ev.target.value;if(i==="q-note")f.note=ev.target.value;if(i==="q-date"&&ev.target.value){var x=S.smsQ.filter(function(q){return q.h===f.h})[0];if(x){x.p.date=ev.target.value;save()}}});
 document.addEventListener("change",function(ev){var f=ui.sq,i=ev.target.id;if(!f||!/^q-(ty|acc|other|cat)$/.test(i))return;var k=i.slice(2);f[k]=ev.target.value;if(k==="ty")f.cat="";f.err="";render()});
