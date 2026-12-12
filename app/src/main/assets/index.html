@@ -155,6 +155,9 @@ input.sq{width:100%;background:var(--bg);border:1px solid var(--br);border-radiu
 #splash p{margin:30px 0 0;font-size:16px;font-weight:600;color:#1c7a64}
 #splash .sv{margin-top:10px;font-size:13px;font-weight:600;color:#5b9a89}
 @keyframes spin{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes updpulse{0%,100%{background:rgba(224,165,38,.14);box-shadow:0 0 0 0 rgba(224,165,38,0)}50%{background:rgba(224,165,38,.34);box-shadow:0 0 0 3px rgba(224,165,38,.35)}}
+.updbar{animation:updpulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.updbar{animation:none}}
 @media(prefers-reduced-motion:reduce){#splash .sp{animation:none}#splash{transition:none}}
 .md.wide{max-width:760px;animation:none;background:var(--bg);min-height:50vh}
 .md.wide .ch{margin-bottom:12px}
@@ -1041,7 +1044,7 @@ if(!silent){ui.upd=n;updDone();return}
 if(n.st!=="new"||busy())return;ui.upd=n;
 // never redraw while the user is typing; the bar appears on the next redraw
 var f=document.activeElement;if(!f||!/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))updDone()}).catch(function(){if(silent)return;ui.upd={st:"err",e:t("upnet")};updDone()})}
-function updBar(){var u=ui.upd;if(!u||!u.url||u.st==="none"||u.st==="busy")return"";return'<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:rgba(224,165,38,.18);border:1px solid #e0a526;font-size:12.5px"><span>🔄 '+t("upbar")+' <b dir="ltr">'+esc(u.name)+'</b></span><button class="btn sm" data-a="upopen" style="background:#e0a526;color:#231a02;padding:3px 12px;font-size:12px;flex:none">'+t("upbarb")+'</button></div>'}
+function updBar(){var u=ui.upd;if(!u||!u.url||u.st==="none"||u.st==="busy")return"";return'<div class="card updbar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:rgba(224,165,38,.18);border:1px solid #e0a526;font-size:12.5px"><span>🔄 '+t("upbar")+' <b dir="ltr">'+esc(u.name)+'</b></span><button class="btn sm" data-a="upopen" style="background:#e0a526;color:#231a02;padding:3px 12px;font-size:12px;flex:none">'+t("upbarb")+'</button></div>'}
 // checks when the app opens or comes back, at most every 10 minutes
 var updLast=0;
 function updAuto(){if(Date.now()-updLast<6e5||!(updVer()>0))return;updLast=Date.now();updCheck(true)}
