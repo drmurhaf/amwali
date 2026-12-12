@@ -392,9 +392,14 @@ var tgt=amts?(x[3]?Math.max(0,inc-amts.reduce(function(q,y,j){return q+(parts[j]
 return[ar?x[0]:x[1],a,tgt,!!x[3]]});
 var cols=["#0f8a5f","#e0a526","#3b82c4","#9b59b6","#d9534f","#2aa6a6","#7a8c2e","#c2410c","#5b6bd6","#e07a9b"];
 var tot=rows.reduce(function(a,r){return a+Math.max(0,r[1])},0),base=Math.max(inc,tot),off=0,circ="";
-rows.forEach(function(r,i){if(r[1]<=0||base<=0)return;var pc=r[1]/base*100;
-circ+='<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+cols[i%cols.length]+'" stroke-width="5.2" stroke-dasharray="'+Math.max(pc-.7,.4)+' '+(100-Math.max(pc-.7,.4))+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 21 21)"/>';off+=pc});
-var donut='<div style="display:flex;justify-content:center;margin:4px 0 10px"><svg viewBox="0 0 42 42" style="width:190px;height:190px;max-width:70vw">'+circ+
+rows.forEach(function(r,i){if(r[1]<=0||base<=0)return;
+var segs=r[3]?[[r[1],cols[i%cols.length]]]:[[Math.min(r[1],r[2]),cols[i%cols.length]],[Math.max(0,r[1]-r[2]),"#e5484d"]];
+segs.forEach(function(sg){if(sg[0]<=0)return;var pc=sg[0]/base*100;
+circ+='<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+sg[1]+'" stroke-width="5.2" stroke-dasharray="'+Math.max(pc-.7,.4)+' '+(100-Math.max(pc-.7,.4))+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 21 21)"/>';off+=pc})});
+var ticks="",cum=0;
+rows.forEach(function(r){cum+=r[2];if(inc<=0||cum<=0||cum>=inc)return;var ang=(cum/inc*360-90)*Math.PI/180;
+ticks+='<line x1="'+(21+12.9*Math.cos(ang)).toFixed(2)+'" y1="'+(21+12.9*Math.sin(ang)).toFixed(2)+'" x2="'+(21+19.1*Math.cos(ang)).toFixed(2)+'" y2="'+(21+19.1*Math.sin(ang)).toFixed(2)+'" stroke="#e5484d" stroke-width="0.9" stroke-linecap="round"/>'});
+var donut='<div style="display:flex;justify-content:center;margin:4px 0 10px"><svg viewBox="0 0 42 42" style="width:190px;height:190px;max-width:70vw">'+circ+ticks+
 '<text x="21" y="20" text-anchor="middle" font-size="3" fill="var(--mu)">'+(ar?"الدخل":"Income")+'</text>'+
 '<text x="21" y="25.5" text-anchor="middle" font-size="4.4" font-weight="800" fill="'+(rem<0?"var(--dg,#d9534f)":"var(--tx)")+'">'+fmt(inc)+'</text></svg></div>'+
 (rem<0?'<p class="err" style="text-align:center;margin:0 0 8px">⚠️ '+(ar?"المصروف تجاوز الدخل بمقدار ":"Spending exceeds income by ")+fmt(-rem)+" "+t("cur")+'</p>':"");
