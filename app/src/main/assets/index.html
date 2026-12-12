@@ -350,7 +350,7 @@ function PLANS(){return[
 {id:"p8020",ic:"💰",n:["80/20 ادفع لنفسك أولاً","80/20 Pay yourself first"],d:["توفّر 20% أول ما ينزل الدخل، وتصرف الـ80% الباقية بحرية بدون تصنيفات معقدة.","Save 20% as soon as income arrives, then spend the other 80% freely with no complex categories."],f:["لمن يكره التفاصيل ويريد قاعدة واحدة بسيطة.","For people who dislike detail and want one simple rule."],parts:[["صرف حر","Free spending",80,0],["توفير أولاً","Save first",20,1]]},
 {id:"p9010",ic:"🌱",n:["90/10 بداية خفيفة","90/10 Gentle start"],d:["نسخة خفيفة: توفير 10% فقط حتى تثبت العادة، ثم ترفع النسبة تدريجياً.","A gentle version: save just 10% until the habit sticks, then raise it gradually."],f:["للمبتدئين أو الدخل المحدود أو المصاريف العالية حالياً.","For beginners, limited income, or currently high expenses."],parts:[["مصاريف","Spending",90,0],["توفير","Saving",10,1]]},
 {id:"jars",ic:"🫙",n:["الجرار الستة","Six jars"],d:["55% ضروريات، 10% توفير طويل الأجل، 10% تعليم وتطوير، 10% ترفيه، 10% استثمار، 5% عطاء.","55% necessities, 10% long-term saving, 10% education, 10% fun, 10% investing, 5% giving."],f:["لمن يريد توازناً شاملاً بين كل جوانب الحياة.","For a complete balance across all of life."],parts:[["ضروريات","Necessities",55,0],["توفير طويل الأجل","Long-term saving",10,1],["تعليم","Education",10,0],["ترفيه","Fun",10,0],["استثمار","Investing",10,1],["عطاء","Giving",5,0]]},
-{id:"custom",ic:"✏️",n:["خطة مخصصة","Custom plan"],d:["حدد نسب الاحتياجات والرغبات والتوفير بنفسك بما يناسب دخلك وظروفك، بشرط أن يكون المجموع 100%.","Set your own needs/wants/saving percentages to fit your income, as long as they total 100%."],f:["لمن جرب الخطط الجاهزة ويريد نسبه الخاصة.","For those who tried preset plans and want their own ratios."],parts:[]}
+{id:"custom",ic:"✏️",n:["خطة مخصصة","Custom plan"],d:["صمم خطتك بنفسك: عدد الخانات وأسماؤها ونسبها على ذوقك، وخانة التوفير ثابتة الاسم، بشرط أن يكون مجموع النسب 100%.","Design your own plan: any number of sections with your own names and percentages, with a fixed Saving section, totalling 100%."],f:["لمن جرب الخطط الجاهزة ويريد نسبه الخاصة.","For those who tried preset plans and want their own ratios."],parts:[]}
 ]}
 function planSave(p){return p.parts.reduce(function(a,x){return a+(x[3]?x[2]:0)},0)}
 // donut chart of a plan's split (needs / wants / saving ...) with amounts from income
@@ -394,8 +394,11 @@ if(ui.plOpen){h+='<p style="color:var(--mu);margin:0 0 10px">'+(ar?"اضغط أ�
 PLANS().forEach(function(p){var open=ui.plSel===p.id;
 h+='<div class="row" style="display:block;padding:10px 0"><button class="ah" data-a="plx" data-v="'+p.id+'" aria-expanded="'+open+'" style="width:100%"><b>'+p.ic+" "+L(p.n)+(cur===p.id?' <span class="pos">✓ '+(ar?"الحالية":"current")+'</span>':"")+'</b><i>'+(open?"▴":"▾")+'</i></button>';
 if(open){h+='<p style="margin:8px 0">'+L(p.d)+'</p><p style="margin:0 0 8px;color:var(--mu)">'+(ar?"تناسب: ":"Suits: ")+L(p.f)+'</p>';
-if(p.id==="custom"){var cv=S.plan&&S.plan.id==="custom"?S.plan.parts:[["","",50,0],["","",30,0],["","",20,1]];
-h+='<div style="display:flex;gap:6px;align-items:end;margin-bottom:8px">'+[[ar?"احتياجات %":"Needs %","pl-n",cv[0][2]],[ar?"رغبات %":"Wants %","pl-w",cv[1][2]],[ar?"توفير %":"Saving %","pl-s",cv[2][2]]].map(function(x){return'<label style="flex:1">'+x[0]+'<input id="'+x[1]+'" type="number" inputmode="numeric" min="0" max="100" value="'+x[2]+'" style="margin:4px 0 0"></label>'}).join("")+'</div><div class="err">'+ui.err+'</div>'}
+if(p.id==="custom"){if(!ui.custParts){var cv=S.plan&&S.plan.id==="custom"&&S.plan.parts?S.plan.parts:[["احتياجات","Needs",50,0],["رغبات","Wants",30,0],["توفير","Saving",20,1]];
+ui.custParts=cv.map(function(x){return{name:ar?x[0]:x[1],pct:x[2],save:!!x[3]}});if(!ui.custParts.some(function(x){return x.save}))ui.custParts.push({name:ar?"توفير":"Saving",pct:0,save:true})}
+var tot=ui.custParts.reduce(function(a,x){return a+(parseFloat(x.pct)||0)},0);
+h+=ui.custParts.map(function(x,i){return'<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="cust-n-'+i+'" maxlength="24" value="'+esc(x.save?(ar?"توفير":"Saving"):x.name)+'" '+(x.save?"disabled":"")+' placeholder="'+(ar?"اسم الخانة":"Section name")+'" style="flex:1;margin:0"><input id="cust-p-'+i+'" type="number" inputmode="numeric" min="0" max="100" value="'+x.pct+'" style="width:76px;margin:0;text-align:center"><b>%</b>'+(x.save?'<span style="width:34px;text-align:center">🔒</span>':'<button class="ib" data-a="custdel" data-i="'+i+'" aria-label="'+(ar?"حذف الخانة":"Delete section")+'">✕</button>')+'</div>'}).join("");
+h+='<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px"><button class="btn sec sm" data-a="custadd">+ '+(ar?"خانة جديدة":"New section")+'</button><b class="'+(Math.round(tot)===100?"pos":"neg")+'" dir="ltr">'+tot+'% / 100%</b></div><div class="err">'+ui.err+'</div>'}
 else if(p.parts.length)h+=planChart(p.parts,inc);
 h+='<button class="btn sm" data-a="plapply" data-v="'+p.id+'">'+(p.id==="none"?(ar?"اختيار بدون خطة":"Choose no plan"):(ar?"تطبيق الخطة":"Apply plan"))+'</button>'}
 h+='</div>'})}
@@ -634,13 +637,14 @@ case"gacc":ui.fa=d.id;ui.tx=1;ui.sh=null;ui.lim=30;ui.pn=null;ui.scr="tx";break;
 case"fclr":ui.fa="all";ui.lim=30;break;case"tf":ui.tf=d.v;ui.lim=30;break;case"gtx":ui.tf=d.v;ui.tp="m";ui.tx=1;ui.lim=30;ui.q="";ui.fa="all";ui.pn=null;ui.scr="tx";break;
 case"cfg":ui.m={k:"cfg"};break;
 case"sc":S.cfg[ui.ym]={income:0,budget:Math.max(0,parseFloat($("c-b").value)||0),cur:S.base};ui.m=null;save();break;
-case"pltog":ui.plOpen=!ui.plOpen;break;case"cltog":ui.clOpen=!ui.clOpen;break;case"plsec":ui.plSec=ui.plSec===+d.i?null:+d.i;break;case"kopen":ui.ko=ui.ko===d.v?null:d.v;break;case"ckind":S.planCat=S.planCat||{};var spx=spendIdx(planParts());var ck=((S.plan&&S.plan.id)||"def")+":"+d.v,cnx=spx[(spx.indexOf(catPart(d.v))+1)%spx.length];if(top(d.v)!==d.v&&cnx===catPart(top(d.v)))delete S.planCat[ck];else S.planCat[ck]=cnx;save();break;case"plx":ui.plSel=ui.plSel===d.v?null:d.v;ui.err="";break;
+case"pltog":ui.plOpen=!ui.plOpen;break;case"cltog":ui.clOpen=!ui.clOpen;break;case"plsec":ui.plSec=ui.plSec===+d.i?null:+d.i;break;case"kopen":ui.ko=ui.ko===d.v?null:d.v;break;case"ckind":S.planCat=S.planCat||{};var spx=spendIdx(planParts());var ck=((S.plan&&S.plan.id)||"def")+":"+d.v,cnx=spx[(spx.indexOf(catPart(d.v))+1)%spx.length];if(top(d.v)!==d.v&&cnx===catPart(top(d.v)))delete S.planCat[ck];else S.planCat[ck]=cnx;save();break;case"plx":ui.plSel=ui.plSel===d.v?null:d.v;ui.err="";if(d.v==="custom")ui.custParts=null;break;case"custadd":if(ui.custParts&&ui.custParts.length<10)ui.custParts.push({name:"",pct:0,save:false});break;case"custdel":if(ui.custParts)ui.custParts.splice(+d.i,1);break;
 case"plapply":var pp=PLANS().filter(function(x){return x.id===d.v})[0];if(!pp)break;var ps=stats(ui.ym),pinc=ps.inc,parts=pp.parts;
-if(pp.id==="custom"){var pn=parseFloat($("pl-n").value)||0,pw=parseFloat($("pl-w").value)||0,psv=parseFloat($("pl-s").value)||0;
-if(Math.round(pn+pw+psv)!==100||pn<0||pw<0||psv<0){ui.err=S.lang==="ar"?"مجموع النسب يجب أن يكون 100%":"Percentages must total 100%";break}
-parts=[["احتياجات","Needs",pn,0],["رغبات","Wants",pw,0],["توفير","Saving",psv,1]];ui.err=""}
+if(pp.id==="custom"){var cp2=(ui.custParts||[]).map(function(x,i){var ne=$("cust-n-"+i),pe=$("cust-p-"+i);return{name:x.save?(S.lang==="ar"?"توفير":"Saving"):(ne?ne.value:x.name).trim(),pct:parseFloat(pe?pe.value:x.pct)||0,save:!!x.save}});
+var tot2=cp2.reduce(function(a,x){return a+x.pct},0);
+if(cp2.length<2||cp2.some(function(x){return!x.name||x.pct<0})||Math.round(tot2)!==100){ui.err=S.lang==="ar"?"سمِّ كل الخانات وخلي مجموع النسب 100%":"Name every section and make percentages total 100%";break}
+parts=cp2.map(function(x){return[x.name,x.name,x.pct,x.save?1:0]});ui.err="";ui.custParts=null}
 var svp=parts.reduce(function(a,x){return a+(x[3]?x[2]:0)},0);
-S.plan={id:pp.id,save:svp,parts:parts};
+S.plan={id:pp.id,save:svp,parts:parts};ui.plOpen=false;ui.plSel=null;ui.clOpen=parts.filter(function(x){return!x[3]}).length>1;
 save();break;
 case"delq":ui.m={k:"del",id:d.id};break;case"dx":S.exp=S.exp.filter(function(e){return e.id!==+ui.m.id});ui.m=null;save();break;
 case"clrq":ui.m={k:"clr"};break;case"cx":try{localStorage.removeItem(K)}catch(e){}location.reload();return;
@@ -1026,8 +1030,8 @@ if(!ui.m||ui.m.k!=="abt"||Math.abs(dx)<45||Math.abs(dx)<1.3*Math.abs(dy))return;
 document.addEventListener("pointercancel",function(){x0=null});
 document.addEventListener("keydown",function(e){if(!ui.m||ui.m.k!=="abt")return;var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();abtGo((ui.m.i||0)+(rtl()?-d:d))})})();
 window.onBankSms=smsPull;
-document.addEventListener("input",function(ev){if(ev.target.id==="pname"){S.uname=ev.target.value.slice(0,40);save();return}var f=ui.sq,i=ev.target.id;if(!f)return;if(i==="q-amt")f.amt=ev.target.value;if(i==="q-note"){f.note=ev.target.value;qSuggest()}if(i==="q-date"&&ev.target.value){var x=S.smsQ.filter(function(q){return q.h===f.h})[0];if(x){x.p.date=ev.target.value;save()}}});
-document.addEventListener("change",function(ev){var f=ui.sq,i=ev.target.id;if(!f||!/^q-(ty|acc|other|cat)$/.test(i))return;var k=i.slice(2);f[k]=ev.target.value;if(k==="ty")f.cat="";f.err="";render()});
+document.addEventListener("input",function(ev){var cm=/^cust-([np])-(\d+)$/.exec(ev.target.id);if(cm&&ui.custParts&&ui.custParts[+cm[2]]){if(cm[1]==="n")ui.custParts[+cm[2]].name=ev.target.value;else ui.custParts[+cm[2]].pct=ev.target.value;return}if(ev.target.id==="pname"){S.uname=ev.target.value.slice(0,40);save();return}var f=ui.sq,i=ev.target.id;if(!f)return;if(i==="q-amt")f.amt=ev.target.value;if(i==="q-note"){f.note=ev.target.value;qSuggest()}if(i==="q-date"&&ev.target.value){var x=S.smsQ.filter(function(q){return q.h===f.h})[0];if(x){x.p.date=ev.target.value;save()}}});
+document.addEventListener("change",function(ev){if(/^cust-p-/.test(ev.target.id)){render();return}var f=ui.sq,i=ev.target.id;if(!f||!/^q-(ty|acc|other|cat)$/.test(i))return;var k=i.slice(2);f[k]=ev.target.value;if(k==="ty")f.cat="";f.err="";render()});
 /* ---- app update ---- */
 var UPD_REPO="drmurhaf/amwali";
 /* ---- share the app ---- */
