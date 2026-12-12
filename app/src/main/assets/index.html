@@ -371,8 +371,12 @@ function catPart(id){var parts=planParts(),v=(S.planCat||{})[((S.plan&&S.plan.id
 function planActual(s){var ar=S.lang==="ar",parts=planParts(),inc=s.inc,act=parts.map(function(){return 0}),saveParts=parts.filter(function(x){return x[3]}).length;
 s.l.forEach(function(e){act[catPart(e.cat)]+=e.amount*rb(acur(ea(e)))});
 var rem=inc-s.sp,savePct=parts.reduce(function(a,x){return a+(x[3]?x[2]:0)},0);var rows=parts.map(function(x,i){var a=x[3]?(savePct?rem*x[2]/savePct:0):act[i];return[ar?x[0]:x[1],a,inc*x[2]/100,!!x[3]]});
-return rows.map(function(r){var pct=r[2]>0?Math.max(0,Math.min(100,r[1]/r[2]*100)):0,over=!r[3]&&r[1]>r[2];
-return'<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>'+r[0]+'</span><b dir="ltr" class="'+(over?"neg":"")+'">'+fmt(r[1])+" / "+fmt(r[2])+'</b></div><div class="pb'+(over?" over":"")+'"><i style="width:'+pct+'%"></i></div></div>'}).join("")}
+return rows.map(function(r,i){var pct=r[2]>0?Math.max(0,Math.min(100,r[1]/r[2]*100)):0,over=!r[3]&&r[1]>r[2],open=!r[3]&&ui.plSec===i;
+var head='<div style="display:flex;justify-content:space-between"><span>'+r[0]+(r[3]?"":' <i style="font-style:normal;color:var(--mu)">'+(open?"▴":"▾")+'</i>')+'</span><b dir="ltr" class="'+(over?"neg":"")+'">'+fmt(r[1])+" / "+fmt(r[2])+'</b></div><div class="pb'+(over?" over":"")+'"><i style="width:'+pct+'%"></i></div>';
+var h=r[3]?'<div style="margin:8px 0">'+head+'</div>':'<button data-a="plsec" data-i="'+i+'" aria-expanded="'+open+'" style="display:block;width:100%;text-align:start;background:none;border:0;padding:0;margin:8px 0;color:inherit;font:inherit;cursor:pointer">'+head+'</button>';
+if(open){var items=s.l.filter(function(e){return catPart(e.cat)===i}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
+h+='<div style="margin:0 0 12px;border-inline-start:2px solid var(--br);padding-inline-start:10px">'+(items.length?items.map(function(e){return'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>'+esc(cinfo(e.cat)[1])+" "+esc(e.note||cn(e.cat))+' <small style="color:var(--mu)">'+esc(full(e.cat))+" · "+esc(e.date.slice(5))+'</small></span><b dir="ltr">'+fmt(e.amount*rb(acur(ea(e))))+'</b></div>'}).join(""):'<p style="margin:4px 0;color:var(--mu)">'+(ar?"لا بنود مسجلة في هالقسم هالشهر.":"No items recorded in this section this month.")+'</p>')+'</div>'}
+return h}).join("")}
 function kindList(){var ar=S.lang==="ar",parts=planParts(),pn=S.plan&&S.plan.id&&S.plan.id!=="none"?(PLANS().filter(function(p){return p.id===S.plan.id})[0]||{}):null;
 return'<div class="chips" style="margin:0">'+
 tops("x").map(function(c){var sub=kids("x",c[0]),chip=function(k,cls){var x=parts[catPart(k[0])];return'<button data-a="ckind" data-v="'+k[0]+'"'+(cls?' class="'+cls+'"':"")+'>'+(cls==="ks"?"↳ ":"")+esc(k[1])+" "+esc(cn(k[0]))+" · "+(ar?x[0]:x[1])+'</button>'};
@@ -382,7 +386,7 @@ function vPlans(s){var ar=S.lang==="ar",L=function(x){return ar?x[0]:x[1]},cur=S
 var cp=cur&&cur!=="none"?PLANS().filter(function(p){return p.id===cur})[0]:null;
 // current plan card: name + actual vs target only
 if(cp){h+='<div class="card"><div class="ch"><h2>'+cp.ic+" "+L(cp.n)+'</h2></div>'+(inc>0?planActual(s):'<p style="margin:0;color:var(--mu)">'+(ar?"أهداف الأقسام بتظهر بعد تسجيل دخل هالشهر.":"Section targets appear once this month's income is recorded.")+'</p>')+'</div>';
-h+='<div class="card"><div class="ch" style="margin-bottom:'+(ui.clOpen?12:0)+'px"><button class="ah" data-a="cltog" aria-expanded="'+!!ui.clOpen+'"><h2>🏷️ '+(ar?"تصنيف الفئات":"Classify categories")+'</h2><i>'+(ui.clOpen?"▴":"▾")+'</i></button></div>'+(ui.clOpen?kindList():"")+'</div>'}
+}
 else h+='<div class="card"><p style="margin:0;color:var(--mu)">'+(ar?"بدون خطة: ميزانية يدوية تحددها بنفسك.":"No plan: a manual budget you set yourself.")+'</p></div>';
 // change plan card, collapsed by default
 h+='<div class="card"><div class="ch" style="margin-bottom:'+(ui.plOpen?12:0)+'px"><button class="ah" data-a="pltog" aria-expanded="'+!!ui.plOpen+'"><h2>🧭 '+(ar?"تغيير الخطة":"Change plan")+'</h2><i>'+(ui.plOpen?"▴":"▾")+'</i></button></div>';
@@ -395,6 +399,7 @@ h+='<div style="display:flex;gap:6px;align-items:end;margin-bottom:8px">'+[[ar?"
 else if(p.parts.length)h+=planChart(p.parts,inc);
 h+='<button class="btn sm" data-a="plapply" data-v="'+p.id+'">'+(p.id==="none"?(ar?"اختيار بدون خطة":"Choose no plan"):(ar?"تطبيق الخطة":"Apply plan"))+'</button>'}
 h+='</div>'})}
+if(cp)h+='<div class="card"><div class="ch" style="margin-bottom:'+(ui.clOpen?12:0)+'px"><button class="ah" data-a="cltog" aria-expanded="'+!!ui.clOpen+'"><h2>🏷️ '+(ar?"تصنيف الفئات":"Classify categories")+'</h2><i>'+(ui.clOpen?"▴":"▾")+'</i></button></div>'+(ui.clOpen?kindList():"")+'</div>'
 return h+'</div>'}
 function vBud(){var s=stats(ui.ym),rem=s.bud-s.sp,pct=s.bud>0?Math.min(100,s.sp/s.bud*100):0,ov=s.bud>0&&s.sp>s.bud,planOn=S.plan&&S.plan.id&&S.plan.id!=="none",sv=s.inc-s.sp;
 var mini=function(lb,v,cls){return'<div style="flex:1;text-align:center"><div class="lbl">'+lb+'</div><b dir="ltr" class="'+(cls||"")+'">'+fmt(v)+'</b></div>'};
@@ -448,7 +453,7 @@ return'<div class="card" id="txl"><div class="ch"><h2>'+t(q?"srch":"txl")+" · "
 function scard(k,ti,fn){var o=!!ui[k];return'<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><button class="ah" data-a="stg" data-v="'+k+'" aria-expanded="'+o+'"><h2>'+ti+'</h2><i>'+(o?"▴":"▾")+'</i></button></div>'+(o?fn():"")+'</div>'}
 // leaving Settings closes every settings card, so it always opens tidy next time
 function closeSetCards(){ui.pf=ui.ao=ui.co=ui.sm=ui.dt=ui.su=ui.ab=false;ui.bcp=false;ui.upOnly=false}
-function closePlanCard(){ui.plOpen=false;ui.clOpen=false;ui.plSel=null}
+function closePlanCard(){ui.plOpen=false;ui.clOpen=false;ui.plSel=null;ui.plSec=null}
 function vAcc(){var b=bals(),o=!!ui.ao;
 var h='<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><button class="ah" data-a="atg" aria-expanded="'+o+'"><h2>'+t("acc")+" · "+S.acc.length+'</h2><i>'+(o?"▴":"▾")+'</i></button><button class="btn sm" data-a="anew">+ '+t("newa")+'</button></div>';
 if(o){S.acc.forEach(function(a){var v=b[a.id];h+='<div class="row acr" data-a="gacc" data-id="'+a.id+'" style="cursor:pointer"><button class="hd" data-a="nop" aria-label="'+t("reord")+'" title="'+t("reord")+'">⠿</button><div class="ci" style="background:var(--pr2)">'+aicoH(aico(a))+'</div><div class="ab"><b class="an">'+esc(a.name)+'</b><div class="al"><div class="ra '+(v<0?"neg":"")+'">'+fmtc(v,a.cur)+" "+a.cur+(a.cur!==S.base?'<br><span style="font-weight:500;font-size:12px;color:var(--mu)">≈ '+fmt(v*rb(a.cur))+" "+t("cur")+'</span>':"")+'</div><div class="ak"><button class="ib" data-a="aedit" data-id="'+a.id+'" aria-label="'+t("edita")+'">✏️</button><button class="ib" data-a="adq" data-id="'+a.id+'" aria-label="'+t("del")+'">🗑️</button></div></div></div></div>'})}
@@ -628,7 +633,7 @@ case"gacc":ui.fa=d.id;ui.tx=1;ui.sh=null;ui.lim=30;ui.pn=null;ui.scr="tx";break;
 case"fclr":ui.fa="all";ui.lim=30;break;case"tf":ui.tf=d.v;ui.lim=30;break;case"gtx":ui.tf=d.v;ui.tp="m";ui.tx=1;ui.lim=30;ui.q="";ui.fa="all";ui.pn=null;ui.scr="tx";break;
 case"cfg":ui.m={k:"cfg"};break;
 case"sc":S.cfg[ui.ym]={income:0,budget:Math.max(0,parseFloat($("c-b").value)||0),cur:S.base};ui.m=null;save();break;
-case"pltog":ui.plOpen=!ui.plOpen;break;case"cltog":ui.clOpen=!ui.clOpen;break;case"kopen":ui.ko=ui.ko===d.v?null:d.v;break;case"ckind":S.planCat=S.planCat||{};var spx=spendIdx(planParts());var ck=((S.plan&&S.plan.id)||"def")+":"+d.v,cnx=spx[(spx.indexOf(catPart(d.v))+1)%spx.length];if(top(d.v)!==d.v&&cnx===catPart(top(d.v)))delete S.planCat[ck];else S.planCat[ck]=cnx;save();break;case"plx":ui.plSel=ui.plSel===d.v?null:d.v;ui.err="";break;
+case"pltog":ui.plOpen=!ui.plOpen;break;case"cltog":ui.clOpen=!ui.clOpen;break;case"plsec":ui.plSec=ui.plSec===+d.i?null:+d.i;break;case"kopen":ui.ko=ui.ko===d.v?null:d.v;break;case"ckind":S.planCat=S.planCat||{};var spx=spendIdx(planParts());var ck=((S.plan&&S.plan.id)||"def")+":"+d.v,cnx=spx[(spx.indexOf(catPart(d.v))+1)%spx.length];if(top(d.v)!==d.v&&cnx===catPart(top(d.v)))delete S.planCat[ck];else S.planCat[ck]=cnx;save();break;case"plx":ui.plSel=ui.plSel===d.v?null:d.v;ui.err="";break;
 case"plapply":var pp=PLANS().filter(function(x){return x.id===d.v})[0];if(!pp)break;var ps=stats(ui.ym),pinc=ps.inc,parts=pp.parts;
 if(pp.id==="custom"){var pn=parseFloat($("pl-n").value)||0,pw=parseFloat($("pl-w").value)||0,psv=parseFloat($("pl-s").value)||0;
 if(Math.round(pn+pw+psv)!==100||pn<0||pw<0||psv<0){ui.err=S.lang==="ar"?"مجموع النسب يجب أن يكون 100%":"Percentages must total 100%";break}
