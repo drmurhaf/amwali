@@ -390,10 +390,10 @@ var amts=S.plan&&S.plan.id==="custom"?S.plan.amounts:null;
 var rows=parts.map(function(x,i){var a=x[3]?(savePct?Math.max(0,rem)*x[2]/savePct:0):act[i];
 var tgt=amts?(x[3]?Math.max(0,inc-amts.reduce(function(q,y,j){return q+(parts[j][3]?0:y)},0)):amts[i]):inc*x[2]/100;
 return[ar?x[0]:x[1],a,tgt,!!x[3]]});
-var cols=["#0f8a5f","#e0a526","#3b82c4","#9b59b6","#d9534f","#2aa6a6","#7a8c2e","#c2410c","#5b6bd6","#e07a9b"];
+var cols=["#e0a526","#3b82c4","#9b59b6","#d9534f","#2aa6a6","#7a8c2e","#c2410c","#5b6bd6","#e07a9b","#0f8a5f"],rowCol=function(r,i){return r[3]?"#0f8a5f":cols[i%cols.length]};
 var tot=rows.reduce(function(a,r){return a+Math.max(0,r[1])},0),base=Math.max(inc,tot),off=0,circ="";
 rows.forEach(function(r,i){if(r[1]<=0||base<=0)return;
-var segs=r[3]?[[r[1],cols[i%cols.length]]]:[[Math.min(r[1],r[2]),cols[i%cols.length]],[Math.max(0,r[1]-r[2]),"#e5484d"]];
+var segs=r[3]?[[r[1],rowCol(r,i)]]:[[Math.min(r[1],r[2]),rowCol(r,i)],[Math.max(0,r[1]-r[2]),"#e5484d"]];
 segs.forEach(function(sg){if(sg[0]<=0)return;var pc=sg[0]/base*100;
 circ+='<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+sg[1]+'" stroke-width="5.2" stroke-dasharray="'+Math.max(pc-.7,.4)+' '+(100-Math.max(pc-.7,.4))+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 21 21)"/>';off+=pc})});
 var ticks="",cum=0;
@@ -404,7 +404,7 @@ var donut='<div style="display:flex;justify-content:center;margin:4px 0 10px"><s
 '<text x="21" y="25.5" text-anchor="middle" font-size="4.4" font-weight="800" fill="'+(rem<0?"var(--dg,#d9534f)":"var(--tx)")+'">'+fmt(inc)+'</text></svg></div>'+
 (rem<0?'<p class="err" style="text-align:center;margin:0 0 8px">⚠️ '+(ar?"المصروف تجاوز الدخل بمقدار ":"Spending exceeds income by ")+fmt(-rem)+" "+t("cur")+'</p>':"");
 var legend=rows.map(function(r,i){var over=!r[3]&&r[1]>r[2],open=!r[3]&&ui.plSec===i;
-var head='<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+cols[i%cols.length]+';margin-inline-end:6px"></i>'+esc(r[0])+(r[3]?"":' <i style="font-style:normal;color:var(--mu)">'+(open?"▴":"▾")+'</i>')+'</span><b dir="ltr" class="'+(over?"neg":"")+'">'+fmt(r[1])+" / "+fmt(r[2])+(inc>0?' <small style="color:var(--mu)">'+Math.round(r[1]/inc*100)+'%</small>':"")+'</b>';
+var head='<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+rowCol(r,i)+';margin-inline-end:6px"></i>'+esc(r[0])+(r[3]?"":' <i style="font-style:normal;color:var(--mu)">'+(open?"▴":"▾")+'</i>')+'</span><b dir="ltr" class="'+(over?"neg":"")+'">'+fmt(r[1])+" / "+fmt(r[2])+(inc>0?' <small style="color:var(--mu)">'+Math.round(r[1]/inc*100)+'%</small>':"")+'</b>';
 var h=r[3]?'<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0">'+head+'</div>':'<button data-a="plsec" data-i="'+i+'" aria-expanded="'+open+'" style="display:flex;justify-content:space-between;gap:8px;width:100%;background:none;border:0;padding:6px 0;color:inherit;font:inherit;text-align:start;cursor:pointer">'+head+'</button>';
 if(open){var items=s.l.filter(function(e){return catPart(e.cat)===i}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
 h+='<div style="margin:0 0 12px;border-inline-start:2px solid var(--br);padding-inline-start:10px">'+(items.length?items.map(function(e){return'<button data-a="edit" data-id="'+e.id+'" style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer"><span>'+esc(cinfo(e.cat)[1])+" "+esc(e.note||cn(e.cat))+' <small style="color:var(--mu)">'+esc(full(e.cat))+" · "+esc(e.date.slice(5))+'</small></span><b dir="ltr">'+fmt(e.amount*rb(acur(ea(e))))+'</b></button>'}).join(""):'<p style="margin:4px 0;color:var(--mu)">'+(ar?"لا بنود مسجلة في هالقسم بهالمدة.":"No items recorded in this section in this period.")+'</p>')+'</div>'}
