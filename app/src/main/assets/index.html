@@ -228,7 +228,7 @@ html.lock,html.lock body{overflow:hidden}.md.wide{overscroll-behavior:contain}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="ptr" style="position:fixed;top:8px;inset-inline:0;text-align:center;font-size:13px;color:var(--mu);opacity:0;transition:opacity .2s;pointer-events:none;z-index:60"></div><div id="app"></div>
 <script>
 (function(){
 var K="masroofati:v1",CATS=[
@@ -375,7 +375,7 @@ return rows.map(function(r,i){var pct=r[2]>0?Math.max(0,Math.min(100,r[1]/r[2]*1
 var head='<div style="display:flex;justify-content:space-between"><span>'+r[0]+(r[3]?"":' <i style="font-style:normal;color:var(--mu)">'+(open?"▴":"▾")+'</i>')+'</span><b dir="ltr" class="'+(over?"neg":"")+'">'+fmt(r[1])+" / "+fmt(r[2])+'</b></div><div class="pb'+(over?" over":"")+'"><i style="width:'+pct+'%"></i></div>';
 var h=r[3]?'<div style="margin:8px 0">'+head+'</div>':'<button data-a="plsec" data-i="'+i+'" aria-expanded="'+open+'" style="display:block;width:100%;text-align:start;background:none;border:0;padding:0;margin:8px 0;color:inherit;font:inherit;cursor:pointer">'+head+'</button>';
 if(open){var items=s.l.filter(function(e){return catPart(e.cat)===i}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
-h+='<div style="margin:0 0 12px;border-inline-start:2px solid var(--br);padding-inline-start:10px">'+(items.length?items.map(function(e){return'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>'+esc(cinfo(e.cat)[1])+" "+esc(e.note||cn(e.cat))+' <small style="color:var(--mu)">'+esc(full(e.cat))+" · "+esc(e.date.slice(5))+'</small></span><b dir="ltr">'+fmt(e.amount*rb(acur(ea(e))))+'</b></div>'}).join(""):'<p style="margin:4px 0;color:var(--mu)">'+(ar?"لا بنود مسجلة في هالقسم هالشهر.":"No items recorded in this section this month.")+'</p>')+'</div>'}
+h+='<div style="margin:0 0 12px;border-inline-start:2px solid var(--br);padding-inline-start:10px">'+(items.length?items.map(function(e){return'<button data-a="edit" data-id="'+e.id+'" style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer"><span>'+esc(cinfo(e.cat)[1])+" "+esc(e.note||cn(e.cat))+' <small style="color:var(--mu)">'+esc(full(e.cat))+" · "+esc(e.date.slice(5))+'</small></span><b dir="ltr">'+fmt(e.amount*rb(acur(ea(e))))+'</b></button>'}).join(""):'<p style="margin:4px 0;color:var(--mu)">'+(ar?"لا بنود مسجلة في هالقسم هالشهر.":"No items recorded in this section this month.")+'</p>')+'</div>'}
 return h}).join("")}
 function kindList(){var ar=S.lang==="ar",parts=planParts(),pn=S.plan&&S.plan.id&&S.plan.id!=="none"?(PLANS().filter(function(p){return p.id===S.plan.id})[0]||{}):null;
 return'<div class="chips" style="margin:0">'+
@@ -1065,10 +1065,15 @@ newsBusy=true;
 fetch("https://api.github.com/repos/"+UPD_REPO+"/releases/tags/v"+v,{headers:{Accept:"application/vnd.github+json"},cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){newsBusy=false;var txt=String(j.body||"").trim();if(!txt){newsSeen(v);return}
 var f=document.activeElement;if(ui.m||ui.sq||f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))return;
 ui.m={k:"news",name:updName(v),text:txt.slice(0,2000)};newsSeen(v);render()}).catch(function(){newsBusy=false})}
+var relBusy=false;
+function relNotesLoad(v){if(ui.relNotes!=null||relBusy)return;relBusy=true;
+fetch("https://api.github.com/repos/"+UPD_REPO+"/releases/tags/v"+v,{headers:{Accept:"application/vnd.github+json"},cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){relBusy=false;ui.relNotes=String(j.body||"").trim().slice(0,2000);if(ui.sh==="set")render()}).catch(function(){relBusy=false;ui.relNotes=""})}
 function vUpd(){var v=updVer(),u=ui.upd||{},h='<div id="updcard" style="border-top:1px solid var(--br);margin-top:12px;padding-top:12px"><div style="font-weight:700;font-size:14px;margin:0 0 4px">🔄 '+t("uptitle")+'</div>';
 if(!(v>0))return h+'<div class="set"><span>'+t(v==null?"upweb":"uptest")+'</span></div></div>';
 var busy=u.st==="busy"||u.st==="dl"||u.st==="inst";
+relNotesLoad(v);
 h+='<div class="set"><span>'+t("upcur")+' <b dir="ltr">'+esc(updName(v))+'</b></span>'+(busy?"":'<button class="btn sec" data-a="upchk">'+t("upchk")+'</button>')+'</div>';
+if(ui.relNotes)h+='<p style="font-size:13px;opacity:.85;white-space:pre-wrap;margin:4px 0 8px"><b>'+(S.lang==="ar"?"ما الجديد في هذا الإصدار:":"What's new in this version:")+'</b>\n'+esc(ui.relNotes)+'</p>';
 if(u.st==="busy")h+='<div class="set"><span>'+t("upbusy")+'</span></div>';
 if(u.st==="none")h+='<div class="set"><span>✅ '+t("upnone")+'</span></div>';
 if(u.url&&u.st!=="none"&&u.st!=="busy")h+='<div class="set"><span>'+t("upnew")+' <b dir="ltr">'+esc(u.name)+'</b>'+(u.size?' <small dir="ltr">('+(u.size/1048576).toFixed(1)+' MB)</small>':"")+'</span>'+(busy?"":'<button class="btn" data-a="upgo">'+t("upgo")+'</button>')+'</div>'+(u.notes?'<p style="font-size:13px;opacity:.8;white-space:pre-wrap;margin:8px 0">'+esc(u.notes)+'</p>':"");
@@ -1080,6 +1085,12 @@ window.onUpdate=function(st,v){var u=ui.upd;if(!u)return;
 if(st==="p"){u.st="dl";u.pct=+v||0;var b=$("upbar"),n=$("uppct");if(b&&n){b.style.width=u.pct+"%";n.textContent=u.pct+"%";return}}
 else if(st==="i")u.st="inst";else if(st==="e"){u.st="err";u.e=t("upe_"+v)}
 updDone()};
+
+/* pull down on the home screen to re-check for an app update */
+(function(){var y0=null,dy=0;
+document.addEventListener("touchstart",function(ev){y0=(!ui.sh&&!ui.m&&!ui.sq&&window.scrollY<=0&&ev.touches.length===1)?ev.touches[0].clientY:null;dy=0},{passive:true});
+document.addEventListener("touchmove",function(ev){if(y0==null)return;dy=ev.touches[0].clientY-y0;var el=document.getElementById("ptr");if(el&&dy>24){el.textContent=dy>72?(S.lang==="ar"?"اترك للتحديث":"Release to refresh"):(S.lang==="ar"?"اسحب للتحديث":"Pull to refresh");el.style.opacity=1}},{passive:true});
+document.addEventListener("touchend",function(){var el=document.getElementById("ptr");if(y0!=null&&dy>72){if(el){el.textContent=S.lang==="ar"?"جارٍ التحقق من التحديثات…":"Checking for updates…";el.style.opacity=1;setTimeout(function(){el.style.opacity=0},1600)}updLast=0;updAuto();newsCheck()}else if(el)el.style.opacity=0;y0=null;dy=0},{passive:true})})();
 render();
 splash();
 smsPull();
