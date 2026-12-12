@@ -399,8 +399,9 @@ h+='<div style="display:flex;gap:6px;align-items:end;margin-bottom:8px">'+[[ar?"
 else if(p.parts.length)h+=planChart(p.parts,inc);
 h+='<button class="btn sm" data-a="plapply" data-v="'+p.id+'">'+(p.id==="none"?(ar?"اختيار بدون خطة":"Choose no plan"):(ar?"تطبيق الخطة":"Apply plan"))+'</button>'}
 h+='</div>'})}
+h+='</div>';
 if(cp)h+='<div class="card"><div class="ch" style="margin-bottom:'+(ui.clOpen?12:0)+'px"><button class="ah" data-a="cltog" aria-expanded="'+!!ui.clOpen+'"><h2>🏷️ '+(ar?"تصنيف الفئات":"Classify categories")+'</h2><i>'+(ui.clOpen?"▴":"▾")+'</i></button></div>'+(ui.clOpen?kindList():"")+'</div>'
-return h+'</div>'}
+return h}
 function vBud(){var s=stats(ui.ym),rem=s.bud-s.sp,pct=s.bud>0?Math.min(100,s.sp/s.bud*100):0,ov=s.bud>0&&s.sp>s.bud,planOn=S.plan&&S.plan.id&&S.plan.id!=="none",sv=s.inc-s.sp;
 var mini=function(lb,v,cls){return'<div style="flex:1;text-align:center"><div class="lbl">'+lb+'</div><b dir="ltr" class="'+(cls||"")+'">'+fmt(v)+'</b></div>'};
 return '<div class="card hero"><div class="lbl">'+t("left")+'</div><div class="big">'+(s.bud>0?fmt(rem):"—")+'<small>'+t("cur")+'</small></div>'+
