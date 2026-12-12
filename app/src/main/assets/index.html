@@ -323,7 +323,7 @@ var CC=null;
 function cinfo(id){var f=S.cats.length+"|"+S.icats.length+"|"+(S.catDel||[]).length+"|"+(S.catOrder?S.catOrder.length:-1)+"|"+Object.keys(S.catEdit||{}).length;
 if(!CC||CC.f!==f){var m=Object.create(null);allC().concat(listC("i")).forEach(function(c){if(!(c[0] in m))m[c[0]]=c});CC={f:f,m:m}}
 return id in CC.m?CC.m[id]:CATS[8]}
-function stats(ym){var l=[],sp=0,bc={},bd={},ii=0;S.exp.forEach(function(e){if(e.date.slice(0,7)!==ym)return;var ty=e.type||"x";if(ty==="t")return;var v=e.amount*rb(acur(ea(e)));if(ty==="i"){ii+=v;return}l.push(e);sp+=v;bc[top(e.cat)]=(bc[top(e.cat)]||0)+v;var d=+e.date.slice(8);bd[d]=(bd[d]||0)+v});var c=cfg(ym);return{l:l,sp:sp,bc:bc,bd:bd,inc:ii,bud:c.budget||0}}
+function stats(ym){var l=[],sp=0,bc={},bd={},ii=0;S.exp.forEach(function(e){if(e.date.slice(0,7)!==ym)return;var ty=e.type||"x";if(ty==="t")return;var v=e.amount*rb(acur(ea(e)));if(ty==="i"){ii+=v;return}l.push(e);sp+=v;bc[top(e.cat)]=(bc[top(e.cat)]||0)+v;var d=+e.date.slice(8);bd[d]=(bd[d]||0)+v});var c=cfg(ym),bud=c.budget||0;if(S.plan&&S.plan.id&&S.plan.id!=="none"&&ii>0){var svp=planParts().reduce(function(a,x){return a+(x[3]?x[2]:0)},0);bud=Math.round(ii*(100-svp))/100}return{l:l,sp:sp,bc:bc,bd:bd,inc:ii,bud:bud}}
 function allMonths(){var s={};S.exp.forEach(function(e){s[e.date.slice(0,7)]=1});Object.keys(S.cfg).forEach(function(k){s[k]=1});return Object.keys(s).sort().reverse()}
 function totalSaved(){var cur=today().slice(0,7),tot=0;allMonths().forEach(function(m){if(m<=cur){var s=stats(m);if(s.inc>0)tot+=s.inc-s.sp}});return tot}
 
@@ -349,9 +349,7 @@ function PLANS(){return[
 {id:"p702010",ic:"🤲",n:["70/20/10","70/20/10"],d:["70% لمصاريف المعيشة، 20% للتوفير والاستثمار، 10% للصدقة والهدايا ومساعدة الأهل.","70% living costs, 20% saving & investing, 10% charity, gifts and helping family."],f:["لمن العطاء ومساعدة الأهل جزء ثابت من حياته.","For those whose giving is a fixed part of life."],parts:[["معيشة","Living",70,0],["توفير واستثمار","Saving & investing",20,1],["صدقة وهدايا","Charity & gifts",10,0]]},
 {id:"p8020",ic:"💰",n:["80/20 ادفع لنفسك أولاً","80/20 Pay yourself first"],d:["توفّر 20% أول ما ينزل الدخل، وتصرف الـ80% الباقية بحرية بدون تصنيفات معقدة.","Save 20% as soon as income arrives, then spend the other 80% freely with no complex categories."],f:["لمن يكره التفاصيل ويريد قاعدة واحدة بسيطة.","For people who dislike detail and want one simple rule."],parts:[["صرف حر","Free spending",80,0],["توفير أولاً","Save first",20,1]]},
 {id:"p9010",ic:"🌱",n:["90/10 بداية خفيفة","90/10 Gentle start"],d:["نسخة خفيفة: توفير 10% فقط حتى تثبت العادة، ثم ترفع النسبة تدريجياً.","A gentle version: save just 10% until the habit sticks, then raise it gradually."],f:["للمبتدئين أو الدخل المحدود أو المصاريف العالية حالياً.","For beginners, limited income, or currently high expenses."],parts:[["مصاريف","Spending",90,0],["توفير","Saving",10,1]]},
-{id:"zero",ic:"🎯",n:["الميزانية الصفرية","Zero-based budget"],d:["كل ريال له مهمة: الدخل ناقص المصاريف والتوفير يساوي صفراً، فلا يضيع أي مبلغ بدون خطة. تلميح كاكيبو اليابانية: قبل أي صرف اسأل نفسك هل تحتاجه فعلاً؟","Every riyal has a job: income minus spending and saving equals zero, so nothing is unplanned. Kakeibo tip: before spending, ask if you truly need it."],f:["لأقوى تحكم كامل، وتحتاج متابعة دقيقة.","For maximum control; needs close tracking."],parts:[["مخصص بالكامل","Fully assigned",100,0]]},
-{id:"env",ic:"✉️",n:["الأظرف","Envelope method"],d:["مبلغ محدد لكل فئة كأنه ظرف: أكل، مواصلات، ترفيه... وإذا خلص ظرف فئة، يتوقف الصرف عليها حتى الشهر القادم.","A fixed amount per category like an envelope: food, transport, fun... when a category's envelope is empty, spending on it stops until next month."],f:["لضبط فئات معينة تفلت منك دائماً.","For taming specific categories that always slip."],parts:[["موزعة على الفئات","Split by category",100,0]]},
-{id:"jars",ic:"🫙",n:["الجرار الستة","Six jars"],d:["55% ضروريات، 10% توفير طويل الأجل، 10% تعليم وتطوير، 10% ترفيه، 10% استثمار، 5% عطاء.","55% necessities, 10% long-term saving, 10% education, 10% fun, 10% investing, 5% giving."],f:["لمن يريد توازناً شاملاً بين كل جوانب الحياة.","For a complete balance across all of life."],parts:[["ضروريات","Necessities",55,0],["توفير طويل الأجل","Long-term saving",10,1],["تعليم","Education",10,1],["ترفيه","Fun",10,0],["استثمار","Investing",10,1],["عطاء","Giving",5,0]]},
+{id:"jars",ic:"🫙",n:["الجرار الستة","Six jars"],d:["55% ضروريات، 10% توفير طويل الأجل، 10% تعليم وتطوير، 10% ترفيه، 10% استثمار، 5% عطاء.","55% necessities, 10% long-term saving, 10% education, 10% fun, 10% investing, 5% giving."],f:["لمن يريد توازناً شاملاً بين كل جوانب الحياة.","For a complete balance across all of life."],parts:[["ضروريات","Necessities",55,0],["توفير طويل الأجل","Long-term saving",10,1],["تعليم","Education",10,0],["ترفيه","Fun",10,0],["استثمار","Investing",10,1],["عطاء","Giving",5,0]]},
 {id:"custom",ic:"✏️",n:["خطة مخصصة","Custom plan"],d:["حدد نسب الاحتياجات والرغبات والتوفير بنفسك بما يناسب دخلك وظروفك، بشرط أن يكون المجموع 100%.","Set your own needs/wants/saving percentages to fit your income, as long as they total 100%."],f:["لمن جرب الخطط الجاهزة ويريد نسبه الخاصة.","For those who tried preset plans and want their own ratios."],parts:[]}
 ]}
 function planSave(p){return p.parts.reduce(function(a,x){return a+(x[3]?x[2]:0)},0)}
@@ -361,7 +359,7 @@ parts.forEach(function(x,i){var p=x[2];circ+='<circle cx="21" cy="21" r="15.9155
 return'<div style="display:flex;align-items:center;gap:14px;margin:10px 0"><svg viewBox="0 0 42 42" style="width:128px;height:128px;flex:none">'+circ+'<text x="21" y="20" text-anchor="middle" font-size="2.9" fill="'+(hero?"rgba(255,255,255,.75)":"var(--mu)")+'">'+(ar?"الدخل":"Income")+'</text><text x="21" y="25" text-anchor="middle" font-size="4" font-weight="800" fill="'+(hero?"#fff":"var(--tx)")+'">'+fmt(inc)+'</text></svg><div style="flex:1;min-width:0">'+
 parts.map(function(x,i){return'<div style="display:flex;align-items:center;gap:8px;padding:4px 0"><i style="width:12px;height:12px;border-radius:4px;flex:none;background:'+cols[i%cols.length]+'"></i><span style="flex:1">'+(ar?x[0]:x[1])+'</span><b dir="ltr">'+x[2]+'%</b><b dir="ltr">'+fmt(inc*x[2]/100)+'</b></div>'}).join("")+'</div></div>'}
 // categories are classified into the current plan's own sections (needs/wants, living, charity, investing, ...)
-function planParts(){return (S.plan&&S.plan.parts&&S.plan.parts.length)?S.plan.parts:[["احتياجات","Needs",50,0],["رغبات","Wants",30,0],["توفير","Saving",20,1]]}
+function planParts(){if(S.plan&&S.plan.id==="jars"&&S.plan.parts)return S.plan.parts.map(function(x){return x[0]==="تعليم"?[x[0],x[1],x[2],0]:x});return (S.plan&&S.plan.parts&&S.plan.parts.length)?S.plan.parts:[["احتياجات","Needs",50,0],["رغبات","Wants",30,0],["توفير","Saving",20,1]]}
 function spendIdx(parts){var r=[];parts.forEach(function(x,i){if(!x[3])r.push(i)});return r.length?r:[0]} 
   function defPart(id,parts){var find=function(words){for(var i=0;i<parts.length;i++)if(!parts[i][3]&&words.some(function(w){return parts[i][0].indexOf(w)>-1||parts[i][1].toLowerCase().indexOf(w)>-1}))return i;return -1};
 var need=["food","housing","transport","health","bills"].indexOf(id)>-1,i;
@@ -376,17 +374,19 @@ var rem=inc-s.sp,savePct=parts.reduce(function(a,x){return a+(x[3]?x[2]:0)},0);v
 return rows.map(function(r){var pct=r[2]>0?Math.max(0,Math.min(100,r[1]/r[2]*100)):0,over=!r[3]&&r[1]>r[2];
 return'<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>'+r[0]+'</span><b dir="ltr" class="'+(over?"neg":"")+'">'+fmt(r[1])+" / "+fmt(r[2])+'</b></div><div class="pb'+(over?" over":"")+'"><i style="width:'+pct+'%"></i></div></div>'}).join("")}
 function kindList(){var ar=S.lang==="ar",parts=planParts(),pn=S.plan&&S.plan.id&&S.plan.id!=="none"?(PLANS().filter(function(p){return p.id===S.plan.id})[0]||{}):null;
-return'<p style="margin:12px 0 6px"><b>'+(ar?"تصنيف الفئات حسب أقسام الخطة":"Classify categories by plan section")+(pn?" · "+(ar?pn.n[0]:pn.n[1]):"")+'</b></p><div class="chips" style="margin:0">'+
+return'<div class="chips" style="margin:0">'+
 tops("x").map(function(c){var sub=kids("x",c[0]),chip=function(k,cls){var x=parts[catPart(k[0])];return'<button data-a="ckind" data-v="'+k[0]+'"'+(cls?' class="'+cls+'"':"")+'>'+(cls==="ks"?"↳ ":"")+esc(k[1])+" "+esc(cn(k[0]))+" · "+(ar?x[0]:x[1])+'</button>'};
 if(!sub.length)return chip(c);var o=ui.ko===c[0],n=sub.filter(function(k){return catPart(k[0])!==catPart(c[0])}).length;
 return'<span class="kg">'+chip(c,"km")+'<button class="kt" data-a="kopen" data-v="'+c[0]+'" aria-expanded="'+o+'" aria-label="'+(ar?"الفئات الفرعية: ":"Subcategories: ")+esc(cn(c[0]))+'">'+(n?"<b>"+n+" "+(ar?"مختلفة":"differ")+"</b> ":"")+(o?"▴":"▾")+'</button></span>'+(o?'<div class="kp">'+sub.map(function(k){return chip(k,"ks")}).join("")+'</div>':"")}).join("")+'</div><p style="color:var(--mu);margin:6px 0 0">'+(ar?"اضغط أي فئة لنقلها للقسم التالي في الخطة المختارة. السهم ▾ يفتح الفئات الفرعية، وكل فئة فرعية تتبع فئتها الرئيسية ما لم تغيّر قسمها.":"Tap a category to move it to the next section of the chosen plan. The ▾ arrow opens the subcategories; each follows its parent unless you change its section.")+'</p>'}
-function vPlans(s){var ar=S.lang==="ar",L=function(x){return ar?x[0]:x[1]},cur=S.plan&&S.plan.id,inc=s.inc;
-var h='<div class="card"><div class="ch"><button class="ah" data-a="pltog" aria-expanded="'+!!ui.plOpen+'"><h2>🧭 '+(ar?"ضبط الميزانية واختيار خطة":"Set budget & choose a plan")+'</h2><i>'+(ui.plOpen?"▴":"▾")+'</i></button></div>';
-if(cur&&cur!=="none"){var cp=PLANS().filter(function(p){return p.id===cur})[0],sv=inc-s.sp,tgt=inc*(S.plan.save||0)/100;
-if(cp)h+='<p style="margin:0 0 8px"><b>'+cp.ic+" "+L(cp.n)+'</b></p>'+planActual(s)}
-else if(cur==="none")h+='<p style="margin:0;color:var(--mu)">'+(ar?"الخطة الحالية: بدون خطة (يدوية)":"Current plan: none (manual)")+'</p>';
-if(!ui.plOpen)return h+'</div>';
-h+='<p style="color:var(--mu);margin:0 0 10px">'+(ar?"اضغط أي خطة لعرض شرحها ومثال محسوب على دخلك الشهري ("+fmt(inc)+" "+t("cur")+").":"Tap a plan for its explanation and an example based on your monthly income ("+fmt(inc)+" "+t("cur")+").")+'</p>';
+function vPlans(s){var ar=S.lang==="ar",L=function(x){return ar?x[0]:x[1]},cur=S.plan&&S.plan.id,inc=s.inc,h="";
+var cp=cur&&cur!=="none"?PLANS().filter(function(p){return p.id===cur})[0]:null;
+// current plan card: name + actual vs target only
+if(cp){h+='<div class="card"><div class="ch"><h2>'+cp.ic+" "+L(cp.n)+'</h2></div>'+(inc>0?planActual(s):'<p style="margin:0;color:var(--mu)">'+(ar?"أهداف الأقسام بتظهر بعد تسجيل دخل هالشهر.":"Section targets appear once this month's income is recorded.")+'</p>')+'</div>';
+h+='<div class="card"><div class="ch" style="margin-bottom:'+(ui.clOpen?12:0)+'px"><button class="ah" data-a="cltog" aria-expanded="'+!!ui.clOpen+'"><h2>🏷️ '+(ar?"تصنيف الفئات":"Classify categories")+'</h2><i>'+(ui.clOpen?"▴":"▾")+'</i></button></div>'+(ui.clOpen?kindList():"")+'</div>'}
+else h+='<div class="card"><p style="margin:0;color:var(--mu)">'+(ar?"بدون خطة: ميزانية يدوية تحددها بنفسك.":"No plan: a manual budget you set yourself.")+'</p></div>';
+// change plan card, collapsed by default
+h+='<div class="card"><div class="ch" style="margin-bottom:'+(ui.plOpen?12:0)+'px"><button class="ah" data-a="pltog" aria-expanded="'+!!ui.plOpen+'"><h2>🧭 '+(ar?"تغيير الخطة":"Change plan")+'</h2><i>'+(ui.plOpen?"▴":"▾")+'</i></button></div>';
+if(ui.plOpen){h+='<p style="color:var(--mu);margin:0 0 10px">'+(ar?"اضغط أي خطة لعرض شرحها ومثال محسوب على دخل هالشهر ("+fmt(inc)+" "+t("cur")+").":"Tap a plan for its explanation and an example based on this month's income ("+fmt(inc)+" "+t("cur")+").")+'</p>';
 PLANS().forEach(function(p){var open=ui.plSel===p.id;
 h+='<div class="row" style="display:block;padding:10px 0"><button class="ah" data-a="plx" data-v="'+p.id+'" aria-expanded="'+open+'" style="width:100%"><b>'+p.ic+" "+L(p.n)+(cur===p.id?' <span class="pos">✓ '+(ar?"الحالية":"current")+'</span>':"")+'</b><i>'+(open?"▴":"▾")+'</i></button>';
 if(open){h+='<p style="margin:8px 0">'+L(p.d)+'</p><p style="margin:0 0 8px;color:var(--mu)">'+(ar?"تناسب: ":"Suits: ")+L(p.f)+'</p>';
@@ -394,13 +394,14 @@ if(p.id==="custom"){var cv=S.plan&&S.plan.id==="custom"?S.plan.parts:[["","",50,
 h+='<div style="display:flex;gap:6px;align-items:end;margin-bottom:8px">'+[[ar?"احتياجات %":"Needs %","pl-n",cv[0][2]],[ar?"رغبات %":"Wants %","pl-w",cv[1][2]],[ar?"توفير %":"Saving %","pl-s",cv[2][2]]].map(function(x){return'<label style="flex:1">'+x[0]+'<input id="'+x[1]+'" type="number" inputmode="numeric" min="0" max="100" value="'+x[2]+'" style="margin:4px 0 0"></label>'}).join("")+'</div><div class="err">'+ui.err+'</div>'}
 else if(p.parts.length)h+=planChart(p.parts,inc);
 h+='<button class="btn sm" data-a="plapply" data-v="'+p.id+'">'+(p.id==="none"?(ar?"اختيار بدون خطة":"Choose no plan"):(ar?"تطبيق الخطة":"Apply plan"))+'</button>'}
-h+='</div>'});
-return h+kindList()+'</div>'}
-// budget page (opened from the header, next to reports) for the month shown
-function vBud(){var s=stats(ui.ym),rem=s.bud-s.sp,pct=s.bud>0?Math.min(100,s.sp/s.bud*100):0,ov=s.bud>0&&s.sp>s.bud;
+h+='</div>'})}
+return h+'</div>'}
+function vBud(){var s=stats(ui.ym),rem=s.bud-s.sp,pct=s.bud>0?Math.min(100,s.sp/s.bud*100):0,ov=s.bud>0&&s.sp>s.bud,planOn=S.plan&&S.plan.id&&S.plan.id!=="none",sv=s.inc-s.sp;
+var mini=function(lb,v,cls){return'<div style="flex:1;text-align:center"><div class="lbl">'+lb+'</div><b dir="ltr" class="'+(cls||"")+'">'+fmt(v)+'</b></div>'};
 return '<div class="card hero"><div class="lbl">'+t("left")+'</div><div class="big">'+(s.bud>0?fmt(rem):"—")+'<small>'+t("cur")+'</small></div>'+
-'<div class="pb'+(ov?" over":"")+'"><i style="width:'+pct+'%"></i></div><div class="lbl">'+(s.bud>0?(ov?t("over")+" "+fmt(-rem)+" "+t("cur"):Math.round(s.sp/s.bud*100)+"% "+t("used")+" · "+fmt(s.sp)+" "+t("of")+" "+fmt(s.bud)):"")+
-'</div>'+(S.plan&&S.plan.parts&&S.plan.parts.length?planChart(S.plan.parts,s.inc,1):"")+'<div style="margin-top:10px"><button class="btn sm" style="background:rgba(255,255,255,.2)" data-a="cfg">'+t("setb")+'</button></div></div>'+vPlans(s)}
+'<div class="pb'+(ov?" over":"")+'"><i style="width:'+pct+'%"></i></div><div class="lbl">'+(s.bud>0?(ov?t("over")+" "+fmt(-rem)+" "+t("cur"):Math.round(s.sp/s.bud*100)+"% "+t("used")+" · "+fmt(s.sp)+" "+t("of")+" "+fmt(s.bud)):"")+'</div>'+
+'<div style="display:flex;gap:8px;margin-top:12px">'+mini(t("income"),s.inc)+mini(t("spent"),s.sp)+mini(t("saved"),sv,sv>=0?"pos":"neg")+'</div>'+
+(planOn?'<div class="lbl" style="margin-top:10px">'+(S.lang==="ar"?"الميزانية محسوبة تلقائياً من دخل الشهر حسب خطتك":"Budget is calculated automatically from this month's income by your plan")+'</div>':'<div style="margin-top:10px"><button class="btn sm" style="background:rgba(255,255,255,.2)" data-a="cfg">'+t("setb")+'</button></div>')+'</div>'+vPlans(s)}
 // month summary in one compact row at the top of the page
 function vStats(){var s=stats(ui.ym),sv=s.inc-s.sp;
 return'<div class="g4 g4m"><button class="st" data-a="gtx" data-v="i"><span>'+t("income")+'</span>'+M(s.inc)+'</button><button class="st" data-a="gtx" data-v="x"><span>'+t("spent")+'</span>'+M(s.sp,"neg")+'</button>'+
@@ -447,7 +448,7 @@ return'<div class="card" id="txl"><div class="ch"><h2>'+t(q?"srch":"txl")+" · "
 function scard(k,ti,fn){var o=!!ui[k];return'<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><button class="ah" data-a="stg" data-v="'+k+'" aria-expanded="'+o+'"><h2>'+ti+'</h2><i>'+(o?"▴":"▾")+'</i></button></div>'+(o?fn():"")+'</div>'}
 // leaving Settings closes every settings card, so it always opens tidy next time
 function closeSetCards(){ui.pf=ui.ao=ui.co=ui.sm=ui.dt=ui.su=ui.ab=false;ui.bcp=false;ui.upOnly=false}
-function closePlanCard(){ui.plOpen=false;ui.plSel=null}
+function closePlanCard(){ui.plOpen=false;ui.clOpen=false;ui.plSel=null}
 function vAcc(){var b=bals(),o=!!ui.ao;
 var h='<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><button class="ah" data-a="atg" aria-expanded="'+o+'"><h2>'+t("acc")+" · "+S.acc.length+'</h2><i>'+(o?"▴":"▾")+'</i></button><button class="btn sm" data-a="anew">+ '+t("newa")+'</button></div>';
 if(o){S.acc.forEach(function(a){var v=b[a.id];h+='<div class="row acr" data-a="gacc" data-id="'+a.id+'" style="cursor:pointer"><button class="hd" data-a="nop" aria-label="'+t("reord")+'" title="'+t("reord")+'">⠿</button><div class="ci" style="background:var(--pr2)">'+aicoH(aico(a))+'</div><div class="ab"><b class="an">'+esc(a.name)+'</b><div class="al"><div class="ra '+(v<0?"neg":"")+'">'+fmtc(v,a.cur)+" "+a.cur+(a.cur!==S.base?'<br><span style="font-weight:500;font-size:12px;color:var(--mu)">≈ '+fmt(v*rb(a.cur))+" "+t("cur")+'</span>':"")+'</div><div class="ak"><button class="ib" data-a="aedit" data-id="'+a.id+'" aria-label="'+t("edita")+'">✏️</button><button class="ib" data-a="adq" data-id="'+a.id+'" aria-label="'+t("del")+'">🗑️</button></div></div></div></div>'})}
@@ -627,14 +628,13 @@ case"gacc":ui.fa=d.id;ui.tx=1;ui.sh=null;ui.lim=30;ui.pn=null;ui.scr="tx";break;
 case"fclr":ui.fa="all";ui.lim=30;break;case"tf":ui.tf=d.v;ui.lim=30;break;case"gtx":ui.tf=d.v;ui.tp="m";ui.tx=1;ui.lim=30;ui.q="";ui.fa="all";ui.pn=null;ui.scr="tx";break;
 case"cfg":ui.m={k:"cfg"};break;
 case"sc":S.cfg[ui.ym]={income:0,budget:Math.max(0,parseFloat($("c-b").value)||0),cur:S.base};ui.m=null;save();break;
-case"pltog":ui.plOpen=!ui.plOpen;break;case"kopen":ui.ko=ui.ko===d.v?null:d.v;break;case"ckind":S.planCat=S.planCat||{};var spx=spendIdx(planParts());var ck=((S.plan&&S.plan.id)||"def")+":"+d.v,cnx=spx[(spx.indexOf(catPart(d.v))+1)%spx.length];if(top(d.v)!==d.v&&cnx===catPart(top(d.v)))delete S.planCat[ck];else S.planCat[ck]=cnx;save();break;case"plx":ui.plSel=ui.plSel===d.v?null:d.v;ui.err="";break;
+case"pltog":ui.plOpen=!ui.plOpen;break;case"cltog":ui.clOpen=!ui.clOpen;break;case"kopen":ui.ko=ui.ko===d.v?null:d.v;break;case"ckind":S.planCat=S.planCat||{};var spx=spendIdx(planParts());var ck=((S.plan&&S.plan.id)||"def")+":"+d.v,cnx=spx[(spx.indexOf(catPart(d.v))+1)%spx.length];if(top(d.v)!==d.v&&cnx===catPart(top(d.v)))delete S.planCat[ck];else S.planCat[ck]=cnx;save();break;case"plx":ui.plSel=ui.plSel===d.v?null:d.v;ui.err="";break;
 case"plapply":var pp=PLANS().filter(function(x){return x.id===d.v})[0];if(!pp)break;var ps=stats(ui.ym),pinc=ps.inc,parts=pp.parts;
 if(pp.id==="custom"){var pn=parseFloat($("pl-n").value)||0,pw=parseFloat($("pl-w").value)||0,psv=parseFloat($("pl-s").value)||0;
 if(Math.round(pn+pw+psv)!==100||pn<0||pw<0||psv<0){ui.err=S.lang==="ar"?"مجموع النسب يجب أن يكون 100%":"Percentages must total 100%";break}
 parts=[["احتياجات","Needs",pn,0],["رغبات","Wants",pw,0],["توفير","Saving",psv,1]];ui.err=""}
 var svp=parts.reduce(function(a,x){return a+(x[3]?x[2]:0)},0);
 S.plan={id:pp.id,save:svp,parts:parts};
-if(pp.id!=="none"&&pinc>0){var cc=cfg(ui.ym);S.cfg[ui.ym]={income:0,budget:Math.round(pinc*(100-svp))/100,cur:S.base}}
 save();break;
 case"delq":ui.m={k:"del",id:d.id};break;case"dx":S.exp=S.exp.filter(function(e){return e.id!==+ui.m.id});ui.m=null;save();break;
 case"clrq":ui.m={k:"clr"};break;case"cx":try{localStorage.removeItem(K)}catch(e){}location.reload();return;
