@@ -14,6 +14,9 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentValues;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.media.ExifInterface;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -39,6 +42,7 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -739,6 +743,104 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    /**
+     * Compress a photo to at most about 100 KB. The pixel dimensions are kept
+     * and only the JPEG quality is lowered; the dimensions are reduced only
+     * as a last resort if even the lowest quality is still too large.
+     */
+    private byte[] compressPhoto(Bitmap bmp) {
+        final int target = 100 * 1024;
+        byte[] best = null;
+        int lo = 5, hi = 88;
+        for (int i = 0; i < 8 && lo <= hi; i++) {
+            int q = (lo + hi) / 2;
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            bmp.compress(Bitmap.CompressFormat.JPEG, q, out);
+            byte[] bytes = out.toByteArray();
+            if (bytes.length <= target) {
+                best = bytes;
+                lo = q + 1;
+            } else {
+                hi = q - 1;
+            }
+        }
+        if (best != null) return best;
+        Bitmap cur = bmp;
+        for (int i = 0; i < 8; i++) {
+            int w = Math.max(1, (int) (cur.getWidth() * 0.85f));
+            int h = Math.max(1, (int) (cur.getHeight() * 0.85f));
+            cur = Bitmap.createScaledBitmap(cur, w, h, true);
+            for (int q : new int[]{45, 32, 22}) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                cur.compress(Bitmap.CompressFormat.JPEG, q, out);
+                byte[] bytes = out.toByteArray();
+                if (bytes.length <= target) return bytes;
+                best = bytes;
+            }
+        }
+        return best;
+    }
+
+    /** Compress the camera photo to about 100 KB and save it in the attachments folder. */
+    private void saveAttachPhoto(final Uri src) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Bitmap bmp;
+                    try (InputStream in = getContentResolver().openInputStream(src)) {
+                        BitmapFactory.Options opts = new BitmapFactory.Options();
+                        opts.inPreferredConfig = Bitmap.Config.RGB_565;
+                        bmp = BitmapFactory.decodeStream(in, null, opts);
+                    }
+                    if (bmp == null) {
+                        copyAttach(src, true);
+                        return;
+                    }
+                    // keep the photo upright: apply the camera EXIF rotation
+                    try (InputStream in = getContentResolver().openInputStream(src)) {
+                        int orientation = new ExifInterface(in).getAttributeInt(
+                                ExifInterface.TAG_ORIENTATION,
+                                ExifInterface.ORIENTATION_NORMAL);
+                        int degrees = orientation == ExifInterface.ORIENTATION_ROTATE_90 ? 90
+                                : orientation == ExifInterface.ORIENTATION_ROTATE_180 ? 180
+                                : orientation == ExifInterface.ORIENTATION_ROTATE_270 ? 270 : 0;
+                        if (degrees != 0) {
+                            Matrix m = new Matrix();
+                            m.postRotate(degrees);
+                            bmp = Bitmap.createBitmap(bmp, 0, 0,
+                                    bmp.getWidth(), bmp.getHeight(), m, true);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                    byte[] bytes = compressPhoto(bmp);
+                    String outName = System.currentTimeMillis() + "-photo.jpg";
+                    Uri dir = attachFolder(true);
+                    if (dir == null || bytes == null) {
+                        attachResult("");
+                        return;
+                    }
+                    Uri doc = DocumentsContract.createDocument(getContentResolver(), dir,
+                            "image/jpeg", outName);
+                    if (doc == null) {
+                        attachResult("");
+                        return;
+                    }
+                    try (OutputStream out = getContentResolver().openOutputStream(doc)) {
+                        out.write(bytes);
+                    }
+                    try {
+                        getContentResolver().delete(src, null, null);
+                    } catch (Exception ignored) {
+                    }
+                    attachResult(outName);
+                } catch (Exception e) {
+                    attachResult("");
+                }
+            }
+        }).start();
+    }
+
     /** Save a camera thumbnail (older Android) into the attachments folder. */
     private void saveAttachBitmap(final Bitmap bmp) {
         new Thread(new Runnable() {
@@ -758,7 +860,7 @@ public class MainActivity extends Activity {
                         return;
                     }
                     try (OutputStream out = getContentResolver().openOutputStream(doc)) {
-                        bmp.compress(Bitmap.CompressFormat.JPEG, 90, out);
+                        out.write(compressPhoto(bmp));
                     }
                     attachResult(outName);
                 } catch (Exception e) {
@@ -812,7 +914,7 @@ public class MainActivity extends Activity {
             cameraUri = null;
             BackupReceiver.prefs(this).edit().remove("camera-uri").apply();
             if (result == RESULT_OK && shot != null) {
-                copyAttach(shot, true);
+                saveAttachPhoto(shot);
             } else if (result == RESULT_OK && data != null
                     && data.getExtras() != null
                     && data.getExtras().get("data") instanceof Bitmap) {
