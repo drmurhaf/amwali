@@ -398,6 +398,7 @@ h+='<div style="padding:12px 0;border-top:1px solid var(--br)">'+
 '<span>'+(ar?"المتوقع":"Projected")+' <b dir="ltr" class="neg">'+fmt(r.proj)+'</b> '+t("cur")+'</span>'+
 (r.daily>0?'<span style="color:var(--ok);font-weight:700">'+(ar?"يكفيك":"Allow")+' <b dir="ltr">'+fmt(r.daily)+'</b> '+t("cur")+(ar?"/يوم":"/day")+'</span>':'<span class="neg" style="font-weight:700">'+(ar?"تجاوزت المعتاد":"Past your usual")+'</span>')+
 '</div>'+
+'<p style="margin:8px 0 0;color:var(--mu);font-size:13px;line-height:1.7">'+(ar?"صرفت حتى الآن ":"Spent so far ")+"<b dir=\"ltr\">"+fmt(r.cur)+"</b> "+t("cur")+(ar?" بينما معتادك بهالوقت من الشهر حوالي ":" while your usual by this point in the month is about ")+"<b dir=\"ltr\">"+fmt(r.byNow)+"</b> "+t("cur")+". "+(ar?"إذا أكملت بنفس الوتيرة قد تنهي الشهر قرب ":"At this pace you may end the month near ")+"<b dir=\"ltr\">"+fmt(r.proj)+"</b> "+t("cur")+(ar?" بدل معتادك الشهري ":" instead of your monthly usual ")+"<b dir=\"ltr\">"+fmt(r.usual)+"</b> "+t("cur")+"."+'</p>'+
 '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px"><button class="btn sec sm" data-a="radarview" data-c="'+r.cat+'">'+(ar?"العمليات":"Entries")+'</button><button class="btn sec sm" data-a="radarskip" data-c="'+r.cat+'">'+(ar?"تجاهل هذا الشهر":"Ignore this month")+'</button></div></div>'});
 return h+"</div>"}
 function vDash(){return vStats()+vBal()+vTx()+vDash0()+panel("day")+panel("cat")}
