@@ -469,7 +469,7 @@ return per+'<div class="card hero"><div class="lbl">'+t("left")+'</div><div clas
 (planOn?'<div class="lbl" style="margin-top:10px">'+(S.lang==="ar"?"الميزانية محسوبة تلقائياً من دخل الشهر حسب خطتك":"Budget is calculated automatically from this month's income by your plan")+'</div>':bp.k!=="m"?'':'<div style="margin-top:10px"><button class="btn sm" style="background:rgba(255,255,255,.2)" data-a="cfg">'+t("setb")+'</button></div>')+'</div>'+vPlans(s)}
 // month summary in one compact row at the top of the page
 function vStats(){var s=stats(ui.ym),sv=s.inc-s.sp,sp2=statsPer(),lf=sp2.bud-sp2.sp;
-return'<div class="g4 g4m" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="st" data-a="gtx" data-v="i"><span>'+t("income")+'</span>'+M(s.inc)+'</button><button class="st" data-a="gtx" data-v="x"><span>'+t("spent")+'</span>'+M(s.sp,"neg")+'</button>'+
+return'<div class="g4 g4m" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"><button class="st" data-a="gtx" data-v="i"><span>'+t("income")+'</span>'+M(s.inc)+'</button><button class="st" data-a="gtx" data-v="x"><span>'+t("spent")+'</span>'+M(s.sp,"neg")+'</button>'+
 '<div class="st"><span>'+t("saved")+'</span>'+M(sv,sv>=0?"pos":"neg")+'</div><button class="st" data-a="sh" data-v="bud"><span>'+t("left")+'</span>'+M(lf,lf>=0?"pos":"neg")+'</button></div>'}
 // spending/income by category (donut) — first card in Reports, with its item details under it
 function vByCat(){var cd=cardData(),ty=ui.ct,off=0,circ="",sel=ui.sel&&cd.ents.some(function(x){return x.id===ui.sel})?ui.sel:null;
