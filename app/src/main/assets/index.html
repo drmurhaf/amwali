@@ -17,6 +17,13 @@ button,input,select{font:inherit;color:inherit}
 select,option,optgroup{font-family:Tajawal,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px}
 select{background:var(--bg);color:var(--tx);border:1px solid var(--br)}
 option,optgroup{background:var(--sf);color:var(--tx)}
+.selov{position:fixed;inset:0;background:rgba(5,20,17,.55);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.selpanel{background:var(--sf);color:var(--tx);width:100%;max-width:440px;max-height:82vh;overflow:auto;border-radius:20px 20px 0 0;padding:10px;animation:up .18s ease-out}
+@media(min-width:640px){.selov{align-items:center}.selpanel{border-radius:20px}}
+.selttl{font-weight:800;padding:6px 10px 10px}
+.selgrp{padding:12px 10px 4px;color:var(--mu);font-size:12.5px;font-weight:700}
+.selopt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 10px;background:none;border:0;border-bottom:1px solid var(--br);font:inherit;color:inherit;text-align:start;cursor:pointer}
+.selopt.on{color:var(--pr);font-weight:800}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .top h1{font-size:22px;font-weight:800;margin:0}
 .mo{display:flex;align-items:center;gap:4px;background:var(--sf);border:1px solid var(--br);border-radius:999px;padding:3px}
@@ -910,6 +917,28 @@ function up(e){h.removeEventListener("pointermove",mv);h.removeEventListener("po
 if(e.type==="pointerup"&&to!==from){if(row.classList.contains("catr"))moveCat(row.dataset.ty,row.dataset.id,to);else{var a=S.acc.splice(from,1)[0];S.acc.splice(to,0,a);save()}render()}}
 function cn2(e){up(e)}
 h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",cn2)});
+// custom dropdown lists in the page font and theme (the native Android list ignores both)
+var selEl=null;
+function closeSel(){var o=document.getElementById("selov");if(o)o.remove();selEl=null}
+function openSel(sel){closeSel();selEl=sel;
+var optH=function(o){return'<button type="button" class="selopt'+(o.selected?" on":"")+'" data-v="'+esc(o.value)+'"'+(o.disabled?" disabled":"")+'><span>'+esc(o.textContent.trim())+'</span>'+(o.selected?"<span>✓</span>":"")+'</button>'};
+var h='<div class="selpanel" role="listbox">'+(sel.getAttribute("aria-label")?'<div class="selttl">'+esc(sel.getAttribute("aria-label"))+'</div>':"");
+Array.prototype.forEach.call(sel.children,function(ch){
+if(ch.tagName==="OPTGROUP"){h+='<div class="selgrp">'+esc(ch.label)+'</div>';Array.prototype.forEach.call(ch.children,function(o){h+=optH(o)})}
+else h+=optH(ch)});
+var ov=document.createElement("div");ov.id="selov";ov.className="selov";ov.innerHTML=h+"</div>";
+document.body.appendChild(ov);
+var cur=ov.querySelector(".selopt.on");if(cur)cur.scrollIntoView({block:"center"});
+ov.addEventListener("click",function(ev){if(ev.target===ov){closeSel();return}
+var b=ev.target.closest(".selopt");if(!b||b.disabled)return;
+var v=b.dataset.v,s=selEl;closeSel();
+if(s&&!s.isConnected&&s.id)s=document.getElementById(s.id)||s;
+if(s){s.value=v;s.dispatchEvent(new Event("change",{bubbles:true}))}})}
+document.addEventListener("mousedown",function(ev){var sel=ev.target.closest&&ev.target.closest("select");if(sel){ev.preventDefault();openSel(sel)}},true);
+document.addEventListener("keydown",function(ev){
+if(ev.key==="Escape"&&document.getElementById("selov")){closeSel();return}
+var sel=ev.target.closest&&ev.target.closest("select");
+if(sel&&(ev.key==="Enter"||ev.key===" "||ev.key==="ArrowDown"||ev.key==="ArrowUp")){ev.preventDefault();openSel(sel)}},true);
 document.addEventListener("click",function(ev){var el=ev.target.closest("[data-a]");if(ui.ddo&&!ev.target.closest(".dd,.dds")){ui.ddo=false;if(!el){render();return}}if(el)act(el,ev)});
 document.addEventListener("input",function(ev){if(ev.target.id==="f-n")suggest()});
 (function(){var x0=0,y0=0,el=null,fired=0,down=0;
