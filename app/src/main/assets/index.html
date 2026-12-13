@@ -549,7 +549,7 @@ return'<div class="card"><div style="display:flex;justify-content:space-between;
 
 function rowP(e){var ty=e.type||"x",a=ea(e),cu=acur(a),ic,ti,sb,am;
 if(ty==="t"){ic='<div class="ci" style="background:var(--pr2)">🔁</div>';ti=esc(e.note||t("trf"));sb=esc(accN(a))+" → "+esc(accN(e.to));am=fmtc(e.amount,cu)+" "+cu+(acur(e.to)!==cu?"<small>→ "+fmtc(e.amt2,acur(e.to))+" "+acur(e.to)+"</small>":"")}
-else{var c=cinfo(e.cat);ic=ty==="i"?'<div class="ci" style="background:var(--pr2)">'+(e.cat?c[1]:"💵")+'</div>':'<div class="ci" style="background:'+c[2]+'26">'+c[1]+'</div>';ti=esc(e.note||(e.cat?full(e.cat):t("ti")));sb=(ty==="i"?t("ti")+(e.cat?" · "+esc(full(e.cat)):""):esc(full(e.cat)))+" · "+esc(accN(a))+(e.nobud?" · 🚫":"")+(e.att?" · 📎":"");am=(ty==="i"?"+":"−")+fmtc(e.amount,cu)+" "+cu}
+else{var c=cinfo(e.cat);ic=ty==="i"?'<div class="ci" style="background:var(--pr2)">'+(e.cat?c[1]:"💵")+'</div>':'<div class="ci" style="background:'+c[2]+'26">'+c[1]+'</div>';ti=esc(e.note||(e.cat?full(e.cat):t("ti")))+(e.memo?" 📝":"");sb=(ty==="i"?t("ti")+(e.cat?" · "+esc(full(e.cat)):""):esc(full(e.cat)))+" · "+esc(accN(a))+(e.nobud?" · 🚫":"")+(e.att?" · 📎":"");am=(ty==="i"?"+":"−")+fmtc(e.amount,cu)+" "+cu}
 return{ic:ic,ti:ti,sb:sb,am:am,k:ty==="i"?"in":ty==="t"?"tf":"ex"}}
 // short date for the list: day and month, plus the year when it is not this year
 function sdt(d){var p=String(d).split("-"),o={day:"numeric",month:"short"};if(p.length<3)return esc(d);if(p[0]!==today().slice(0,4))o.year="numeric";return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(S.lang==="ar"?"ar-u-nu-latn":"en-US",o)}
