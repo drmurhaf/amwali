@@ -362,7 +362,6 @@ return'<div class="card"><div class="ch"><h2>💳 '+t("accbal")+'</h2>'+sw+'</di
 function vDash(){return vStats()+vBal()+vTx()+vDash0()+panel("day")}
 // budget plans: each part is [labelAr,labelEn,percent,isSaving]
 function PLANS(){return[
-{id:"none",ic:"🚫",n:["بدون خطة","No plan"],d:["ميزانية يدوية فقط: تحدد دخلك وميزانيتك بنفسك بدون نسب أو أهداف توفير جاهزة.","Manual budget only: set your income and budget yourself, with no preset ratios or saving targets."],f:["لمن يعرف أرقامه ويفضل الحرية الكاملة.","For people who know their numbers and prefer full freedom."],parts:[]},
 {id:"p503020",ic:"⚖️",n:["50/30/20","50/30/20"],d:["الأشهر عالمياً: 50% للاحتياجات، 30% للرغبات، 20% للتوفير وسداد الديون.","The world's most popular: 50% needs, 30% wants, 20% saving and debt repayment."],f:["لأغلب الناس، توازن بين الحياة والتوفير.","For most people, balancing life and saving."],parts:[["احتياجات","Needs",50,0],["رغبات","Wants",30,0],["توفير وديون","Saving & debt",20,1]]},
 {id:"p702010",ic:"🤲",n:["70/20/10","70/20/10"],d:["70% لمصاريف المعيشة، 20% للتوفير والاستثمار، 10% للصدقة والهدايا ومساعدة الأهل.","70% living costs, 20% saving & investing, 10% charity, gifts and helping family."],f:["لمن العطاء ومساعدة الأهل جزء ثابت من حياته.","For those whose giving is a fixed part of life."],parts:[["معيشة","Living",70,0],["توفير واستثمار","Saving & investing",20,1],["صدقة وهدايا","Charity & gifts",10,0]]},
 {id:"p8020",ic:"💰",n:["80/20 ادفع لنفسك أولاً","80/20 Pay yourself first"],d:["توفّر 20% أول ما ينزل الدخل، وتصرف الـ80% الباقية بحرية بدون تصنيفات معقدة.","Save 20% as soon as income arrives, then spend the other 80% freely with no complex categories."],f:["لمن يكره التفاصيل ويريد قاعدة واحدة بسيطة.","For people who dislike detail and want one simple rule."],parts:[["صرف حر","Free spending",80,0],["توفير أولاً","Save first",20,1]]},
@@ -444,7 +443,7 @@ h+='<div style="display:flex;justify-content:space-between;align-items:center;ma
 (mode==="amt"?'<p style="color:var(--mu);margin:0 0 8px;font-size:12.5px">'+(ar?"المبالغ للمدة المحددة، والتوفير بينحسب آلياً من دخل المدة المحددة ("+fmt(minc)+" "+t("cur")+").":"Amounts for the selected period; saving is calculated automatically from the selected period's income ("+fmt(minc)+" "+t("cur")+").")+'</p>':"")+
 '<div class="err">'+ui.err+'</div>'}
 else if(p.parts.length)h+=planChart(p.parts,inc);
-h+='<button class="btn sm" data-a="plapply" data-v="'+p.id+'">'+(p.id==="none"?(ar?"اختيار بدون خطة":"Choose no plan"):(ar?"تطبيق الخطة":"Apply plan"))+'</button>'}
+h+='<button class="btn sm" data-a="plapply" data-v="'+p.id+'">'+(ar?"تطبيق الخطة":"Apply plan")+'</button>'}
 h+='</div>'})}
 h+='</div>';
 if(cp&&planParts().filter(function(x){return!x[3]}).length<=1)ui.clOpen=false;
