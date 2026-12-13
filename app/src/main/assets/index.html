@@ -359,7 +359,36 @@ else if(vw==="c")h+='<button class="bpl'+st+'"'+at+'><span><i class="bic">'+aico
 else if(vw!=="t")h+='<button class="bac'+st+'"'+at+'><span><i class="bic">'+aicoH(aico(a))+'</i> '+esc(a.name)+'</span>'+am+eq+'</button>'});
 var sw='<div class="seg sm">'+[["g","▦"],["l","☰"],["c","⇆"],["t","Σ"]].map(function(o){return'<button data-a="bview" data-v="'+o[0]+'" class="'+(vw===o[0]?"on":"")+'" aria-label="'+t("bv"+o[0])+'" title="'+t("bv"+o[0])+'">'+o[1]+'</button>'}).join("")+'</div>';
 return'<div class="card"><div class="ch"><h2>💳 '+t("accbal")+'</h2>'+sw+'</div><div class="btl'+(vw==="t"?" big":"")+'">'+t("btot")+' '+M(tot,tot<0?"neg":"")+'</div>'+(vw==="t"?"":'<div class="'+(vw==="l"?"bli":vw==="c"?"bch":"bgr")+'">'+h+'</div>'+(nv>5?'<div style="text-align:center;margin-top:10px"><button class="btn sec sm" data-a="'+(ui.ba?"baclose":"baopen")+'">'+(ui.ba?t("baless"):t("baall")+" ("+nv+")")+'</button></div>':"")+(nh?'<button class="btn sec sm" style="margin-top:10px" data-a="bhid">'+(ui.bh?"🙈 "+t("bhide"):"👁️ "+t("bshow"))+" ("+nh+')</button>':""))+'</div>'}
-function vDash(){return vStats()+vBal()+vTx()+vDash0()+panel("day")}
+
+// spending radar: learns the usual monthly spend per category from completed months
+function med(a){if(!a.length)return 0;var b=a.slice().sort(function(x,y){return x-y}),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2}
+function radarData(){var ym=today().slice(0,7),day=+today().slice(8),dim=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();
+var months=[];for(var i=1;i<=6;i++)months.push(shift(ym,-i));
+var byCat={};
+S.exp.forEach(function(e){if((e.type||"x")!=="x"||e.nobud)return;var c=top(e.cat),m=e.date.slice(0,7),v=e.amount*rb(acur(ea(e)));
+var o=byCat[c]||(byCat[c]={cur:0,full:{},part:{}});
+if(m===ym)o.cur+=v;else if(months.indexOf(m)>-1){o.full[m]=(o.full[m]||0)+v;if(+e.date.slice(8)<=day)o.part[m]=(o.part[m]||0)+v}});
+var skip=(S.radarSkip&&S.radarSkip[ym])||[],out=[];
+Object.keys(byCat).forEach(function(c){var o=byCat[c],fulls=months.filter(function(m){return o.full[m]>0});
+if(fulls.length<2||o.cur<=0||skip.indexOf(c)>-1)return;
+var usual=med(fulls.map(function(m){return o.full[m]}));
+var byNow=med(fulls.map(function(m){return o.part[m]||0}));
+if(usual<=0)return;
+var proj=byNow>0?o.cur/Math.max(byNow/usual,.05):o.cur*dim/day;
+var excess=o.cur-byNow;
+if(o.cur>byNow*1.2&&excess>Math.max(5,usual*.08)&&proj>usual*1.15)
+out.push({cat:c,cur:o.cur,byNow:byNow,usual:usual,proj:proj,excess:excess,daily:Math.max(0,(usual-o.cur)/Math.max(1,dim-day))})});
+return out.sort(function(a,b){return b.excess-a.excess}).slice(0,2)}
+function vRadar(){var ar=S.lang==="ar",rows=radarData();if(!rows.length)return"";
+var h='<div class="card"><div class="ch"><h2>📡 '+(ar?"رادار المصاريف":"Spending radar")+'</h2></div>';
+rows.forEach(function(r){var ci=cinfo(r.cat);
+h+='<div style="padding:8px 0;border-top:1px solid var(--br)"><b>'+esc(ci[1])+" "+esc(cn(r.cat))+'</b> <span class="neg" style="font-weight:800">'+(ar?"أعلى من معتادك":"Above your usual")+'</span>'+
+'<p style="margin:6px 0;color:var(--mu)">'+(ar?"صرفت حتى الآن ":"Spent so far ")+"<b dir=\"ltr\">"+fmt(r.cur)+"</b> "+t("cur")+(ar?"، ومعتادك بهالوقت حوالي ":"; your usual by now is about ")+"<b dir=\"ltr\">"+fmt(r.byNow)+"</b> "+t("cur")+". "+
+(ar?"إذا أكملت بنفس الوتيرة قد تنهي الشهر قرب ":"At this pace you may end the month near ")+"<b dir=\"ltr\">"+fmt(r.proj)+"</b> "+t("cur")+(ar?" بدل معتادك ":" instead of your usual ")+"<b dir=\"ltr\">"+fmt(r.usual)+"</b> "+t("cur")+". "+
+(r.daily>0?(ar?"لتنهي قرب معتادك يكفيك حوالي ":"To finish near your usual, about ")+"<b dir=\"ltr\">"+fmt(r.daily)+"</b> "+t("cur")+(ar?" يومياً لبقية الشهر.":" a day for the rest of the month."):(ar?"تجاوزت معتادك الشهري أصلاً.":"You have already passed your monthly usual."))+'</p>'+
+'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sec sm" data-a="radarview" data-c="'+r.cat+'">'+(ar?"عرض العمليات":"View entries")+'</button><button class="btn sec sm" data-a="radarskip" data-c="'+r.cat+'">'+(ar?"تجاهل هذا الشهر":"Ignore this month")+'</button></div></div>'});
+return h+"</div>"}
+function vDash(){return vStats()+vRadar()+vBal()+vTx()+vDash0()+panel("day")+panel("cat")}
 // budget plans: each part is [labelAr,labelEn,percent,isSaving]
 function noPlan(){return !S.plan||!S.plan.id||S.plan.id==="none"}
 function PLANS(){return[
@@ -704,6 +733,8 @@ case"bkfolder":try{if(window.AndroidApp&&window.AndroidApp.pickBackupFolder)wind
 case"budalert":S.budAlert=d.v==="on";if(S.budAlert)S.budAlertSent={};save();break;
 case"biolock":bioToggle(d.v==="on");break;
 case"dayr":ui.ddate=ui.ddate===d.v?null:d.v;break;
+case"radarskip":{var rym=today().slice(0,7);S.radarSkip=S.radarSkip||{};S.radarSkip[rym]=S.radarSkip[rym]||[];if(S.radarSkip[rym].indexOf(d.c)<0)S.radarSkip[rym].push(d.c);save();break}
+case"radarview":ui.ct="x";ui.pn={k:"cat",id:d.c};setTimeout(function(){var q=document.getElementById("pnl");if(q)q.scrollIntoView({behavior:"smooth"})},50);break;
 case"nobud":snap();ui.m.nobud=ui.m.nobud?0:1;break;
 case"biounlock":bioAsk("unlock");break;
 case"ctg":ui.co=!ui.co;break;case"ctab":ui.cty=d.v;break;case"cmv":moveCat(ui.cty||"x",d.id,+d.i+ +d.v);break;
