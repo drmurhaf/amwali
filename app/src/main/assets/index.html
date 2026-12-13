@@ -378,8 +378,8 @@ var proj=byNow>0?o.cur/Math.max(byNow/usual,.05):o.cur*dim/day;
 var excess=o.cur-byNow;
 if(o.cur>byNow*1.2&&excess>Math.max(5,usual*.08)&&proj>usual*1.15)
 out.push({cat:c,cur:o.cur,byNow:byNow,usual:usual,proj:proj,excess:excess,daily:Math.max(0,(usual-o.cur)/Math.max(1,dim-day))})});
-return out.sort(function(a,b){return b.excess-a.excess}).slice(0,2)}
-function vRadar(){var ar=S.lang==="ar",rows=radarData();if(!rows.length)return"";
+return out.sort(function(a,b){return b.excess-a.excess})}
+function vRadar(){var ar=S.lang==="ar",rows=radarData();if(!rows.length)return'<div class="card empty">'+(ar?"✅ لا انحرافات هذا الشهر، مصاريفك ضمن معتادك.":"✅ No deviations this month; spending is within your usual.")+"</div>";
 var h='<div class="card"><div class="ch"><h2>📡 '+(ar?"رادار المصاريف":"Spending radar")+'</h2></div>';
 rows.forEach(function(r){var ci=cinfo(r.cat);
 h+='<div style="padding:8px 0;border-top:1px solid var(--br)"><b>'+esc(ci[1])+" "+esc(cn(r.cat))+'</b> <span class="neg" style="font-weight:800">'+(ar?"أعلى من معتادك":"Above your usual")+'</span>'+
@@ -388,7 +388,7 @@ h+='<div style="padding:8px 0;border-top:1px solid var(--br)"><b>'+esc(ci[1])+" 
 (r.daily>0?(ar?"لتنهي قرب معتادك يكفيك حوالي ":"To finish near your usual, about ")+"<b dir=\"ltr\">"+fmt(r.daily)+"</b> "+t("cur")+(ar?" يومياً لبقية الشهر.":" a day for the rest of the month."):(ar?"تجاوزت معتادك الشهري أصلاً.":"You have already passed your monthly usual."))+'</p>'+
 '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sec sm" data-a="radarview" data-c="'+r.cat+'">'+(ar?"عرض العمليات":"View entries")+'</button><button class="btn sec sm" data-a="radarskip" data-c="'+r.cat+'">'+(ar?"تجاهل هذا الشهر":"Ignore this month")+'</button></div></div>'});
 return h+"</div>"}
-function vDash(){return vStats()+vRadar()+vBal()+vTx()+vDash0()+panel("day")+panel("cat")}
+function vDash(){return vStats()+vBal()+vTx()+vDash0()+panel("day")+panel("cat")}
 // budget plans: each part is [labelAr,labelEn,percent,isSaving]
 function noPlan(){return !S.plan||!S.plan.id||S.plan.id==="none"}
 function PLANS(){return[
@@ -668,7 +668,7 @@ l=bcAll().filter(function(c){return!k||sc(c)>-1});if(k)l=l.map(function(c,i){ret
 if(!l.length)return'<div class="bcn">'+t("bcnone")+'</div>';return l.map(function(c){return'<button class="bci'+(c===S.base?" on":"")+'" data-a="bcur" data-v="'+c+'"><b dir="ltr">'+c+'</b><span>'+esc(cname(c))+'</span></button>'}).join("")}
 function bcPick(){return'<div class="bcp"><input id="bcq" class="sq" type="search" autocomplete="off" value="'+esc(ui.bcq||"")+'" placeholder="'+t("bcs")+'" aria-label="'+t("bcs")+'"><div id="bcl" class="bcl">'+bcRows(ui.bcq||"")+'</div><div class="bcn">'+t("bcnote")+'</div></div>'}
 function gear(st){return'<svg class="gi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"'+(st?' style="'+st+'"':"")+'><g class="gb">'+[0,45,90,135,180,225,270,315].map(function(r){return'<rect x="10.2" y="1.6" width="3.6" height="4.6" rx="1" transform="rotate('+r+' 12 12)"/>'}).join("")+'<circle cx="12" cy="12" r="7.4"/></g><circle class="gc" cx="12" cy="12" r="3.9"/><circle class="gb" cx="12" cy="12" r="1.5"/></svg>'}
-function sheet(){var k=ui.sh;if(!k)return"";var pg=true;return'<div class="ov'+(pg?" page":"")+'" data-a="sovl"><div class="md wide'+(pg?" page":"")+'" role="dialog" aria-modal="true"><div class="ch"><h3 style="margin:0">'+(k==="rep"?"📊 "+t("rep"):k==="bud"?"🎯 "+t("budget")+' <select id="bud-per" aria-label="'+(S.lang==="ar"?"مدة الميزانية":"Budget period")+'" style="width:auto;margin:0;padding:4px 8px;font-size:13px;vertical-align:middle">'+[["m",S.lang==="ar"?"الشهر الحالي":"This month"],["q",S.lang==="ar"?"ربع سنوية · 3 شهور":"Quarterly · 3m"],["h",S.lang==="ar"?"نصف سنوية · 6 شهور":"Half-year · 6m"],["y",S.lang==="ar"?"سنوية · 12 شهر":"Yearly · 12m"],["range",S.lang==="ar"?"من تاريخ إلى تاريخ":"Date range"]].map(function(o){return'<option value="'+o[0]+'"'+(((ui.budPer||{}).k||"m")===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select>':k==="sms"?"📩 "+t("qbank"):gear("display:inline-block;vertical-align:-4px;margin-inline-end:6px")+t("set"))+'</h3><button class="ib" data-a="sclose" aria-label="'+t("cancel")+'">✕</button></div>'+(k==="rep"?vRep():k==="bud"?vBud():k==="sms"?'<div class="card">'+vSmsBody()+'</div>':vSet())+'</div></div>'}
+function sheet(){var k=ui.sh;if(!k)return"";var pg=true;return'<div class="ov'+(pg?" page":"")+'" data-a="sovl"><div class="md wide'+(pg?" page":"")+'" role="dialog" aria-modal="true"><div class="ch"><h3 style="margin:0">'+(k==="rep"?"📊 "+t("rep"):k==="bud"?"🎯 "+t("budget")+' <select id="bud-per" aria-label="'+(S.lang==="ar"?"مدة الميزانية":"Budget period")+'" style="width:auto;margin:0;padding:4px 8px;font-size:13px;vertical-align:middle">'+[["m",S.lang==="ar"?"الشهر الحالي":"This month"],["q",S.lang==="ar"?"ربع سنوية · 3 شهور":"Quarterly · 3m"],["h",S.lang==="ar"?"نصف سنوية · 6 شهور":"Half-year · 6m"],["y",S.lang==="ar"?"سنوية · 12 شهر":"Yearly · 12m"],["range",S.lang==="ar"?"من تاريخ إلى تاريخ":"Date range"]].map(function(o){return'<option value="'+o[0]+'"'+(((ui.budPer||{}).k||"m")===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select>':k==="sms"?"📩 "+t("qbank"):k==="radar"?"📡 "+(S.lang==="ar"?"رادار المصاريف":"Spending radar"):gear("display:inline-block;vertical-align:-4px;margin-inline-end:6px")+t("set"))+'</h3><button class="ib" data-a="sclose" aria-label="'+t("cancel")+'">✕</button></div>'+(k==="rep"?vRep():k==="bud"?vBud():k==="sms"?'<div class="card">'+vSmsBody()+'</div>':k==="radar"?vRadar():vSet())+'</div></div>'}
 // month picker: the current month pinned on top, then every month by year back to the first month with data (at least 12)
 function monthSel(){var cur=today().slice(0,7),ms=allMonths(),first=shift(cur,-11),y="",h="",ln=S.lang==="ar"?"ar-u-nu-latn":"en-US";
 ms.forEach(function(m){if(m<first)first=m});
@@ -679,7 +679,7 @@ function render0(){CC=null;var r=document.documentElement;r.lang=S.lang;r.dir=S.
 r.classList.toggle("lock",!!ui.sh);
 if(S.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme);document.title=t("app");
 var mo='<div class="mo"><button class="ib" data-a="pm" aria-label="prev">'+(S.lang==="ar"?"›":"‹")+'</button>'+monthSel()+'<button class="ib" data-a="nm" aria-label="next"'+(ui.ym>=today().slice(0,7)?" disabled":"")+'>'+(S.lang==="ar"?"‹":"›")+'</button></div>';
-var qn=(S.smsQ||[]).length,ics='<div class="ics"><button class="ib" data-a="sh" data-v="bud" aria-label="'+t("budget")+'">🎯</button><button class="ib bq" data-a="qhdr" aria-label="'+t("qbank")+(qn?" "+qn:"")+'">📩'+(qn?'<span class="bdg">'+(qn>99?"99+":qn)+'</span>':"")+'</button><button class="ib" data-a="sh" data-v="rep" aria-label="'+t("rep")+'">📊</button><button class="ib" data-a="sh" data-v="set" aria-label="'+t("set")+'">'+gear()+'</button></div>';
+var qn=(S.smsQ||[]).length,rn=radarData().length,ics='<div class="ics"><button class="ib bq" data-a="sh" data-v="radar" aria-label="'+(S.lang==="ar"?"رادار المصاريف":"Spending radar")+(rn?" "+rn:"")+'">📡'+(rn?'<span class="bdg">'+rn+'</span>':"")+'</button><button class="ib" data-a="sh" data-v="bud" aria-label="'+t("budget")+'">🎯</button><button class="ib bq" data-a="qhdr" aria-label="'+t("qbank")+(qn?" "+qn:"")+'">📩'+(qn?'<span class="bdg">'+(qn>99?"99+":qn)+'</span>':"")+'</button><button class="ib" data-a="sh" data-v="rep" aria-label="'+t("rep")+'">📊</button><button class="ib" data-a="sh" data-v="set" aria-label="'+t("set")+'">'+gear()+'</button></div>';
 var fo=document.activeElement&&document.activeElement.id,pos=document.activeElement&&document.activeElement.selectionStart;
 var sw=document.querySelector(".md.wide"),sy=sw?sw.scrollTop:0;
 $("app").innerHTML='<div class="top"><div class="tr"><h1'+(greet()?' class="g"':'')+'><img class="alogo" src="'+LOGO+'" alt="">'+(greet()||t("app"))+'</h1>'+ics+'</div><div class="tr">'+dtl()+mo+'</div></div>'+smsBar()+updBar()+vDash()+'<button class="fab" data-a="add" aria-label="'+t("add")+'">+</button>'+sheet()+modal()+smsModal();
@@ -734,7 +734,7 @@ case"budalert":S.budAlert=d.v==="on";if(S.budAlert)S.budAlertSent={};save();brea
 case"biolock":bioToggle(d.v==="on");break;
 case"dayr":ui.ddate=ui.ddate===d.v?null:d.v;break;
 case"radarskip":{var rym=today().slice(0,7);S.radarSkip=S.radarSkip||{};S.radarSkip[rym]=S.radarSkip[rym]||[];if(S.radarSkip[rym].indexOf(d.c)<0)S.radarSkip[rym].push(d.c);save();break}
-case"radarview":ui.ct="x";ui.pn={k:"cat",id:d.c};setTimeout(function(){var q=document.getElementById("pnl");if(q)q.scrollIntoView({behavior:"smooth"})},50);break;
+case"radarview":ui.sh=null;ui.ct="x";ui.pn={k:"cat",id:d.c};setTimeout(function(){var q=document.getElementById("pnl");if(q)q.scrollIntoView({behavior:"smooth"})},50);break;
 case"nobud":snap();ui.m.nobud=ui.m.nobud?0:1;break;
 case"biounlock":bioAsk("unlock");break;
 case"ctg":ui.co=!ui.co;break;case"ctab":ui.cty=d.v;break;case"cmv":moveCat(ui.cty||"x",d.id,+d.i+ +d.v);break;
