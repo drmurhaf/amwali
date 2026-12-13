@@ -16,6 +16,8 @@
 
     <!-- bank messages: only newly received ones, nothing is sent anywhere -->
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" android:maxSdkVersion="27" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <application

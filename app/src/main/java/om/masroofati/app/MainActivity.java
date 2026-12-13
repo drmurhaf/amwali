@@ -6,6 +6,10 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.app.KeyguardManager;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
+import android.os.CancellationSignal;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -290,6 +294,64 @@ public class MainActivity extends Activity {
                             .setContentIntent(PendingIntent.getActivity(MainActivity.this, 7, open, flags))
                             .setAutoCancel(true);
                     manager.notify(7001, note.build());
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean bioAvailable() {
+            if (Build.VERSION.SDK_INT >= 30) {
+                BiometricManager bm = getSystemService(BiometricManager.class);
+                return bm != null && bm.canAuthenticate(
+                        BiometricManager.Authenticators.BIOMETRIC_WEAK
+                                | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                        == BiometricManager.BIOMETRIC_SUCCESS;
+            }
+            if (Build.VERSION.SDK_INT >= 28) {
+                KeyguardManager km = getSystemService(KeyguardManager.class);
+                return km != null && km.isDeviceSecure();
+            }
+            return false;
+        }
+
+        @JavascriptInterface
+        public void bioAuth(final String title, final String subtitle) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (Build.VERSION.SDK_INT < 28) { bioResult(false); return; }
+                    BiometricPrompt.Builder b = new BiometricPrompt.Builder(MainActivity.this)
+                            .setTitle(title).setSubtitle(subtitle);
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        b.setAllowedAuthenticators(
+                                BiometricManager.Authenticators.BIOMETRIC_WEAK
+                                        | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+                    } else {
+                        b.setNegativeButton("Cancel", getMainExecutor(),
+                                (dialog, which) -> bioResult(false));
+                    }
+                    b.build().authenticate(new CancellationSignal(), getMainExecutor(),
+                            new BiometricPrompt.AuthenticationCallback() {
+                                @Override
+                                public void onAuthenticationSucceeded(
+                                        BiometricPrompt.AuthenticationResult result) {
+                                    bioResult(true);
+                                }
+                                @Override
+                                public void onAuthenticationError(int code, CharSequence msg) {
+                                    bioResult(false);
+                                }
+                            });
+                }
+            });
+        }
+
+        private void bioResult(final boolean ok) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (web != null) web.evaluateJavascript(
+                            "window.__bioResult&&__bioResult(" + ok + ")", null);
                 }
             });
         }
