@@ -502,7 +502,7 @@ return'<div class="card" id="txl"><div class="ch"><h2>'+t(q?"srch":"txl")+" · "
 (l.length?(!ui.tx&&!q?l.slice(0,5).map(row).join("")+(l.length>5?'<div style="text-align:center;padding-top:10px"><button class="btn sec" data-a="txopen">'+t("txall")+" ("+l.length+')</button></div>':""):l.slice(0,ui.lim).map(row).join("")+(l.length>ui.lim?'<div style="text-align:center;padding-top:10px"><button class="btn sec" data-a="more">'+t("more")+'</button></div>':"")+(ui.tx&&!q&&l.length>5?'<div style="text-align:center;padding-top:10px"><button class="btn sec" data-a="txclose">'+t("txless")+'</button></div>':"")):'<div class="empty">'+t("nodata")+'</div>')+(l.length&&!S.lpHint?'<div class="lph">👆 '+t("lphint")+'</div>':"")+'</div>'}
 function scard(k,ti,fn){var o=!!ui[k];return'<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><button class="ah" data-a="stg" data-v="'+k+'" aria-expanded="'+o+'"><h2>'+ti+'</h2><i>'+(o?"▴":"▾")+'</i></button></div>'+(o?fn():"")+'</div>'}
 // leaving Settings closes every settings card, so it always opens tidy next time
-function closeSetCards(){ui.pf=ui.ao=ui.co=ui.sm=ui.dt=ui.su=ui.ab=false;ui.bcp=false;ui.upOnly=false}
+function closeSetCards(){ui.pf=ui.ao=ui.co=ui.sm=ui.dt=ui.su=ui.ab=ui.nt=false;ui.bcp=false;ui.upOnly=false}
 function closePlanCard(){ui.plOpen=false;ui.clOpen=false;ui.plSel=null;ui.plSec=null}
 function vAcc(){var b=bals(),o=!!ui.ao;
 var h='<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><button class="ah" data-a="atg" aria-expanded="'+o+'"><h2>'+t("acc")+" · "+S.acc.length+'</h2><i>'+(o?"▴":"▾")+'</i></button><button class="btn sm" data-a="anew">+ '+t("newa")+'</button></div>';
@@ -528,7 +528,8 @@ var l=tops(ty);l.forEach(function(c,i){var k=kids(ty,c[0]);h+='<div class="row c
 return h+'</div>'}
 function vSet(){if(ui.upOnly)return scard("su","📤 "+t("shup"),function(){return vShare()+vUpd()});return scard("pf","👤 "+t("prof"),function(){return'<div class="set"><b>'+t("pname")+'</b><input id="pname" class="sq" type="text" maxlength="40" autocomplete="off" style="width:210px;margin:0" value="'+esc(S.uname||"")+'" placeholder="'+t("pnameph")+'" aria-label="'+t("pname")+'"></div><div class="set"><b>'+t("lang")+'</b><div style="width:210px">'+seg("lang",[["ar","العربية"],["en","English"]])+'</div></div>'+
 '<div class="set"><b>'+t("basec")+'</b><button class="bcb" data-a="bcp" style="width:210px;margin:0" aria-expanded="'+!!ui.bcp+'" aria-label="'+t("basec")+'"><span>'+S.base+" — "+esc(cname(S.base))+'</span><i>'+(ui.bcp?"▴":"▾")+'</i></button></div>'+(ui.bcp?bcPick():"")+
-'<div class="set"><b>'+t("theme")+'</b><div style="width:230px">'+seg("theme",[["auto",t("auto")],["light",t("light")],["dark",t("dark")]])+'</div></div>'})+vAcc()+vCat()+vSms()+
+'<div class="set"><b>'+t("theme")+'</b><div style="width:230px">'+seg("theme",[["auto",t("auto")],["light",t("light")],["dark",t("dark")]])+'</div></div>'})+scard("nt","🔔 "+(S.lang==="ar"?"التنبيهات":"Notifications"),function(){var ar=S.lang==="ar",on=S.budAlert!==false;
+return'<div class="set"><b>'+(ar?"تنبيهات الميزانية":"Budget alerts")+'</b><div class="seg" style="width:170px"><button data-a="budalert" data-v="on" class="'+(on?"on":"")+'">'+(ar?"مفعّلة":"On")+'</button><button data-a="budalert" data-v="off" class="'+(!on?"on":"")+'">'+(ar?"موقفة":"Off")+'</button></div></div><p style="color:var(--mu);margin:6px 0 0;font-size:12.5px">'+(ar?"تنبيه عند استهلاك 50% و80% و100% من ميزانية المدة، ثم كل 20% إضافية فوق 100%.":"Alerts at 50%, 80% and 100% of the period budget, then every extra 20% above 100%.")+'</p>'})+vAcc()+vCat()+vSms()+
 scard("dt",t("data"),function(){return'<div class="set"><span>'+t("impd")+'</span><button class="btn" data-a="impf">'+t("impb")+'</button><input type="file" id="imp" hidden></div><div class="set"><span>'+t("bkd")+'</span><button class="btn" data-a="bk">'+t("bkb")+'</button></div><div class="set"><span>'+t("rsd")+'</span><button class="btn sec" data-a="rsf">'+t("rsb")+'</button><input type="file" id="rs" accept=".json,application/json" hidden></div><div class="set"><span>'+t("csvd")+'</span><button class="btn sec" data-a="csv">'+t("csv")+'</button></div><div class="set"><span>'+t("clearq").split(".")[0]+'</span><button class="btn dg" data-a="clrq">'+t("clear")+'</button></div>'})+scard("su","📤 "+t("shup"),function(){return vShare()+vUpd()})+vAbout()}
 
 function modal(){var m=ui.m;if(!m)return"";var b="";
@@ -587,7 +588,15 @@ l=l.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id
 var st=function(k,v){return'<div class="st"><span>'+t(k)+'</span><b>'+v+'</b></div>'};
 return'<div class="card" id="pnl"><div style="text-align:end;margin:-6px 0 2px"><button class="ib" data-a="pclose" aria-label="'+t("cancel")+'">✕</button></div>'+
 (l.length?l.map(row).join(""):'<div class="empty">'+t("nodata")+'</div>')+'</div>'}
-function render(){render0();if(ui.scr){var sc=ui.scr;ui.scr=0;var pe=sc==="sms"?document.querySelector('[data-a="stg"][data-v="sm"]'):$(sc==="tx"?"txl":sc==="upd"?"updcard":"pnl");if(pe&&pe.scrollIntoView)pe.scrollIntoView({block:sc==="sms"?"start":"nearest"})}}
+function budAlertCheck(){try{if(S.budAlert===false)return;var st=statsPer();if(!(st.bud>0))return;
+var pct=st.sp/st.bud*100,th=pct>=100?100+Math.floor((pct-100)/20)*20:pct>=80?80:pct>=50?50:0;
+var key=st.from+"_"+st.to;S.budAlertSent=S.budAlertSent||{};
+if(th>0&&th>(S.budAlertSent[key]||0)){S.budAlertSent[key]=th;save();
+var ar=S.lang==="ar",title=ar?"🎯 تنبيه الميزانية":"🎯 Budget alert";
+var text=th>=100?(ar?"تجاوزت ميزانية المدة: استهلكت "+Math.round(pct)+"% منها ("+fmt(st.sp)+" من "+fmt(st.bud)+" "+t("cur")+").":"You exceeded the period budget: "+Math.round(pct)+"% used ("+fmt(st.sp)+" of "+fmt(st.bud)+" "+t("cur")+").")
+:(ar?"استهلكت "+Math.round(pct)+"% من ميزانية المدة ("+fmt(st.sp)+" من "+fmt(st.bud)+" "+t("cur")+").":"You have used "+Math.round(pct)+"% of the period budget ("+fmt(st.sp)+" of "+fmt(st.bud)+" "+t("cur")+").");
+if(window.AndroidApp&&window.AndroidApp.notify)window.AndroidApp.notify(title,text)}}catch(e){}}
+function render(){budAlertCheck();render0();if(ui.scr){var sc=ui.scr;ui.scr=0;var pe=sc==="sms"?document.querySelector('[data-a="stg"][data-v="sm"]'):$(sc==="tx"?"txl":sc==="upd"?"updcard":"pnl");if(pe&&pe.scrollIntoView)pe.scrollIntoView({block:sc==="sms"?"start":"nearest"})}}
 function bcAll(){var l=curList(S.base).filter(function(c){return S.rates[c]>0});Object.keys(WC).forEach(function(c){if(l.indexOf(c)<0)l.push(c)});return l}
 function bcRows(q){var k=nk(q),sc=function(c){var x=nk(c+" "+(CN[c]||(WC[c]&&WC[c][0])||"").replace("|"," ")),i=x.indexOf(k);return i<0?-1:i===0?0:/[\s(]/.test(x.charAt(i-1))?1:2},
 l=bcAll().filter(function(c){return!k||sc(c)>-1});if(k)l=l.map(function(c,i){return[sc(c),i,c]}).sort(function(x,y){return x[0]-y[0]||x[1]-y[1]}).map(function(x){return x[2]});
@@ -654,7 +663,7 @@ if(m.ty==="t"){if(!m.to||m.to===m.acc){ui.err=t("need2");break}o.to=m.to;var a2=
 if(e2.id){var ix=S.exp.indexOf(find(e2.id));o.id=e2.id;if(e2.src)o.src=e2.src;S.exp[ix]=o}else{o.id=Date.now();S.exp.push(o)}
 ui.la=m.acc;ui.ym=o.date.slice(0,7);ui.m=null;ui.err="";save();break;
 case"rmode":if(d.v!==S.rmode){var rv=parseFloat($("a-r").value);if(rv>0)$("a-r").value=Number((1/rv).toPrecision(6));S.rmode=d.v;save();$("a-rl").textContent=rlab($("a-c").value);[].forEach.call(el.parentNode.children,function(b){b.className=b.dataset.v===S.rmode?"on":""})}return;
-case"atg":ui.ao=!ui.ao;break;case"stg":ui[d.v]=!ui[d.v];break;
+case"atg":ui.ao=!ui.ao;break;case"stg":ui[d.v]=!ui[d.v];break;case"budalert":S.budAlert=d.v==="on";if(S.budAlert)S.budAlertSent={};save();break;
 case"ctg":ui.co=!ui.co;break;case"ctab":ui.cty=d.v;break;case"cmv":moveCat(ui.cty||"x",d.id,+d.i+ +d.v);break;
 case"cnew":ui.err="";ui.m={k:"cat",ty:ui.cty||"x"};break;case"csub":ui.err="";ui.m={k:"cat",ty:ui.cty||"x",par:d.id};break;case"cedit":ui.err="";ui.m={k:"cat",ty:ui.cty||"x",id:d.id};break;
 case"csave":var cm=ui.m,arr=cm.ty==="i"?S.icats:S.cats,cur=arr.filter(function(c){return c.id===cm.id})[0],pid=cur?cur.par:cm.par,name=$("cat-n").value.trim(),icon=$("cat-i").value.replace(/[<>&"'\s]/g,"");

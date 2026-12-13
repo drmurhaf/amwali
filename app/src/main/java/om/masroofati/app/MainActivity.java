@@ -2,6 +2,9 @@ package om.masroofati.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
@@ -259,6 +262,35 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface
+        public void notify(final String title, final String text) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    NotificationManager manager = getSystemService(NotificationManager.class);
+                    if (manager == null || !manager.areNotificationsEnabled()) return;
+                    Notification.Builder note;
+                    if (Build.VERSION.SDK_INT >= 26) {
+                        manager.createNotificationChannel(new NotificationChannel("budget",
+                                "تنبيهات الميزانية", NotificationManager.IMPORTANCE_DEFAULT));
+                        note = new Notification.Builder(MainActivity.this, "budget");
+                    } else {
+                        note = new Notification.Builder(MainActivity.this);
+                    }
+                    Intent open = new Intent(MainActivity.this, MainActivity.class);
+                    int flags = PendingIntent.FLAG_UPDATE_CURRENT
+                            | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+                    note.setSmallIcon(R.drawable.ic_launcher)
+                            .setContentTitle(title)
+                            .setContentText(text)
+                            .setStyle(new Notification.BigTextStyle().bigText(text))
+                            .setContentIntent(PendingIntent.getActivity(MainActivity.this, 7, open, flags))
+                            .setAutoCancel(true);
+                    manager.notify(7001, note.build());
+                }
+            });
+        }
+
         @JavascriptInterface
         public boolean smsAllowed() {
             return checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED;
