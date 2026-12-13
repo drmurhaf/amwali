@@ -431,9 +431,11 @@ if(ui.plOpen){h+='<p style="color:var(--mu);margin:0 0 10px">'+(ar?"اضغط أ�
 PLANS().forEach(function(p){var open=ui.plSel===p.id;
 h+='<div class="row" style="display:block;padding:10px 0"><button class="ah" data-a="plx" data-v="'+p.id+'" aria-expanded="'+open+'" style="width:100%"><b>'+p.ic+" "+L(p.n)+(cur===p.id?' <span class="pos">✓ '+(ar?"الحالية":"current")+'</span>':"")+'</b><i>'+(open?"▴":"▾")+'</i></button>';
 if(open){h+='<p style="margin:8px 0">'+L(p.d)+'</p><p style="margin:0 0 8px;color:var(--mu)">'+(ar?"تناسب: ":"Suits: ")+L(p.f)+'</p>';
-if(p.id==="custom"){if(!ui.custParts){var cv=S.plan&&S.plan.id==="custom"&&S.plan.parts?S.plan.parts:[["احتياجات","Needs",50,0],["رغبات","Wants",30,0],["توفير","Saving",20,1]];
+if(p.id==="custom"){if(!ui.custParts){
+if(S.custDraft&&S.custDraft.parts&&S.custDraft.parts.length){ui.custMode=S.custDraft.mode||"pct";ui.custParts=S.custDraft.parts.map(function(x){return{name:x.name,pct:x.pct,amt:x.amt||0,save:!!x.save}})}
+else{var cv=S.plan&&S.plan.id==="custom"&&S.plan.parts?S.plan.parts:[["احتياجات","Needs",50,0],["رغبات","Wants",30,0],["توفير","Saving",20,1]];
 ui.custMode=S.plan&&S.plan.id==="custom"&&S.plan.amounts?"amt":"pct";
-ui.custParts=cv.map(function(x,xi){return{name:ar?x[0]:x[1],pct:x[2],amt:S.plan&&S.plan.amounts?S.plan.amounts[xi]||0:0,save:!!x[3]}});
+ui.custParts=cv.map(function(x,xi){return{name:ar?x[0]:x[1],pct:x[2],amt:S.plan&&S.plan.amounts?S.plan.amounts[xi]||0:0,save:!!x[3]}})}
 if(!ui.custParts.some(function(x){return x.save}))ui.custParts.push({name:ar?"توفير":"Saving",pct:0,amt:0,save:true});ui.custParts.sort(function(a,b){return(a.save?1:0)-(b.save?1:0)})}
 var mode=ui.custMode||"pct",minc=inc;
 var spendSum=ui.custParts.reduce(function(a,x){return a+(x.save?0:parseFloat(mode==="amt"?x.amt:x.pct)||0)},0);
@@ -590,6 +592,7 @@ l=l.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id
 var st=function(k,v){return'<div class="st"><span>'+t(k)+'</span><b>'+v+'</b></div>'};
 return'<div class="card" id="pnl"><div style="text-align:end;margin:-6px 0 2px"><button class="ib" data-a="pclose" aria-label="'+t("cancel")+'">✕</button></div>'+
 (l.length?l.map(row).join(""):'<div class="empty">'+t("nodata")+'</div>')+'</div>'}
+function saveCustDraft(){if(ui.custParts){S.custDraft={mode:ui.custMode||"pct",parts:ui.custParts.map(function(x){return{name:x.name,pct:x.pct,amt:x.amt||0,save:!!x.save}})};save()}}
 function budAlertCheck(){try{if(S.budAlert===false)return;var st=statsPer();if(!(st.bud>0))return;
 var pct=st.sp/st.bud*100,th=pct>=100?100+Math.floor((pct-100)/20)*20:pct>=80?80:pct>=50?50:0;
 var key=st.from+"_"+st.to;S.budAlertSent=S.budAlertSent||{};
@@ -694,7 +697,7 @@ case"gacc":ui.fa=d.id;ui.tx=1;ui.sh=null;ui.lim=30;ui.pn=null;ui.scr="tx";break;
 case"fclr":ui.fa="all";ui.lim=30;break;case"tf":ui.tf=d.v;ui.lim=30;break;case"gtx":ui.tf=d.v;ui.tp="m";ui.tx=1;ui.lim=30;ui.q="";ui.fa="all";ui.pn=null;ui.scr="tx";break;
 case"cfg":ui.m={k:"cfg"};break;
 case"sc":S.cfg[ui.ym]={income:0,budget:Math.max(0,parseFloat($("c-b").value)||0),cur:S.base};ui.m=null;save();break;
-case"budper":ui.budPer={k:d.v,from:(ui.budPer||{}).from,to:(ui.budPer||{}).to};S.budPer=ui.budPer;save();break;case"pltog":ui.plOpen=!ui.plOpen;break;case"cltog":ui.clOpen=!ui.clOpen;break;case"plsec":ui.plSec=ui.plSec===+d.i?null:+d.i;break;case"kopen":ui.ko=ui.ko===d.v?null:d.v;break;case"ckind":S.planCat=S.planCat||{};var spx=spendIdx(planParts());var ck=((S.plan&&S.plan.id)||"def")+":"+d.v,cnx=spx[(spx.indexOf(catPart(d.v))+1)%spx.length];if(top(d.v)!==d.v&&cnx===catPart(top(d.v)))delete S.planCat[ck];else S.planCat[ck]=cnx;save();break;case"plx":ui.plSel=ui.plSel===d.v?null:d.v;ui.err="";if(d.v==="custom")ui.custParts=null;break;case"custmode":ui.custMode=d.v;break;case"custadd":if(ui.custParts&&ui.custParts.length<10){var si=ui.custParts.findIndex(function(x){return x.save});ui.custParts.splice(si<0?ui.custParts.length:si,0,{name:"",pct:0,amt:0,save:false})}break;case"custdel":if(ui.custParts)ui.custParts.splice(+d.i,1);break;
+case"budper":ui.budPer={k:d.v,from:(ui.budPer||{}).from,to:(ui.budPer||{}).to};S.budPer=ui.budPer;save();break;case"pltog":ui.plOpen=!ui.plOpen;break;case"cltog":ui.clOpen=!ui.clOpen;break;case"plsec":ui.plSec=ui.plSec===+d.i?null:+d.i;break;case"kopen":ui.ko=ui.ko===d.v?null:d.v;break;case"ckind":S.planCat=S.planCat||{};var spx=spendIdx(planParts());var ck=((S.plan&&S.plan.id)||"def")+":"+d.v,cnx=spx[(spx.indexOf(catPart(d.v))+1)%spx.length];if(top(d.v)!==d.v&&cnx===catPart(top(d.v)))delete S.planCat[ck];else S.planCat[ck]=cnx;save();break;case"plx":ui.plSel=ui.plSel===d.v?null:d.v;ui.err="";if(d.v==="custom")ui.custParts=null;break;case"custmode":ui.custMode=d.v;saveCustDraft();break;case"custadd":if(ui.custParts&&ui.custParts.length<10){var si=ui.custParts.findIndex(function(x){return x.save});ui.custParts.splice(si<0?ui.custParts.length:si,0,{name:"",pct:0,amt:0,save:false});saveCustDraft()}break;case"custdel":if(ui.custParts){ui.custParts.splice(+d.i,1);saveCustDraft()}break;
 case"plapply":var pp=PLANS().filter(function(x){return x.id===d.v})[0];if(!pp)break;var ps=stats(ui.ym),pinc=ps.inc,parts=pp.parts;
 if(pp.id==="custom"){var mode2=ui.custMode||"pct",minc2=statsPer().inc;
 var cp2=(ui.custParts||[]).map(function(x,i){var ne=$("cust-n-"+i),pe=$("cust-p-"+i);
@@ -707,7 +710,7 @@ if(mode2==="amt"&&spend2>minc2){ui.err=S.lang==="ar"?"مجموع المبالغ 
 cp2.forEach(function(x){if(x.save)x.val=mode2==="amt"?Math.max(0,minc2-spend2):Math.max(0,100-spend2)});
 parts=cp2.map(function(x){return[x.name,x.name,mode2==="amt"?(minc2>0?x.val/minc2*100:0):x.val,x.save?1:0]});
 ui.custAmounts=mode2==="amt"?cp2.map(function(x){return x.val}):null;
-ui.err="";ui.custParts=null}
+ui.err="";S.custDraft={mode:mode2,parts:cp2.map(function(x){return{name:x.name,pct:mode2==="pct"?x.val:0,amt:mode2==="amt"?x.val:0,save:x.save}})};ui.custParts=null}
 var svp=parts.reduce(function(a,x){return a+(x[3]?x[2]:0)},0);
 S.plan={id:pp.id,save:svp,parts:parts};if(pp.id==="custom"&&ui.custAmounts)S.plan.amounts=ui.custAmounts;ui.custAmounts=null;ui.plOpen=false;ui.plSel=null;ui.clOpen=parts.filter(function(x){return!x[3]}).length>1;
 save();break;
@@ -1095,7 +1098,7 @@ if(!ui.m||ui.m.k!=="abt"||Math.abs(dx)<45||Math.abs(dx)<1.3*Math.abs(dy))return;
 document.addEventListener("pointercancel",function(){x0=null});
 document.addEventListener("keydown",function(e){if(!ui.m||ui.m.k!=="abt")return;var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();abtGo((ui.m.i||0)+(rtl()?-d:d))})})();
 window.onBankSms=smsPull;
-document.addEventListener("input",function(ev){var cm=/^cust-([np])-(\d+)$/.exec(ev.target.id);if(cm&&ui.custParts&&ui.custParts[+cm[2]]){if(cm[1]==="n")ui.custParts[+cm[2]].name=ev.target.value;else ui.custParts[+cm[2]][ui.custMode==="amt"?"amt":"pct"]=ev.target.value;return}if(ev.target.id==="pname"){S.uname=ev.target.value.slice(0,40);save();return}var f=ui.sq,i=ev.target.id;if(!f)return;if(i==="q-amt")f.amt=ev.target.value;if(i==="q-note"){f.note=ev.target.value;qSuggest()}if(i==="q-date"&&ev.target.value){var x=S.smsQ.filter(function(q){return q.h===f.h})[0];if(x){x.p.date=ev.target.value;save()}}});
+document.addEventListener("input",function(ev){var cm=/^cust-([np])-(\d+)$/.exec(ev.target.id);if(cm&&ui.custParts&&ui.custParts[+cm[2]]){if(cm[1]==="n")ui.custParts[+cm[2]].name=ev.target.value;else ui.custParts[+cm[2]][ui.custMode==="amt"?"amt":"pct"]=ev.target.value;saveCustDraft();return}if(ev.target.id==="pname"){S.uname=ev.target.value.slice(0,40);save();return}var f=ui.sq,i=ev.target.id;if(!f)return;if(i==="q-amt")f.amt=ev.target.value;if(i==="q-note"){f.note=ev.target.value;qSuggest()}if(i==="q-date"&&ev.target.value){var x=S.smsQ.filter(function(q){return q.h===f.h})[0];if(x){x.p.date=ev.target.value;save()}}});
 document.addEventListener("change",function(ev){if(ev.target.id==="bud-per"){ui.budPer={k:ev.target.value,from:(ui.budPer||{}).from,to:(ui.budPer||{}).to};S.budPer=ui.budPer;save();render();return}if(ev.target.id==="bud-from"||ev.target.id==="bud-to"){ui.budPer=ui.budPer||{k:"range"};ui.budPer[ev.target.id==="bud-from"?"from":"to"]=ev.target.value;S.budPer=ui.budPer;save();render();return}if(/^cust-p-/.test(ev.target.id)){render();return}var f=ui.sq,i=ev.target.id;if(!f||!/^q-(ty|acc|other|cat)$/.test(i))return;var k=i.slice(2);f[k]=ev.target.value;if(k==="ty")f.cat="";f.err="";render()});
 /* ---- app update ---- */
 var UPD_REPO="drmurhaf/amwali";
