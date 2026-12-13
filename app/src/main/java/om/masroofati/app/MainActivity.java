@@ -18,6 +18,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.DocumentsContract;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -48,6 +49,7 @@ public class MainActivity extends Activity {
     private static final int SAVE = 2;
     private static final int SMS = 3;
     private static final int NOTIFY = 4;
+    private static final int FOLDER = 5;
     // updates are taken only from this public repository's releases
     private static final String UPDATE_FROM = "https://github.com/drmurhaf/amwali/releases/download/";
     // the repository's name before it was renamed; kept so the move to the new name never blocks an update
@@ -150,6 +152,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(updateDone, done, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(updateDone, done);
         UpdateJob.schedule(this);
+        BackupReceiver.schedule(this);
         askNotifications();
     }
 
@@ -395,6 +398,51 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setBackupData(String json) {
+            try (OutputStream out = new FileOutputStream(
+                    new File(getFilesDir(), BackupReceiver.DATA_FILE))) {
+                out.write(json.getBytes("UTF-8"));
+            } catch (IOException ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public boolean autoBackupOn() {
+            return BackupReceiver.enabled(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String backupFolderName() {
+            return BackupReceiver.prefs(MainActivity.this)
+                    .getString(BackupReceiver.KEY_FOLDER_NAME, "");
+        }
+
+        @JavascriptInterface
+        public void setAutoBackup(boolean on) {
+            BackupReceiver.prefs(MainActivity.this).edit()
+                    .putBoolean(BackupReceiver.KEY_ON, on).apply();
+            BackupReceiver.schedule(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void pickBackupFolder() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                            | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    try {
+                        startActivityForResult(i, FOLDER);
+                    } catch (ActivityNotFoundException e) {
+                        toast(R.string.save_failed);
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void saveFile(final String name, final String type, String text) {
             try (OutputStream out = new FileOutputStream(pending())) {
                 out.write(text.getBytes("UTF-8"));
@@ -434,6 +482,32 @@ public class MainActivity extends Activity {
         if (request == PICK && picker != null) {
             picker.onReceiveValue(uri == null ? null : new Uri[]{uri});
             picker = null;
+        } else if (request == FOLDER && uri != null) {
+            try {
+                getContentResolver().takePersistableUriPermission(uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            } catch (SecurityException ignored) {
+            }
+            String name = uri.getLastPathSegment();
+            try {
+                String docId = DocumentsContract.getTreeDocumentId(uri);
+                Uri doc = DocumentsContract.buildDocumentUriUsingTree(uri, docId);
+                android.database.Cursor c = getContentResolver().query(doc,
+                        new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME},
+                        null, null, null);
+                if (c != null) {
+                    if (c.moveToFirst()) name = c.getString(0);
+                    c.close();
+                }
+            } catch (Exception ignored) {
+            }
+            BackupReceiver.prefs(this).edit()
+                    .putString(BackupReceiver.KEY_FOLDER, uri.toString())
+                    .putString(BackupReceiver.KEY_FOLDER_NAME, name == null ? "" : name)
+                    .apply();
+            BackupReceiver.schedule(this);
+            web.evaluateJavascript("render()", null);
         } else if (request == SAVE && uri != null) {
             try (InputStream in = new FileInputStream(pending());
                  OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
