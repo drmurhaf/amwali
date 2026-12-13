@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
     private static final int SMS = 3;
     private static final int NOTIFY = 4;
     private static final int FOLDER = 5;
+    private static final int ATTACH = 6;
     // updates are taken only from this public repository's releases
     private static final String UPDATE_FROM = "https://github.com/drmurhaf/amwali/releases/download/";
     // the repository's name before it was renamed; kept so the move to the new name never blocks an update
@@ -504,6 +505,53 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Pick an image/file and copy it into amwali-attachments inside the backup folder. */
+        @JavascriptInterface
+        public void pickAttach() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    try {
+                        startActivityForResult(i, ATTACH);
+                    } catch (ActivityNotFoundException e) {
+                        attachResult("");
+                    }
+                }
+            });
+        }
+
+        /** Open a previously attached file from the attachments folder. */
+        @JavascriptInterface
+        public void openAttach(final String name) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Uri doc = findAttach(name);
+                        if (doc == null) return;
+                        String type = getContentResolver().getType(doc);
+                        final Intent i = new Intent(Intent.ACTION_VIEW);
+                        i.setDataAndType(doc, type == null ? "*/*" : type);
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                try {
+                                    startActivity(i);
+                                } catch (ActivityNotFoundException ignored) {
+                                }
+                            }
+                        });
+                    } catch (Exception ignored) {
+                    }
+                }
+            }).start();
+        }
+
         @JavascriptInterface
         public void saveFile(final String name, final String type, String text) {
             try (OutputStream out = new FileOutputStream(pending())) {
@@ -538,6 +586,109 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void attachResult(String name) {
+        final String js = "window.__attachResult&&window.__attachResult('"
+                + name.replace("\\", "\\\\").replace("'", "\\'") + "')";
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                web.evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    /** The amwali-attachments folder inside the chosen backup folder (created if needed). */
+    private Uri attachFolder(boolean create) throws Exception {
+        String folder = BackupReceiver.prefs(this)
+                .getString(BackupReceiver.KEY_FOLDER, "");
+        if (folder == null || folder.isEmpty()) return null;
+        Uri tree = Uri.parse(folder);
+        String treeId = DocumentsContract.getTreeDocumentId(tree);
+        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, treeId);
+        try (android.database.Cursor c = getContentResolver().query(children,
+                new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                        DocumentsContract.Document.COLUMN_DISPLAY_NAME},
+                null, null, null)) {
+            if (c != null) {
+                while (c.moveToNext()) {
+                    if ("amwali-attachments".equals(c.getString(1))) {
+                        return DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0));
+                    }
+                }
+            }
+        }
+        if (!create) return null;
+        Uri parent = DocumentsContract.buildDocumentUriUsingTree(tree, treeId);
+        return DocumentsContract.createDocument(getContentResolver(), parent,
+                DocumentsContract.Document.MIME_TYPE_DIR, "amwali-attachments");
+    }
+
+    private Uri findAttach(String name) throws Exception {
+        Uri dir = attachFolder(false);
+        if (dir == null) return null;
+        String folder = BackupReceiver.prefs(this)
+                .getString(BackupReceiver.KEY_FOLDER, "");
+        Uri tree = Uri.parse(folder);
+        String dirId = DocumentsContract.getDocumentId(dir);
+        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, dirId);
+        try (android.database.Cursor c = getContentResolver().query(children,
+                new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                        DocumentsContract.Document.COLUMN_DISPLAY_NAME},
+                null, null, null)) {
+            if (c != null) {
+                while (c.moveToNext()) {
+                    if (name.equals(c.getString(1))) {
+                        return DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0));
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private void copyAttach(Uri src) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String name = "attachment";
+                    try (android.database.Cursor c = getContentResolver().query(src,
+                            new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME},
+                            null, null, null)) {
+                        if (c != null && c.moveToFirst() && c.getString(0) != null) {
+                            name = c.getString(0);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                    String safe = name.replaceAll("[^A-Za-z0-9._\\-]", "_");
+                    String outName = System.currentTimeMillis() + "-" + safe;
+                    Uri dir = attachFolder(true);
+                    if (dir == null) {
+                        attachResult("");
+                        return;
+                    }
+                    String type = getContentResolver().getType(src);
+                    Uri doc = DocumentsContract.createDocument(getContentResolver(), dir,
+                            type == null ? "application/octet-stream" : type, outName);
+                    if (doc == null) {
+                        attachResult("");
+                        return;
+                    }
+                    try (InputStream in = getContentResolver().openInputStream(src);
+                         OutputStream out = getContentResolver().openOutputStream(doc)) {
+                        byte[] buffer = new byte[8192];
+                        for (int n; in != null && (n = in.read(buffer)) > 0; ) {
+                            out.write(buffer, 0, n);
+                        }
+                    }
+                    attachResult(outName);
+                } catch (Exception e) {
+                    attachResult("");
+                }
+            }
+        }).start();
+    }
+
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
@@ -570,6 +721,9 @@ public class MainActivity extends Activity {
                     .apply();
             BackupReceiver.schedule(this);
             web.evaluateJavascript("render()", null);
+        } else if (request == ATTACH) {
+            if (uri != null) copyAttach(uri);
+            else attachResult("");
         } else if (request == SAVE && uri != null) {
             try (InputStream in = new FileInputStream(pending());
                  OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
