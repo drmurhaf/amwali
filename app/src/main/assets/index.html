@@ -21,6 +21,8 @@ option,optgroup{background:var(--sf);color:var(--tx)}
 .selpanel{background:var(--sf);color:var(--tx);width:100%;max-width:440px;max-height:82vh;overflow:auto;border-radius:20px 20px 0 0;padding:10px;animation:up .18s ease-out}
 @media(min-width:640px){.selov{align-items:center}.selpanel{border-radius:20px}}
 .selttl{font-weight:800;padding:6px 10px 10px}
+.selhead{display:flex;align-items:center;gap:8px;position:sticky;top:-10px;z-index:2;background:var(--sf);margin:-10px -10px 4px;padding:12px 10px 10px;border-bottom:1px solid var(--br)}
+.selhead .selttl{flex:1;min-width:0;padding:0}
 .selgrp{padding:12px 10px 4px;color:var(--mu);font-size:12.5px;font-weight:700}
 .selopt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 10px;background:none;border:0;border-bottom:1px solid var(--br);font:inherit;color:inherit;text-align:start;cursor:pointer}
 .selopt.on{color:var(--pr);font-weight:800}
@@ -619,9 +621,20 @@ var fcLabel=!fc.length?"🏷️ "+(S.lang==="ar"?"كل الفئات":"All catego
 var fcs=tf==="t"?"":'<button type="button" class="tps" data-a="fcpick" style="flex:1;min-width:0;margin:0;text-align:start;cursor:pointer" aria-label="'+t("cat")+'">'+fcLabel+' <span style="float:inline-end;color:var(--mu)">▾</span></button>';
 var tps='<select id="tp" class="tps" style="flex:1;min-width:0;margin:0" aria-label="'+t("tpl")+'">'+[["m",ui.ym===cur?t("tpm"):mname(ui.ym)],["d",t("tpd")],["7",t("tp7")],["30",t("tp30")],["60",t("tp60")],["6m",t("tp6m")],["1y",t("tp1y")],["all",t("tpa")]].map(function(o){return'<option value="'+o[0]+'"'+(tp===o[0]?" selected":"")+'>📅 '+o[1]+'</option>'}).join("")+'</select>';
 var tfs='<div class="seg sm">'+[["all","call"],["x","tx"],["i","ti"],["t","tt"]].map(function(o){return'<button data-a="tf" data-v="'+o[0]+'" class="'+(tf===o[0]?"on":"")+'">'+t(o[1])+'</button>'}).join("")+'</div>';
+var totX=0,totI=0,totT=0;l.forEach(function(e){var v=e.amount*rb(acur(ea(e))),ty=e.type||"x";if(ty==="i")totI+=v;else if(ty==="t")totT+=v;else totX+=v});
+var ar=S.lang==="ar",totVal;
+if(tf==="i"||(tf==="all"&&totI&&!totX))totVal='<span class="pos">+'+fmt(totI)+" "+t("cur")+'</span>';
+else if(tf==="x"||(tf==="all"&&totX&&!totI))totVal='<span class="neg">'+fmt(totX)+" "+t("cur")+'</span>';
+else if(tf==="all"&&totI&&totX)totVal='<span class="pos">+'+fmt(totI)+'</span> · <span class="neg">−'+fmt(totX)+'</span> '+t("cur");
+else totVal=fmt(totT)+" "+t("cur");
+var tot='<div style="flex:1;min-width:0;font-weight:800">'+(ar?"المجموع: ":"Total: ")+totVal+'</div>';
+var footBtn="";
+if(!ui.tx&&!q){if(l.length>5)footBtn='<button class="btn sec" data-a="txopen">'+t("txall")+" ("+l.length+')</button>'}
+else{if(l.length>ui.lim)footBtn+='<button class="btn sec" data-a="more">'+t("more")+'</button>';if(ui.tx&&!q&&l.length>5)footBtn+='<button class="btn sec" data-a="txclose">'+t("txless")+'</button>'}
+var foot=l.length?'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px">'+tot+footBtn+'</div>':"";
 return'<div class="card" id="txl"><div class="ch"><h2>'+t(q?"srch":"txl")+" · "+l.length+'</h2>'+tfs+'</div><div style="display:flex;gap:8px;margin-bottom:8px">'+tps+fcs+'</div>'+(tp==="d"?'<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><label>'+t("tpf")+'</label><input id="tpd" type="date" class="tps" style="margin:0;flex:1" aria-label="'+t("tpf")+'" value="'+(ui.td||today())+'"><label>'+t("tpt")+'</label><input id="tpd2" type="date" class="tps" style="margin:0;flex:1" aria-label="'+t("tpt")+'" value="'+(ui.td2||today())+'"></div>':"")+'<input id="q" class="sq" type="search" placeholder="'+t("sph")+'" value="'+esc(ui.q)+'">'+
 (ui.fa!=="all"&&accO(ui.fa)?'<button class="btn sec sm" data-a="fclr" style="margin-bottom:8px">'+esc(accN(ui.fa))+' ✕</button>':"")+
-(l.length?(!ui.tx&&!q?l.slice(0,5).map(row).join("")+(l.length>5?'<div style="text-align:center;padding-top:10px"><button class="btn sec" data-a="txopen">'+t("txall")+" ("+l.length+')</button></div>':""):l.slice(0,ui.lim).map(row).join("")+(l.length>ui.lim?'<div style="text-align:center;padding-top:10px"><button class="btn sec" data-a="more">'+t("more")+'</button></div>':"")+(ui.tx&&!q&&l.length>5?'<div style="text-align:center;padding-top:10px"><button class="btn sec" data-a="txclose">'+t("txless")+'</button></div>':"")):'<div class="empty">'+t("nodata")+'</div>')+(l.length&&!S.lpHint?'<div class="lph">👆 '+t("lphint")+'</div>':"")+'</div>'}
+(l.length?(!ui.tx&&!q?l.slice(0,5).map(row).join(""):l.slice(0,ui.lim).map(row).join(""))+foot:'<div class="empty">'+t("nodata")+'</div>')+(l.length&&!S.lpHint?'<div class="lph">👆 '+t("lphint")+'</div>':"")+'</div>'}
 function scard(k,ti,fn){var o=!!ui[k];return'<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><button class="ah" data-a="stg" data-v="'+k+'" aria-expanded="'+o+'"><h2>'+ti+'</h2><i>'+(o?"▴":"▾")+'</i></button></div>'+(o?fn():"")+'</div>'}
 // leaving Settings closes every settings card, so it always opens tidy next time
 function closeSetCards(){ui.pf=ui.ao=ui.co=ui.sm=ui.dt=ui.su=ui.ab=ui.nt=false;ui.bcp=false;ui.upOnly=false;ui.copen={}}
@@ -955,9 +968,8 @@ var row=function(c,sub){var on=fc.indexOf(c[0])>-1;
 return'<button type="button" class="selopt'+(on?" on":"")+'" data-cat="'+esc(c[0])+'"><span>'+(sub?"&nbsp;&nbsp;↳ ":"")+esc(c[1])+" "+esc(cn(c[0]))+'</span><span class="selchk">'+(on?"✓":"")+'</span></button>'};
 var grp=function(ty){return(tf==="all"?'<div class="selgrp">'+t(ty==="x"?"tx":"ti")+'</div>':"")+
 tops(ty).map(function(c){return row(c,false)+kids(ty,c[0]).map(function(k){return row(k,true)}).join("")}).join("")};
-return'<div class="selpanel" role="listbox"><div class="selttl">🏷️ '+(ar?"اختيار الفئات":"Choose categories")+'</div>'+
-(tf==="all"?grp("x")+grp("i"):grp(tf))+
-'<div style="display:flex;gap:8px;padding:12px 10px 4px"><button type="button" class="btn sec sm" data-act="clear" style="flex:1">'+(ar?"مسح الكل":"Clear all")+'</button><button type="button" class="btn sm" data-act="done" style="flex:1">'+(ar?"تم":"Done")+'</button></div></div>'}
+return'<div class="selpanel" role="listbox"><div class="selhead"><div class="selttl">🏷️ '+(ar?"اختيار الفئات":"Choose categories")+'</div><button type="button" class="btn sec sm" data-act="clear" style="flex:none">'+(ar?"مسح الكل":"Clear all")+'</button><button type="button" class="btn sm" data-act="done" style="flex:none">'+(ar?"تم":"Done")+'</button></div>'+
+(tf==="all"?grp("x")+grp("i"):grp(tf))+'</div>'}
 function openCatPick(){closeSel();var ov=document.createElement("div");ov.id="selov";ov.className="selov";ov.innerHTML=catPickH();
 document.body.appendChild(ov);
 ov.addEventListener("click",function(ev){if(ev.target===ov){closeSel();return}
