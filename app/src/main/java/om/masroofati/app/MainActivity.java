@@ -11,6 +11,9 @@ import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
 import android.os.CancellationSignal;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ContentValues;
+import android.graphics.Bitmap;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -23,6 +26,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.DocumentsContract;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -55,6 +59,8 @@ public class MainActivity extends Activity {
     private static final int NOTIFY = 4;
     private static final int FOLDER = 5;
     private static final int ATTACH = 6;
+    private static final int CAMERA = 7;
+    private Uri cameraUri;
     // updates are taken only from this public repository's releases
     private static final String UPDATE_FROM = "https://github.com/drmurhaf/amwali/releases/download/";
     // the repository's name before it was renamed; kept so the move to the new name never blocks an update
@@ -523,6 +529,44 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Take a photo with the phone camera; it is copied into the attachments folder. */
+        @JavascriptInterface
+        public void pickAttachCamera() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                    cameraUri = null;
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        try {
+                            ContentValues v = new ContentValues();
+                            v.put(MediaStore.Images.Media.DISPLAY_NAME,
+                                    "amwali-" + System.currentTimeMillis() + ".jpg");
+                            v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                            v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Amwali");
+                            cameraUri = getContentResolver().insert(
+                                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                        } catch (Exception ignored) {
+                            cameraUri = null;
+                        }
+                    }
+                    if (cameraUri != null) {
+                        i.putExtra(MediaStore.EXTRA_OUTPUT, cameraUri);
+                        i.setClipData(ClipData.newUri(getContentResolver(), "photo", cameraUri));
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                        BackupReceiver.prefs(MainActivity.this).edit()
+                                .putString("camera-uri", cameraUri.toString()).apply();
+                    }
+                    try {
+                        startActivityForResult(i, CAMERA);
+                    } catch (ActivityNotFoundException e) {
+                        attachResult("");
+                    }
+                }
+            });
+        }
+
         /** Open a previously attached file from the attachments folder. */
         @JavascriptInterface
         public void openAttach(final String name) {
@@ -646,7 +690,7 @@ public class MainActivity extends Activity {
         return null;
     }
 
-    private void copyAttach(Uri src) {
+    private void copyAttach(final Uri src, final boolean deleteSrc) {
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -680,6 +724,41 @@ public class MainActivity extends Activity {
                         for (int n; in != null && (n = in.read(buffer)) > 0; ) {
                             out.write(buffer, 0, n);
                         }
+                    }
+                    if (deleteSrc) {
+                        try {
+                            getContentResolver().delete(src, null, null);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    attachResult(outName);
+                } catch (Exception e) {
+                    attachResult("");
+                }
+            }
+        }).start();
+    }
+
+    /** Save a camera thumbnail (older Android) into the attachments folder. */
+    private void saveAttachBitmap(final Bitmap bmp) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String outName = System.currentTimeMillis() + "-photo.jpg";
+                    Uri dir = attachFolder(true);
+                    if (dir == null) {
+                        attachResult("");
+                        return;
+                    }
+                    Uri doc = DocumentsContract.createDocument(getContentResolver(), dir,
+                            "image/jpeg", outName);
+                    if (doc == null) {
+                        attachResult("");
+                        return;
+                    }
+                    try (OutputStream out = getContentResolver().openOutputStream(doc)) {
+                        bmp.compress(Bitmap.CompressFormat.JPEG, 90, out);
                     }
                     attachResult(outName);
                 } catch (Exception e) {
@@ -722,8 +801,31 @@ public class MainActivity extends Activity {
             BackupReceiver.schedule(this);
             web.evaluateJavascript("render()", null);
         } else if (request == ATTACH) {
-            if (uri != null) copyAttach(uri);
-            else attachResult("");
+            if (uri != null) copyAttach(uri, false);
+            else attachResult("__cancel__");
+        } else if (request == CAMERA) {
+            Uri shot = cameraUri;
+            if (shot == null) {
+                String saved = BackupReceiver.prefs(this).getString("camera-uri", "");
+                if (saved != null && !saved.isEmpty()) shot = Uri.parse(saved);
+            }
+            cameraUri = null;
+            BackupReceiver.prefs(this).edit().remove("camera-uri").apply();
+            if (result == RESULT_OK && shot != null) {
+                copyAttach(shot, true);
+            } else if (result == RESULT_OK && data != null
+                    && data.getExtras() != null
+                    && data.getExtras().get("data") instanceof Bitmap) {
+                saveAttachBitmap((Bitmap) data.getExtras().get("data"));
+            } else {
+                if (shot != null) {
+                    try {
+                        getContentResolver().delete(shot, null, null);
+                    } catch (Exception ignored) {
+                    }
+                }
+                attachResult("__cancel__");
+            }
         } else if (request == SAVE && uri != null) {
             try (InputStream in = new FileInputStream(pending());
                  OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
