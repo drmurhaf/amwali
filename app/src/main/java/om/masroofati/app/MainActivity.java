@@ -695,6 +695,10 @@ public class MainActivity extends Activity {
     }
 
     private void copyAttach(final Uri src, final boolean deleteSrc) {
+        copyAttach(src, deleteSrc, false);
+    }
+
+    private void copyAttach(final Uri src, final boolean deleteSrc, final boolean rawOnly) {
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -709,6 +713,12 @@ public class MainActivity extends Activity {
                     } catch (Exception ignored) {
                     }
                     String safe = name.replaceAll("[^A-Za-z0-9._\\-]", "_");
+                    String pickedType = getContentResolver().getType(src);
+                    if (!rawOnly && pickedType != null && pickedType.startsWith("image/")) {
+                        String base = safe.replaceFirst("\\.[^.]*$", "");
+                        saveAttachPhoto(src, deleteSrc, base.isEmpty() ? "photo" : base);
+                        return;
+                    }
                     String outName = System.currentTimeMillis() + "-" + safe;
                     Uri dir = attachFolder(true);
                     if (dir == null) {
@@ -782,7 +792,7 @@ public class MainActivity extends Activity {
     }
 
     /** Compress the camera photo to about 100 KB and save it in the attachments folder. */
-    private void saveAttachPhoto(final Uri src) {
+    private void saveAttachPhoto(final Uri src, final boolean deleteSrc, final String baseName) {
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -794,7 +804,7 @@ public class MainActivity extends Activity {
                         bmp = BitmapFactory.decodeStream(in, null, opts);
                     }
                     if (bmp == null) {
-                        copyAttach(src, true);
+                        copyAttach(src, deleteSrc, true);
                         return;
                     }
                     // keep the photo upright: apply the camera EXIF rotation
@@ -814,7 +824,7 @@ public class MainActivity extends Activity {
                     } catch (Exception ignored) {
                     }
                     byte[] bytes = compressPhoto(bmp);
-                    String outName = System.currentTimeMillis() + "-photo.jpg";
+                    String outName = System.currentTimeMillis() + "-" + baseName + ".jpg";
                     Uri dir = attachFolder(true);
                     if (dir == null || bytes == null) {
                         attachResult("");
@@ -829,9 +839,11 @@ public class MainActivity extends Activity {
                     try (OutputStream out = getContentResolver().openOutputStream(doc)) {
                         out.write(bytes);
                     }
-                    try {
-                        getContentResolver().delete(src, null, null);
-                    } catch (Exception ignored) {
+                    if (deleteSrc) {
+                        try {
+                            getContentResolver().delete(src, null, null);
+                        } catch (Exception ignored) {
+                        }
                     }
                     attachResult(outName);
                 } catch (Exception e) {
@@ -914,7 +926,7 @@ public class MainActivity extends Activity {
             cameraUri = null;
             BackupReceiver.prefs(this).edit().remove("camera-uri").apply();
             if (result == RESULT_OK && shot != null) {
-                saveAttachPhoto(shot);
+                saveAttachPhoto(shot, true, "photo");
             } else if (result == RESULT_OK && data != null
                     && data.getExtras() != null
                     && data.getExtras().get("data") instanceof Bitmap) {
