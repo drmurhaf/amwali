@@ -423,8 +423,19 @@ h+='<div style="padding:12px 0;border-top:1px solid var(--br)">'+
 (rw.daily>0?'<span style="color:var(--ok);font-weight:700">'+(ar?"يكفيك":"Allow")+' <b dir="ltr">'+fmt(rw.daily)+'</b> '+t("cur")+(ar?"/يوم":"/day")+'</span>':'<span class="neg" style="font-weight:700">'+(ar?"تجاوزت المعتاد":"Past your usual")+'</span>')+
 '</div>'+
 '<p style="margin:8px 0 0;color:var(--mu);font-size:13px;line-height:1.7">'+(ar?"صرفت حتى الآن ":"Spent so far ")+"<b dir=\"ltr\">"+fmt(rw.cur)+"</b> "+t("cur")+(ar?" بينما معتادك بهالوقت من "+pl+" حوالي ":" while your usual by this point in the "+pl+" is about ")+"<b dir=\"ltr\">"+fmt(rw.byNow)+"</b> "+t("cur")+". "+(ar?"إذا أكملت بنفس الوتيرة قد تنهي "+pl+" قرب ":"At this pace you may end the "+pl+" near ")+"<b dir=\"ltr\">"+fmt(rw.proj)+"</b> "+t("cur")+(ar?" بدل معتادك ":" instead of your usual ")+"<b dir=\"ltr\">"+fmt(rw.usual)+"</b> "+t("cur")+"."+'</p>'+
-'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px"><button class="btn sec sm" data-a="radarview" data-c="'+rw.cat+'">'+(ar?"العمليات":"Entries")+'</button><button class="btn sec sm" data-a="radarskip" data-c="'+rw.cat+'">'+(ar?"تجاهل هذه المدة":"Ignore this period")+'</button></div></div>'});
+'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px"><button class="btn sec sm" data-a="radarview" data-c="'+rw.cat+'" aria-expanded="'+(ui.radCat===rw.cat)+'">'+(ui.radCat===rw.cat?(ar?"إخفاء العمليات":"Hide entries"):(ar?"العمليات":"Entries"))+'</button><button class="btn sec sm" data-a="radarskip" data-c="'+rw.cat+'">'+(ar?"تجاهل هذه المدة":"Ignore this period")+'</button></div>'+
+(ui.radCat===rw.cat?radarEntries(rw.cat,r,ar):"")+'</div>'});
 return h+"</div>"}
+function radarEntries(cat,r,ar){var td=today(),upTo=td<r.to?td:r.to;
+var list=S.exp.filter(function(e){return(e.type||"x")==="x"&&!e.nobud&&top(e.cat)===cat&&e.date>=r.from&&e.date<=upTo})
+.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
+if(!list.length)return'<div class="empty" style="margin-top:9px">'+(ar?"لا عمليات في هذه المدة":"No entries in this period")+'</div>';
+return'<div style="margin-top:9px;border:1px solid var(--br);border-radius:12px;overflow:hidden">'+
+list.map(function(e){var cu=acur(ea(e));
+return'<button type="button" data-a="edit" data-id="'+e.id+'" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:9px 11px;background:none;border:none;border-top:1px solid var(--br);font:inherit;color:inherit;cursor:pointer;text-align:start">'+
+'<span style="min-width:0"><b>'+esc(e.note||full(e.cat))+(e.memo?" 📝":"")+(e.att?" 📎":"")+'</b><br><small style="color:var(--mu)">'+esc(full(e.cat))+' · <bdi class="dt">'+sdt(e.date)+'</bdi></small></span>'+
+'<b dir="ltr" class="neg" style="flex:none">−'+fmtc(e.amount,cu)+" "+cu+'</b></button>'}).join("")+'</div>'}
+
 function vDash(){return vStats()+vBal()+vTx()+vDash0()+panel("day")+panel("cat")}
 // budget plans: each part is [labelAr,labelEn,percent,isSaving]
 function noPlan(){return !S.plan||!S.plan.id||S.plan.id==="none"}
@@ -774,7 +785,7 @@ case"budalert":S.budAlert=d.v==="on";if(S.budAlert)S.budAlertSent={};save();brea
 case"biolock":bioToggle(d.v==="on");break;
 case"dayr":ui.ddate=ui.ddate===d.v?null:d.v;break;
 case"radarskip":{var rym=radarKey();S.radarSkip=S.radarSkip||{};S.radarSkip[rym]=S.radarSkip[rym]||[];if(S.radarSkip[rym].indexOf(d.c)<0)S.radarSkip[rym].push(d.c);save();break}
-case"radarview":ui.sh=null;ui.ct="x";ui.pn={k:"cat",id:d.c};setTimeout(function(){var q=document.getElementById("pnl");if(q)q.scrollIntoView({behavior:"smooth"})},50);break;
+case"radarview":ui.radCat=ui.radCat===d.c?null:d.c;break;
 case"nobud":snap();ui.m.nobud=ui.m.nobud?0:1;break;
 case"attach":{var amn=$("att-menu");if(amn)amn.style.display=amn.style.display==="flex"?"none":"flex"}return;
 case"attachfile":snap();ui.attMenu=0;if(window.AndroidApp&&window.AndroidApp.pickAttach){if(window.AndroidApp.backupFolderName&&!window.AndroidApp.backupFolderName()){ui.err=S.lang==="ar"?"اختر مجلد الحفظ أولاً من الإعدادات ← البيانات، وستُحفظ المرفقات فيه":"Choose the backup folder first in Settings, attachments are stored there";if(window.AndroidApp.pickBackupFolder)window.AndroidApp.pickBackupFolder()}else window.AndroidApp.pickAttach()}else ui.err=S.lang==="ar"?"الإرفاق يعمل في تطبيق أندرويد فقط":"Attachments work in the Android app only";break;
@@ -1210,7 +1221,7 @@ document.addEventListener("pointercancel",function(){x0=null});
 document.addEventListener("keydown",function(e){if(!ui.m||ui.m.k!=="abt")return;var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();abtGo((ui.m.i||0)+(rtl()?-d:d))})})();
 window.onBankSms=smsPull;
 document.addEventListener("input",function(ev){if(ev.target.id==="clr-word"){var ok=ev.target.value.trim()===(S.lang==="ar"?"مسح":"DELETE"),g=$("clr-go");if(g){g.disabled=!ok;g.style.opacity=ok?"1":".45"}return}var cm=/^cust-([np])-(\d+)$/.exec(ev.target.id);if(cm&&ui.custParts&&ui.custParts[+cm[2]]){if(cm[1]==="n")ui.custParts[+cm[2]].name=ev.target.value;else ui.custParts[+cm[2]][ui.custMode==="amt"?"amt":"pct"]=ev.target.value;saveCustDraft();return}if(ev.target.id==="pname"){S.uname=ev.target.value.slice(0,40);save();return}var f=ui.sq,i=ev.target.id;if(!f)return;if(i==="q-amt")f.amt=ev.target.value;if(i==="q-note"){f.note=ev.target.value;qSuggest()}if(i==="q-date"&&ev.target.value){var x=S.smsQ.filter(function(q){return q.h===f.h})[0];if(x){x.p.date=ev.target.value;save()}}});
-document.addEventListener("change",function(ev){if(ev.target.id==="rad-per"){ui.radPer={k:ev.target.value,from:(ui.radPer||{}).from,to:(ui.radPer||{}).to};S.radPer=ui.radPer;save();render();return}if(ev.target.id==="rad-from"||ev.target.id==="rad-to"){ui.radPer=ui.radPer||{k:"range"};ui.radPer[ev.target.id==="rad-from"?"from":"to"]=ev.target.value;S.radPer=ui.radPer;save();render();return}if(ev.target.id==="bud-per"){ui.budPer={k:ev.target.value,from:(ui.budPer||{}).from,to:(ui.budPer||{}).to};S.budPer=ui.budPer;save();render();return}if(ev.target.id==="bud-from"||ev.target.id==="bud-to"){ui.budPer=ui.budPer||{k:"range"};ui.budPer[ev.target.id==="bud-from"?"from":"to"]=ev.target.value;S.budPer=ui.budPer;save();render();return}if(/^cust-p-/.test(ev.target.id)){render();return}var f=ui.sq,i=ev.target.id;if(!f||!/^q-(ty|acc|other|cat)$/.test(i))return;var k=i.slice(2);f[k]=ev.target.value;if(k==="ty")f.cat="";f.err="";render()});
+document.addEventListener("change",function(ev){if(ev.target.id==="rad-per"){ui.radCat=null;ui.radPer={k:ev.target.value,from:(ui.radPer||{}).from,to:(ui.radPer||{}).to};S.radPer=ui.radPer;save();render();return}if(ev.target.id==="rad-from"||ev.target.id==="rad-to"){ui.radCat=null;ui.radPer=ui.radPer||{k:"range"};ui.radPer[ev.target.id==="rad-from"?"from":"to"]=ev.target.value;S.radPer=ui.radPer;save();render();return}if(ev.target.id==="bud-per"){ui.budPer={k:ev.target.value,from:(ui.budPer||{}).from,to:(ui.budPer||{}).to};S.budPer=ui.budPer;save();render();return}if(ev.target.id==="bud-from"||ev.target.id==="bud-to"){ui.budPer=ui.budPer||{k:"range"};ui.budPer[ev.target.id==="bud-from"?"from":"to"]=ev.target.value;S.budPer=ui.budPer;save();render();return}if(/^cust-p-/.test(ev.target.id)){render();return}var f=ui.sq,i=ev.target.id;if(!f||!/^q-(ty|acc|other|cat)$/.test(i))return;var k=i.slice(2);f[k]=ev.target.value;if(k==="ty")f.cat="";f.err="";render()});
 /* ---- app update ---- */
 var UPD_REPO="drmurhaf/amwali";
 /* ---- share the app ---- */
