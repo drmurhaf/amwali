@@ -957,7 +957,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         web.evaluateJavascript(
-                "(function(){var so=document.getElementById('selov');if(so){so.remove();return true}var b=document.querySelector('.md:not(.wide) [data-a=\\"x\\"]')"
+                "(function(){var so=document.getElementById('selov');if(so){so.remove();return true}var b=document.querySelector('.md:not(.wide) [data-a=\"x\"]')"
                         + "||document.querySelector('[data-a=\"sclose\"]');if(b){b.click();return true}return false})()",
                 new ValueCallback<String>() {
                     @Override
