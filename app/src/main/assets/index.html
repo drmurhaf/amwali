@@ -916,20 +916,32 @@ function psql(l){var m=/^INSERT INTO (\w+)\((.*?)\)\s*VALUES\((.*)\)\s*$/s.exec(
 while(i<n){while(i<n&&(v[i]===" "||v[i]===","))i++;if(i>=n)break;if(v[i]==="'"){var j=i+1,x="";while(j<n){if(v[j]==="'"){if(v[j+1]==="'"){x+="'";j+=2;continue}break}x+=v[j++]}vals.push(x);i=j+1}else{var q=i;while(q<n&&v[q]!==",")q++;vals.push(v.slice(i,q).trim());i=q}}
 var o={};cols.forEach(function(c,k){o[c]=vals[k]});return[m[1],o]}
 function hexenc(str){var b=new TextEncoder().encode(str),h="";for(var k=0;k<b.length;k++)h+=("0"+b[k].toString(16)).slice(-2);return h.split("").reverse().join("")}
-function bakUuid(seed){var h1=0x811c9dc5,h2=0x01000193;for(var i=0;i<seed.length;i++){h1=Math.imul(h1^seed.charCodeAt(i),0x01000193);h2=Math.imul(h2+seed.charCodeAt(i),0x85ebca6b)}var x=function(n){return("0000000"+(n>>>0).toString(16)).slice(-8)};return x(h1)+"-"+x(h2).slice(0,4)+"-4"+x(h1^h2).slice(1,4)+"-a"+x(h2^0x9e37).slice(1,4)+"-"+x(h1)+x(h2).slice(0,4)}
-function bakExport(){var q=function(v){return"'"+String(v==null?"":v).replace(/'/g,"''")+"'"},lines=["[EASYMONEY_BACKUP_V3]"];
+function bakUuid(seed){var h=[0x811c9dc5,0x01000193,0x9e3779b9,0x85ebca6b];for(var i=0;i<seed.length;i++){var c=seed.charCodeAt(i);h[0]=Math.imul(h[0]^c,0x01000193);h[1]=Math.imul(h[1]+c,0x85ebca6b);h[2]=Math.imul(h[2]^c,0xc2b2ae35);h[3]=Math.imul(h[3]+c,0x27d4eb2f)}return h.map(function(n){return("0000000"+(n>>>0).toString(16)).slice(-8)}).join("")}
+function bakExport(){var q=function(v){return"'"+String(v==null?"":v).replace(/'/g,"''")+"'"},lines=["[EASYMONEY_BACKUP_V3]"],now=Date.now();
 var ins=function(tbl,cols,vals){lines.push(hexenc("INSERT INTO "+tbl+"("+cols.join(",")+") VALUES("+vals.map(q).join(",")+")"))};
+var col=function(c){var h=String(c||"#009688").replace(/^#/,"");if(h.length===8)h=h.slice(2);return"ff"+(h+"000000").slice(0,6).toLowerCase()};
 var au={},cu={};
-S.acc.forEach(function(a){au[a.id]=bakUuid("acc:"+a.id);ins("account",["uuid","name","currency","start_balance","hidden"],[au[a.id],a.name,a.cur||S.base||"OMR",a.open||0,a.hid?1:0])});
+S.acc.forEach(function(a,i){au[a.id]=bakUuid("acc:"+a.id);
+ins("account",["_id","name","description","currency","start_balance","monthly_budget","create_date","position","default_tran_status","exclude_from_total","uuid","updated","deleted","icon","color","hidden"],
+[i+1,a.name,"",a.cur||S.base||"OMR",a.open||0,"0.0",now,i,"U","No",au[a.id],now,0,"wallet",col(a.color),a.hid?1:0])});
 var cats=function(arr,ty){arr.forEach(function(c){cu[ty+":"+c.id]=bakUuid("cat:"+ty+":"+c.id)})};
 cats(S.cats,"E");cats(S.icats,"I");
-var catRows=function(arr,ty){arr.forEach(function(c){ins("category",["uuid","name","type","parent_id","icon","color"],[cu[ty+":"+c.id],c.name,ty,c.par?cu[ty+":"+c.par]||"":"",c.icon||"","#FF"+String(c.color||"#0f6b5c").replace(/^#/,"").slice(0,6)])})};
-catRows(S.cats,"E");catRows(S.icats,"I");
-var trCat=bakUuid("cat:transfer");ins("category",["uuid","name","type","parent_id","icon","color"],[trCat,"Transfer","E","","","#FF888888"]);
+var trCat=bakUuid("cat:transfer"),cid=0;
+var tranRows=[],tid=0;
 S.exp.slice().sort(function(a,b){return a.date<b.date?-1:1}).forEach(function(e,i){var ty=e.type||"x",dp=String(e.date).split("-"),ms=new Date(+dp[0],+dp[1]-1,+dp[2],12).getTime(),base="tran:"+e.id+":"+i;
-if(ty==="t"){ins("tran",["uuid","account_id","category_id","transfer_account_id","title","remarks","amount","tran_date","status","deleted"],[bakUuid(base+":out"),au[ea(e)]||"",trCat,au[e.to]||"",e.note||"Transfer",e.memo||"",-Math.abs(e.amount),ms,"","0"]);
-ins("tran",["uuid","account_id","category_id","transfer_account_id","title","remarks","amount","tran_date","status","deleted"],[bakUuid(base+":in"),au[e.to]||"",trCat,au[ea(e)]||"",e.note||"Transfer",e.memo||"",Math.abs(e.amt2!=null?e.amt2:e.amount),ms,"","0"])}
-else ins("tran",["uuid","account_id","category_id","transfer_account_id","title","remarks","amount","tran_date","status","deleted"],[bakUuid(base),au[ea(e)]||"",e.cat?cu[(ty==="i"?"I":"E")+":"+e.cat]||"":"", "",e.note||"",e.memo||"",(ty==="i"?1:-1)*Math.abs(e.amount),ms,"","0"])});
+var row=function(acc,cat,trans,title,amt,seed){tid++;tranRows.push([tid,acc,title,amt,ms,e.memo||"",cat,"U","","","",trans,"",bakUuid(seed),now,0])};
+if(ty==="t"){row(au[ea(e)]||"",trCat,au[e.to]||"",e.note||"Transfer",-Math.abs(e.amount),base+":out");
+row(au[e.to]||"",trCat,au[ea(e)]||"",e.note||"Transfer",Math.abs(e.amt2!=null?e.amt2:e.amount),base+":in")}
+else row(au[ea(e)]||"",e.cat?cu[(ty==="i"?"I":"E")+":"+e.cat]||trCat:trCat,"",e.note||"",(ty==="i"?1:-1)*Math.abs(e.amount),base)});
+tranRows.forEach(function(r){ins("tran",["_id","account_id","title","amount","tran_date","remarks","category_id","status","repeat_id","photo_id","split_id","transfer_account_id","project_uuid","uuid","updated","deleted"],r)});
+var icoKey=function(em){for(var k in ICO)if(ICO[k]===em)return k;return""};
+var catRows=function(arr,ty){arr.forEach(function(c){cid++;
+ins("category",["_id","name","description","color","type","parent_id","uuid","updated","deleted","icon"],
+[cid,c.name,"",col(c.color),ty,c.par?cu[ty+":"+c.par]||"NULL":"NULL",cu[ty+":"+c.id],now,0,icoKey(c.icon)])})};
+catRows(S.cats,"E");catRows(S.icats,"I");cid++;
+ins("category",["_id","name","description","color","type","parent_id","uuid","updated","deleted","icon"],[cid,"Transfer","","ff888888","E","NULL",trCat,now,0,""]);
+ins("user_settings",["_id","default_reminder_days","reminder_time","currency_symbol","currency_code","bills_reminder_currency","default_reporting_period","default_reporting_chart_period","autobackup_time","autobackup_enabled","account_balance_display","forward_period","forward_period_bills","auto_delete_backup_enabled","auto_delete_backup_days","sound_fx_enabled","uuid","updated","deleted"],
+[1,5,"8:00",S.base||"OMR",S.base||"OMR",S.base||"OMR",0,7,"03:00","No",1,0,30,"No",30,"Yes",bakUuid("settings"),now,0]);
 var d=new Date();saveAs("amwali-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+".bak","application/octet-stream",lines.join("\n"))}
 function readBak(txt){var L=txt.split(/\r?\n/);if((L[0]||"").trim()!=="[EASYMONEY_BACKUP_V3]")return null;var R={account:[],category:[],tran:[],budget:[]};
 for(var i=1;i<L.length;i++){if(!L[i])continue;var p;try{p=psql(hexdec(L[i]))}catch(e){p=null}if(p&&R[p[0]])R[p[0]].push(p[1])}return R}
