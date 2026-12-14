@@ -647,7 +647,7 @@ else if(tf==="x"||(tf==="all"&&totX&&!totI))totVal='<span class="neg">'+fmt(totX
 else if(tf==="all"&&totI&&totX)totVal='<span class="pos">+'+fmt(totI)+'</span> · <span class="neg">−'+fmt(totX)+'</span> '+t("cur");
 else totVal=fmt(totT)+" "+t("cur");
 if((tf==="x"||tf==="i")&&totT)totVal+=' <small style="color:var(--mu);font-weight:600">· '+(ar?"تحويلات ":"Transfers ")+fmt(totT)+" "+t("cur")+'</small>';
-var tot='<div style="flex:1 1 100%;min-width:0;font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(ar?"المجموع: ":"Total: ")+totVal+" · "+(ar?"الصافي مع التحويلات: ":"Net with transfers: ")+'<span class="'+(totN>=0?"pos":"neg")+'">'+(totN>=0?"+":"−")+fmt(Math.abs(totN))+" "+t("cur")+'</span></div>';
+var tot='<div style="flex:1 1 100%;min-width:0;font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(ar?"المجموع: ":"Total: ")+totVal+(tf==="all"?" · "+(ar?"الصافي مع التحويلات: ":"Net with transfers: ")+'<span class="'+(totN>=0?"pos":"neg")+'">'+(totN>=0?"+":"−")+fmt(Math.abs(totN))+" "+t("cur")+'</span>':"")+'</div>';
 var footBtn="";
 if(!ui.tx&&!q){if(l.length>5)footBtn='<button class="btn sec" data-a="txopen">'+t("txall")+" ("+l.length+')</button>'}
 else{if(l.length>ui.lim)footBtn+='<button class="btn sec" data-a="more">'+t("more")+'</button>';if(ui.tx&&!q&&l.length>5)footBtn+='<button class="btn sec" data-a="txclose">'+t("txless")+'</button>'}
