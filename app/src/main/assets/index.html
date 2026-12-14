@@ -617,6 +617,7 @@ return{ic:ic,ti:ti,sb:sb,am:am,k:ty==="i"?"in":ty==="t"?"tf":"ex"}}
 function sdt(d){var p=String(d).split("-"),o={day:"numeric",month:"short"};if(p.length<3)return esc(d);if(p[0]!==today().slice(0,4))o.year="numeric";return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(S.lang==="ar"?"ar-u-nu-latn":"en-US",o)}
 // long press (or right click) on a row opens its actions
 function row(e,side){var p=rowP(e,side);return'<div class="row tr" data-id="'+e.id+'">'+p.ic+'<div class="rm"><b title="'+p.ti+'">'+p.ti+'</b><span>'+p.sb+'</span></div><div class="ra '+p.k+'"><bdi dir="ltr">'+p.am+'</bdi></div><div class="rd"><bdi class="dt">'+sdt(e.date)+'</bdi></div></div>'}
+function rowShare(e,from,to){if(!e.amort)return row(e);var p=rowP(e),cu=acur(ea(e));p.am=((e.type||"x")==="i"?"+":"−")+fmtc(amortPart(e,e.amount,from,to),cu)+" "+cu;return'<div class="row tr" data-id="'+e.id+'">'+p.ic+'<div class="rm"><b title="'+p.ti+'">'+p.ti+'</b><span>'+p.sb+'</span></div><div class="ra '+p.k+'"><bdi dir="ltr">'+p.am+'</bdi></div><div class="rd"><bdi class="dt">'+sdt(e.date)+'</bdi></div></div>'}
 function faNorm(){var fa=Array.isArray(ui.fa)?ui.fa:(ui.fa&&ui.fa!=="all"?[ui.fa]:[]);return fa.filter(function(id){return accO(id)})}
 function vTx(){var q=ui.q.trim().toLowerCase(),tf=(ui.tf==="x"||ui.tf==="i")?ui.tf:"all",tp=ui.tp||"m",fc=Array.isArray(ui.fc)?ui.fc:(ui.fc&&ui.fc!=="all"?[ui.fc]:[]),cur=today().slice(0,7),from="";if(tf!=="all"){fc=fc.filter(function(id){return listC(tf).some(function(c){return c[0]===id})});ui.fc=fc}
 // period: m = the month shown above, 7/30 = last days including today, all = everything (search follows the same period)
@@ -760,11 +761,13 @@ window.__attachResult=function(name){ui.attMenu=0;if(ui.m&&ui.m.k==="exp"){snap(
 function snap(){var m=ui.m;if(!m||m.k!=="exp"||!$("f-a"))return;m.e=Object.assign({},m.e,{amount:$("f-a").value,amt2:$("f-a2")?$("f-a2").value:(m.e||{}).amt2,note:$("f-n").value,memo:$("f-memo")?$("f-memo").value:(m.e||{}).memo,date:$("f-d").value});if($("f-ac"))m.acc=$("f-ac").value;if($("f-to"))m.to=$("f-to").value}
 function panel(k){var p=ui.pn;if(!p||p.k!==k||ui.v!=="dash")return"";var s=stats(ui.ym),l,ti,ic,col,tot;
 if(p.k==="cat"){l=cardData().list.filter(function(e){return(ui.ct==="i"?ea(e):top(e.cat))===p.id})}
-else{l=s.l.filter(function(e){return+e.date.slice(8)===p.d});ti=p.d+" · "+mname(ui.ym);ic="📅";col="#0f6b5c";tot=s.bd[p.d]||0}
+else{l=s.l.filter(function(e){return e.amort||+e.date.slice(8)===p.d});ti=p.d+" · "+mname(ui.ym);ic="📅";col="#0f6b5c";tot=s.bd[p.d]||0}
 l=l.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
 var st=function(k,v){return'<div class="st"><span>'+t(k)+'</span><b>'+v+'</b></div>'};
+var nd3=new Date(+ui.ym.slice(0,4),+ui.ym.slice(5),0).getDate(),pf=ui.ym+"-01",pt=ui.ym+"-"+(nd3<10?"0":"")+nd3;
+if(p.k==="day"){pf=pt=ui.ym+"-"+(p.d<10?"0":"")+p.d}
 return'<div class="card" id="pnl"><div style="text-align:end;margin:-6px 0 2px"><button class="ib" data-a="pclose" aria-label="'+t("cancel")+'">✕</button></div>'+
-(l.length?l.map(row).join(""):'<div class="empty">'+t("nodata")+'</div>')+'</div>'}
+(l.length?l.map(function(e){return rowShare(e,pf,pt)}).join(""):'<div class="empty">'+t("nodata")+'</div>')+'</div>'}
 function saveCustDraft(){if(ui.custParts){S.custDraft={mode:ui.custMode||"pct",parts:ui.custParts.map(function(x){return{name:x.name,pct:x.pct,amt:x.amt||0,save:!!x.save}})};save()}}
 function budAlertCheck(){try{if(S.budAlert===false||noPlan())return;var st=statsPer();if(!(st.bud>0))return;
 var pct=st.sp/st.bud*100,th=pct>=100?100+Math.floor((pct-100)/20)*20:pct>=80?80:pct>=50?50:0;
