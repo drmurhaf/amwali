@@ -427,16 +427,19 @@ var per=(bp.k==="range"?'<div style="display:flex;gap:6px;margin-bottom:10px"><i
 var pl=ar?(bp.k==="q"?"الربع":bp.k==="h"?"النصف":bp.k==="y"?"السنة":bp.k==="range"?"المدة":"الشهر"):(bp.k==="q"?"quarter":bp.k==="h"?"half-year":bp.k==="y"?"year":bp.k==="range"?"period":"month");
 if(!rows.length)return per+'<div class="card empty">'+(ar?"✅ لا انحرافات في "+pl+"، مصاريفك ضمن معتادك.":"✅ No deviations this "+pl+"; spending is within your usual.")+"</div>";
 var h=per+'<div class="card"><div class="ch"><h2>📡 '+(ar?"رادار أموالي":"Amwali radar")+'</h2><span class="neg" style="font-weight:800">'+rows.length+'</span></div>'+
-'<div style="color:var(--mu);font-size:12px;margin:2px 0 4px">'+(ar?"كل عمود مكتوب تحته شو بيعني وقيمته فوقه، وأطول عمود هو أكبر قيمة.":"Each column is labelled under it with its value on top; the tallest column is the largest value.")+'</div>';
-rows.forEach(function(rw){var ci=cinfo(rw.cat),mx=Math.max(rw.cur,rw.byNow,rw.proj,rw.usual),over=Math.round((rw.proj/rw.usual-1)*100);
-var col=function(v,lab,colr){return'<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px"><b dir="ltr" style="font-size:13px">'+fmt(v)+'</b><div style="width:min(46px,80%);height:'+Math.max(4,Math.round(v/mx*110))+'px;background:'+colr+';border-radius:8px 8px 3px 3px"></div><span style="color:var(--mu);font-size:11.5px;text-align:center;line-height:1.35">'+lab+'</span></div>'};
+'<div style="color:var(--mu);font-size:12px;margin:2px 0 4px">'+(ar?"شريطان على نفس المقياس: الأول صرفك الآن ومتوقّعك، والتاني معتادك بهالوقت ومعتاد "+pl+" كامل. أطول شريط هو أكبر قيمة.":"Two bars on one scale: spent now with projected, and usual by now with usual full "+pl+". The longest bar is the largest value.")+'</div>';
+rows.forEach(function(rw){var ci=cinfo(rw.cat),mx=Math.max(rw.proj,rw.usual),over=Math.round((rw.proj/rw.usual-1)*100);
+var pc=function(v){return Math.min(100,v/mx*100).toFixed(1)};
+var bar=function(part,total,lab1,lab2,c1,c2){var w1=+pc(part),w2=Math.max(0,+pc(total)-w1);
+return'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-bottom:4px"><span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:'+c1+';vertical-align:-1px"></i> '+lab1+' <b dir="ltr">'+fmt(part)+'</b></span><span style="color:var(--mu)"><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:'+c2+';vertical-align:-1px"></i> '+lab2+' <b dir="ltr" style="color:var(--tx)">'+fmt(total)+'</b></span></div>'+
+'<div style="position:relative;height:18px;background:var(--br);border-radius:999px;overflow:hidden;margin-bottom:10px">'+
+'<div style="position:absolute;inset-inline-start:0;top:0;height:100%;width:'+w1+'%;background:'+c1+'"></div>'+
+(w2>0?'<div style="position:absolute;inset-inline-start:'+w1+'%;top:0;height:100%;width:'+w2+'%;background:'+c2+'"></div>':"")+'</div>'};
 h+='<div style="padding:12px 0;border-top:1px solid var(--br)">'+
 '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+esc(ci[1])+" "+esc(cn(rw.cat))+'</b><span class="neg" style="font-weight:800;background:var(--pr2);border-radius:999px;padding:2px 9px;font-size:12.5px">'+(ar?"المتوقع ":"Projected ")+'<span dir="ltr">+'+over+'%</span></span></div>'+
-'<div style="display:flex;align-items:flex-end;gap:6px;margin:12px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--br)">'+
-col(rw.cur,ar?"صرفت الآن":"Spent now","var(--dg)")+
-col(rw.byNow,ar?"معتادك بهالوقت":"Usual by now","var(--ac)")+
-col(rw.proj,(ar?"المتوقع لنهاية ":"Projected end of ")+pl,"#e0a526")+
-col(rw.usual,(ar?"معتاد "+pl+" كامل":"Usual full "+pl),"var(--mu)")+'</div>'+
+'<div style="margin:12px 0 2px">'+
+bar(rw.cur,rw.proj,ar?"صرفت الآن":"Spent now",(ar?"المتوقع لنهاية ":"Projected end of ")+pl,"var(--dg)","#e0a526")+
+bar(rw.byNow,rw.usual,ar?"معتادك بهالوقت":"Usual by now",(ar?"معتاد "+pl+" كامل":"Usual full "+pl),"var(--ac)","color-mix(in srgb,var(--ac) 35%,transparent)")+'</div>'+
 '<div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;color:var(--mu);font-size:13px;margin-top:7px">'+
 (rw.daily>0?'<span style="color:var(--ok);font-weight:700">'+(ar?"يكفيك":"Allow")+' <b dir="ltr">'+fmt(rw.daily)+'</b> '+t("cur")+(ar?"/يوم":"/day")+'</span>':'<span class="neg" style="font-weight:700">'+(ar?"تجاوزت المعتاد":"Past your usual")+'</span>')+
 '</div>'+
