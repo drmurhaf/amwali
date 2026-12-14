@@ -689,7 +689,7 @@ return'<div class="set"><b>'+(ar?"حفظ تلقائي يومي":"Daily auto back
 '<p style="color:var(--mu);margin:0 0 4px;font-size:12.5px">'+(ar?"نسخة احتياطية محلية تنحفظ آلياً كل يوم الساعة 2 ليلاً بتوقيت الهاتف في المجلد المختار.":"A local backup saved automatically every day at 2:00 AM phone time in the chosen folder.")+'</p>'+
 '<div class="set"><b>'+t("bkd")+'</b><button class="btn sec" '+W+' data-a="bk">'+t("bkb")+'</button></div>'+
 '<div class="set"><b>'+t("rsd")+'</b><button class="btn sec" '+W+' data-a="rsf">'+t("rsb")+'</button><input type="file" id="rs" accept=".json,application/json" hidden></div>'+
-'<div class="set"><b>'+t("impd")+'</b><button class="btn sec" '+W+' data-a="impf">'+t("impb")+'</button><input type="file" id="imp" hidden></div>'+
+'<div class="set"><b>'+(ar?"مشاركة مع Easy Money - ExpenseIQ":"Share with Easy Money - ExpenseIQ")+'</b><div style="display:flex;gap:6px;flex:none"><button class="btn sec" style="width:82px;margin:0" data-a="impf">'+(ar?"استيراد .bak":"Import .bak")+'</button><button class="btn sec" style="width:82px;margin:0" data-a="bakexp">'+(ar?"تصدير .bak":"Export .bak")+'</button></div><input type="file" id="imp" hidden></div>'+
 '<div class="set"><b>'+t("csvd")+'</b><button class="btn sec" '+W+' data-a="csv">'+t("csv")+'</button></div>'+
 '<div class="set" style="border-bottom:0"><b>'+t("clear")+'</b><button class="btn dg" '+W+' data-a="clrq">'+t("clear")+'</button></div>'})+scard("su","📤 "+t("shup"),function(){return vShare()+vUpd()})+vAbout()}
 
@@ -903,7 +903,7 @@ case"baopen":ui.ba=1;break;case"baclose":ui.ba=0;break;case"txopen":ui.tx=1;ui.l
 case"qopen":smsForm();break;case"qhdr":if((S.smsQ||[]).length)smsForm();else ui.sh="sms";break;case"qok":ui.sadd=0;break;case"qsg":var qsg=(ui.qsg||[])[+d.i];if(qsg&&ui.sq){ui.sq.note=qsg.name;$("q-note").value=qsg.name;if(qsg.cat&&hasCat(ui.sq.ty,qsg.cat)){ui.sq.cat=qsg.cat;if($("q-cat"))$("q-cat").value=qsg.cat}$("q-sg").innerHTML=""}return;case"qsave":smsSave();break;case"qskip":smsDrop(ui.sq.h);save();break;
 case"qperm":window.AndroidApp.askSms();return;case"upchk":updCheck();return;case"upopen":ui.sh="set";ui.su=true;ui.upOnly=true;break;case"upgo":if(!ui.upd||!ui.upd.url)return;ui.upd.st="dl";ui.upd.pct=0;ui.upd.e="";window.AndroidApp.updInstall(ui.upd.url);break;case"abopen":ui.m={k:"abt",i:0};break;case"abn":abtGo((ui.m&&ui.m.i||0)+1);return;case"abp":abtGo((ui.m&&ui.m.i||0)-1);return;case"abg":abtGo(+d.i);return;
 case"smopen":ui.m={k:"smf"};break;case"smadd":ui.m={k:"smf",f:{name:"",sample:"",tpl:"",dir:"out",cur:S.base||"OMR",tdirty:0,err:""}};break;case"smdel":ui.m.cdel=d.id;break;case"smdelx":ui.m.cdel=null;break;case"smdelok":S.smsCustom=(S.smsCustom||[]).filter(function(c){return c&&c.id!==d.id});ui.m.cdel=null;save();smsSync();break;case"smsave":smfSave();break;case"smtag":var smF=ui.m&&ui.m.f,smT=$("sf-t");if(!smF||!smT)return;var smA=smT.selectionStart,smB=smT.selectionEnd,smK="{"+smfTok(d.v)+"}";if(typeof smA!=="number"){smA=smB=smT.value.length}smT.value=smT.value.slice(0,smA)+smK+smT.value.slice(smB);smF.tpl=smT.value;smF.tdirty=1;smF.err="";try{smT.focus();smT.setSelectionRange(smA+smK.length,smA+smK.length)}catch(e){}smfShowChk(smF);return;case"qread":var qv=$("q-paste").value.trim(),qr=smsTake("",qv);ui.smsg=t("qr_"+qr);save();if(qr==="review"){ui.sh=null;ui.smsg="";smsForm()}break;
-case"impf":$("imp").click();return;case"impgo":doImport();return;
+case"impf":$("imp").click();return;case"impgo":doImport();return;case"bakexp":bakExport();return;
 case"x":ui.sq=null;ui.m=null;ui.err="";break;
 case"ovl":if(ev.target===el){ui.m=null;ui.err=""}else return;break;
 case"lang":S.lang=d.v;save();break;case"bcp":ui.bcp=!ui.bcp;ui.bcq="";if(ui.bcp)setTimeout(function(){var q=$("bcq");if(q)q.focus()},0);break;case"bcur":var bc=d.v;if(!(S.rates[bc]>0)){if(!WC[bc])break;S.rates[bc]=rate("USD")/WC[bc][1]}S.base=bc;ui.bcp=false;ui.bcq="";save();break;case"theme":S.theme=d.v;save();break;case"csv":csv();return;case"share":shareApp();return;
@@ -915,6 +915,22 @@ function hexdec(l){var s=l.split("").reverse().join("");if(s.length%2)s=s.slice(
 function psql(l){var m=/^INSERT INTO (\w+)\((.*?)\)\s*VALUES\((.*)\)\s*$/s.exec(l);if(!m)return null;var cols=m[2].split(",").map(function(c){return c.trim()}),v=m[3],n=v.length,vals=[],i=0;
 while(i<n){while(i<n&&(v[i]===" "||v[i]===","))i++;if(i>=n)break;if(v[i]==="'"){var j=i+1,x="";while(j<n){if(v[j]==="'"){if(v[j+1]==="'"){x+="'";j+=2;continue}break}x+=v[j++]}vals.push(x);i=j+1}else{var q=i;while(q<n&&v[q]!==",")q++;vals.push(v.slice(i,q).trim());i=q}}
 var o={};cols.forEach(function(c,k){o[c]=vals[k]});return[m[1],o]}
+function hexenc(str){var b=new TextEncoder().encode(str),h="";for(var k=0;k<b.length;k++)h+=("0"+b[k].toString(16)).slice(-2);return h.split("").reverse().join("")}
+function bakUuid(seed){var h1=0x811c9dc5,h2=0x01000193;for(var i=0;i<seed.length;i++){h1=Math.imul(h1^seed.charCodeAt(i),0x01000193);h2=Math.imul(h2+seed.charCodeAt(i),0x85ebca6b)}var x=function(n){return("0000000"+(n>>>0).toString(16)).slice(-8)};return x(h1)+"-"+x(h2).slice(0,4)+"-4"+x(h1^h2).slice(1,4)+"-a"+x(h2^0x9e37).slice(1,4)+"-"+x(h1)+x(h2).slice(0,4)}
+function bakExport(){var q=function(v){return"'"+String(v==null?"":v).replace(/'/g,"''")+"'"},lines=["[EASYMONEY_BACKUP_V3]"];
+var ins=function(tbl,cols,vals){lines.push(hexenc("INSERT INTO "+tbl+"("+cols.join(",")+") VALUES("+vals.map(q).join(",")+")"))};
+var au={},cu={};
+S.acc.forEach(function(a){au[a.id]=bakUuid("acc:"+a.id);ins("account",["uuid","name","currency","start_balance","hidden"],[au[a.id],a.name,a.cur||S.base||"OMR",a.open||0,a.hid?1:0])});
+var cats=function(arr,ty){arr.forEach(function(c){cu[ty+":"+c.id]=bakUuid("cat:"+ty+":"+c.id)})};
+cats(S.cats,"E");cats(S.icats,"I");
+var catRows=function(arr,ty){arr.forEach(function(c){ins("category",["uuid","name","type","parent_id","icon","color"],[cu[ty+":"+c.id],c.name,ty,c.par?cu[ty+":"+c.par]||"":"",c.icon||"","#FF"+String(c.color||"#0f6b5c").replace(/^#/,"").slice(0,6)])})};
+catRows(S.cats,"E");catRows(S.icats,"I");
+var trCat=bakUuid("cat:transfer");ins("category",["uuid","name","type","parent_id","icon","color"],[trCat,"Transfer","E","","","#FF888888"]);
+S.exp.slice().sort(function(a,b){return a.date<b.date?-1:1}).forEach(function(e,i){var ty=e.type||"x",dp=String(e.date).split("-"),ms=new Date(+dp[0],+dp[1]-1,+dp[2],12).getTime(),base="tran:"+e.id+":"+i;
+if(ty==="t"){ins("tran",["uuid","account_id","category_id","transfer_account_id","title","remarks","amount","tran_date","status","deleted"],[bakUuid(base+":out"),au[ea(e)]||"",trCat,au[e.to]||"",e.note||"Transfer",e.memo||"",-Math.abs(e.amount),ms,"","0"]);
+ins("tran",["uuid","account_id","category_id","transfer_account_id","title","remarks","amount","tran_date","status","deleted"],[bakUuid(base+":in"),au[e.to]||"",trCat,au[ea(e)]||"",e.note||"Transfer",e.memo||"",Math.abs(e.amt2!=null?e.amt2:e.amount),ms,"","0"])}
+else ins("tran",["uuid","account_id","category_id","transfer_account_id","title","remarks","amount","tran_date","status","deleted"],[bakUuid(base),au[ea(e)]||"",e.cat?cu[(ty==="i"?"I":"E")+":"+e.cat]||"":"", "",e.note||"",e.memo||"",(ty==="i"?1:-1)*Math.abs(e.amount),ms,"","0"])});
+var d=new Date();saveAs("amwali-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+".bak","application/octet-stream",lines.join("\n"))}
 function readBak(txt){var L=txt.split(/\r?\n/);if((L[0]||"").trim()!=="[EASYMONEY_BACKUP_V3]")return null;var R={account:[],category:[],tran:[],budget:[]};
 for(var i=1;i<L.length;i++){if(!L[i])continue;var p;try{p=psql(hexdec(L[i]))}catch(e){p=null}if(p&&R[p[0]])R[p[0]].push(p[1])}return R}
 function pad(n){return(n<10?"0":"")+n}
