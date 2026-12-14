@@ -42,6 +42,8 @@ public class SmsReceiver extends BroadcastReceiver {
                     + "|you\\s+have\\s+sent\\s+[A-Z]{3}\\s*[\\d,.]+\\s+to\\s[\\s\\S]+?\\sfrom\\s+your\\s+a/c"
                     + "|withdrawn\\s+from\\s+your\\s+a/c"
                     + "|تم\\s+[إا]يداع[\\s\\S]+?حسابك"
+                    + "|قمت\\s+بإرسال\\s+[A-Z]{3}\\s*[\\d,.]+\\s+إلى[\\s\\S]+?من\\s+حسابك\\s+\\S+\\s+باستخدام"
+                    + "|your\\s+mudaraba\\s+account\\s+\\S+\\s+has\\s+been\\s+credited\\s+by\\s+profit\\s+[A-Z]{3}\\s*[\\d,.]+\\s+on\\s+"
                     + "|you\\s+have\\s+received\\s+[A-Z]{3}\\s*[\\d,.]+\\s+from\\s[\\s\\S]+?\\sin\\s+your\\s+a/c"
                     // Saudi bank messages (Arabic)
                     + "|شراء\\s+عبر\\s+نقاط\\s+البيع\\s+بطاقة\\s*:[\\s\\S]+?لدى\\s*:[\\s\\S]+?مبلغ\\s*:"
