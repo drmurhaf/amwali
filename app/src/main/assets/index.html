@@ -30,7 +30,7 @@ option,optgroup{background:var(--sf);color:var(--tx)}
 .top h1{font-size:22px;font-weight:800;margin:0}
 .mo{display:flex;align-items:center;gap:4px;background:var(--sf);border:1px solid var(--br);border-radius:999px;padding:3px}
 .mo b{min-width:120px;text-align:center;font-weight:700;font-size:14px}
-.mos{min-width:130px;max-width:190px;text-align:center;text-align-last:center;font-weight:700;font-size:14px;border:0;background:transparent;padding:6px 4px;border-radius:999px;cursor:pointer;outline:0}
+.mos{flex:1;min-width:0;text-align:center;text-align-last:center;font-weight:700;font-size:14px;border:0;background:transparent;padding:6px 4px;border-radius:999px;cursor:pointer;outline:0}
 .mos:focus-visible{box-shadow:0 0 0 2px var(--pr)}
 .mos option,.mos optgroup{background:var(--sf);color:var(--tx);font-weight:500}
 .ib{border:0;background:transparent;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;color:var(--tx)}
@@ -154,7 +154,7 @@ input.sq{width:100%;background:var(--bg);border:1px solid var(--br);border-radiu
 .ah{display:flex;align-items:center;gap:8px;flex:1;border:0;background:transparent;color:var(--tx);cursor:pointer;padding:0;text-align:start}.ah h2{margin:0}.ah i{font-style:normal;color:var(--mu)}
 .top{flex-wrap:wrap}.top h1{flex:1}.ics{display:flex;gap:6px;order:2}.mo{order:3}.ics .ib{background:var(--sf);border:1px solid var(--br)}
 @media(min-width:640px){.mo{order:2}.ics{order:3}}
-.top{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px}.top .tr{display:flex;align-items:center;justify-content:space-between;gap:8px}.top .tr h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top h1.g{font-size:clamp(12px,3.8vw,16px)}.top h1.g .alogo{width:30px;height:30px;margin-inline-end:6px}@media(max-width:400px){.ics{gap:4px}.ics .ib{width:30px;height:30px}}.top .ics,.top .mo{flex:none}.top .dt{flex:1;min-width:0;white-space:normal;font-size:13px;font-weight:600;color:var(--mu)}.top .alogo{width:40px;height:40px;vertical-align:middle;margin-inline-end:8px}
+.top{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px}.top .tr{display:flex;align-items:center;justify-content:space-between;gap:8px}.top .tr h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top h1.g{font-size:clamp(12px,3.8vw,16px)}.top h1.g .alogo{width:30px;height:30px;margin-inline-end:6px}@media(max-width:400px){.ics{gap:4px}.ics .ib{width:30px;height:30px}}.top .ics{flex:none}.top .mo{flex:1;min-width:0;justify-content:space-between}.top .dt{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;background:var(--sf);border:1px solid var(--br);border-radius:999px;padding:8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:700;color:var(--tx)}.top .alogo{width:40px;height:40px;vertical-align:middle;margin-inline-end:8px}
 #splash{position:fixed;inset:0;z-index:99999;background:linear-gradient(#fff,#f1fbf6 55%,#e6f7ef);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .45s ease;cursor:pointer}
 #splash.out{opacity:0;pointer-events:none}
 #splash svg{position:absolute;inset:0;width:100%;height:100%}
@@ -815,7 +815,7 @@ function greet(){var n=String(S.uname||"").trim().split(/\s+/)[0];if(!n)return""
 // shrink the greeting just enough to fit on one line, whatever the phone width or name length
 function fitGreet(){var h=document.querySelector(".top h1.g");if(!h)return;var s=Math.min(16,Math.max(12,innerWidth*.038));h.style.fontSize=s+"px";while(s>11&&h.scrollWidth>h.clientWidth){s-=.5;h.style.fontSize=s+"px"}}
 // today's date, shown small next to the title on the same line
-function dtl(){return'<span class="dt">'+new Date().toLocaleDateString(S.lang==="ar"?"ar-u-nu-latn":"en-US",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'</span>'}
+function dtl(){return'<span class="dt">📅 '+new Date().toLocaleDateString(S.lang==="ar"?"ar-u-nu-latn":"en-US",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'</span>'}
 function $(i){return document.getElementById(i)}
 
 function saveAs(name,type,txt){if(window.AndroidApp){window.AndroidApp.saveFile(name,type,txt);return}var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
