@@ -427,19 +427,17 @@ var per=(bp.k==="range"?'<div style="display:flex;gap:6px;margin-bottom:10px"><i
 var pl=ar?(bp.k==="q"?"الربع":bp.k==="h"?"النصف":bp.k==="y"?"السنة":bp.k==="range"?"المدة":"الشهر"):(bp.k==="q"?"quarter":bp.k==="h"?"half-year":bp.k==="y"?"year":bp.k==="range"?"period":"month");
 if(!rows.length)return per+'<div class="card empty">'+(ar?"✅ لا انحرافات في "+pl+"، مصاريفك ضمن معتادك.":"✅ No deviations this "+pl+"; spending is within your usual.")+"</div>";
 var h=per+'<div class="card"><div class="ch"><h2>📡 '+(ar?"رادار أموالي":"Amwali radar")+'</h2><span class="neg" style="font-weight:800">'+rows.length+'</span></div>'+
-'<div style="display:flex;gap:14px;flex-wrap:wrap;color:var(--mu);font-size:12px;margin:2px 0 4px">'+
-'<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--dg);vertical-align:-2px"></i> '+(ar?"الآن":"Now")+'</span>'+
-'<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--ac);vertical-align:-2px"></i> '+(ar?"معتادك بهالوقت من "+pl:"Your usual by now")+'</span></div>';
-rows.forEach(function(rw){var ci=cinfo(rw.cat),mx=Math.max(rw.cur,rw.byNow)*1.05,pc=function(v){return Math.min(100,v/mx*100).toFixed(1)},over=rw.byNow>0?Math.round((rw.cur/rw.byNow-1)*100):Math.round((rw.proj/rw.usual-1)*100);
+'<div style="color:var(--mu);font-size:12px;margin:2px 0 4px">'+(ar?"كل عمود مكتوب تحته شو بيعني وقيمته فوقه، وأطول عمود هو أكبر قيمة.":"Each column is labelled under it with its value on top; the tallest column is the largest value.")+'</div>';
+rows.forEach(function(rw){var ci=cinfo(rw.cat),mx=Math.max(rw.cur,rw.byNow,rw.proj,rw.usual),over=Math.round((rw.proj/rw.usual-1)*100);
+var col=function(v,lab,colr){return'<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px"><b dir="ltr" style="font-size:13px">'+fmt(v)+'</b><div style="width:min(46px,80%);height:'+Math.max(4,Math.round(v/mx*110))+'px;background:'+colr+';border-radius:8px 8px 3px 3px"></div><span style="color:var(--mu);font-size:11.5px;text-align:center;line-height:1.35">'+lab+'</span></div>'};
 h+='<div style="padding:12px 0;border-top:1px solid var(--br)">'+
-'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+esc(ci[1])+" "+esc(cn(rw.cat))+'</b><span class="neg" style="font-weight:800;background:var(--pr2);border-radius:999px;padding:2px 9px" dir="ltr">+'+over+'%</span></div>'+
-'<div style="margin:10px 0 7px;display:grid;gap:7px">'+
-'<div style="display:flex;align-items:center;gap:8px"><span style="flex:none;width:104px;color:var(--mu);font-size:12px">'+(ar?"الآن":"Now")+'</span><div style="flex:1;height:16px;background:var(--br);border-radius:999px;overflow:hidden"><div style="height:100%;width:'+pc(rw.cur)+'%;background:var(--dg);border-radius:999px"></div></div><b dir="ltr" style="flex:none;min-width:52px;text-align:end">'+fmt(rw.cur)+'</b></div>'+
-'<div style="display:flex;align-items:center;gap:8px"><span style="flex:none;width:104px;color:var(--mu);font-size:12px">'+(ar?"معتادك بهالوقت":"Usual by now")+'</span><div style="flex:1;height:16px;background:var(--br);border-radius:999px;overflow:hidden"><div style="height:100%;width:'+pc(rw.byNow)+'%;background:var(--ac);border-radius:999px"></div></div><b dir="ltr" style="flex:none;min-width:52px;text-align:end">'+fmt(rw.byNow)+'</b></div></div>'+
-'<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;color:var(--mu);font-size:13px">'+
-'<span>'+(ar?"الآن":"Now")+' <b dir="ltr" style="color:var(--tx)">'+fmt(rw.cur)+'</b></span>'+
-'<span>'+(ar?"معتاد "+pl+" كامل":"Usual full "+pl)+' <b dir="ltr" style="color:var(--tx)">'+fmt(rw.usual)+'</b></span>'+
-'<span>'+(ar?"المتوقع":"Projected")+' <b dir="ltr" class="neg">'+fmt(rw.proj)+'</b> '+t("cur")+'</span>'+
+'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+esc(ci[1])+" "+esc(cn(rw.cat))+'</b><span class="neg" style="font-weight:800;background:var(--pr2);border-radius:999px;padding:2px 9px;font-size:12.5px">'+(ar?"المتوقع ":"Projected ")+'<span dir="ltr">+'+over+'%</span></span></div>'+
+'<div style="display:flex;align-items:flex-end;gap:6px;margin:12px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--br)">'+
+col(rw.cur,ar?"صرفت الآن":"Spent now","var(--dg)")+
+col(rw.byNow,ar?"معتادك بهالوقت":"Usual by now","var(--ac)")+
+col(rw.proj,(ar?"المتوقع لنهاية ":"Projected end of ")+pl,"#e0a526")+
+col(rw.usual,(ar?"معتاد "+pl+" كامل":"Usual full "+pl),"var(--mu)")+'</div>'+
+'<div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;color:var(--mu);font-size:13px;margin-top:7px">'+
 (rw.daily>0?'<span style="color:var(--ok);font-weight:700">'+(ar?"يكفيك":"Allow")+' <b dir="ltr">'+fmt(rw.daily)+'</b> '+t("cur")+(ar?"/يوم":"/day")+'</span>':'<span class="neg" style="font-weight:700">'+(ar?"تجاوزت المعتاد":"Past your usual")+'</span>')+
 '</div>'+
 '<p style="margin:8px 0 0;color:var(--mu);font-size:13px;line-height:1.7">'+(ar?"صرفت حتى الآن ":"Spent so far ")+"<b dir=\"ltr\">"+fmt(rw.cur)+"</b> "+t("cur")+(ar?" بينما معتادك بهالوقت من "+pl+" حوالي ":" while your usual by this point in the "+pl+" is about ")+"<b dir=\"ltr\">"+fmt(rw.byNow)+"</b> "+t("cur")+". "+(ar?"إذا أكملت بنفس الوتيرة قد تنهي "+pl+" قرب ":"At this pace you may end the "+pl+" near ")+"<b dir=\"ltr\">"+fmt(rw.proj)+"</b> "+t("cur")+(ar?" بدل معتادك ":" instead of your usual ")+"<b dir=\"ltr\">"+fmt(rw.usual)+"</b> "+t("cur")+"."+'</p>'+
