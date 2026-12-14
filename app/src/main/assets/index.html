@@ -417,7 +417,7 @@ if(idx.length<2||o.cur<=0||skip.indexOf(c)>-1)return;
 var usual=med(idx.map(function(j){return o.full[j]}));
 var byNow=med(idx.map(function(j){return o.part[j]||0}));
 if(usual<=0)return;
-var proj=byNow>0?o.cur/Math.max(byNow/usual,.05):o.cur*len/elapsed;
+var proj=o.cur*len/elapsed;
 var excess=o.cur-byNow;
 if(o.cur>byNow*1.2&&excess>Math.max(5,usual*.08)&&proj>usual*1.15)
 out.push({cat:c,cur:o.cur,byNow:byNow,usual:usual,proj:proj,excess:excess,daily:Math.max(0,(usual-o.cur)/Math.max(1,len-elapsed))})});
