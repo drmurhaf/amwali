@@ -408,16 +408,17 @@ pf=fym+"-01";pt=tym+"-"+(last<10?"0":"")+last}
 past.push({from:pf,to:pt,partTo:shd(pf,elapsed-1)})}
 var byCat={};
 S.exp.forEach(function(e){if((e.type||"x")!=="x"||e.nobud)return;var c=top(e.cat),v=e.amount*rb(acur(ea(e)));
-var o=byCat[c]||(byCat[c]={cur:0,full:{},part:{}});
+var o=byCat[c]||(byCat[c]={cur:0,full:{},part:{},mx:{}});
 if(e.date>=r.from&&e.date<=td&&e.date<=r.to)o.cur+=v;
-else for(var j=0;j<past.length;j++){if(e.date>=past[j].from&&e.date<=past[j].to){o.full[j]=(o.full[j]||0)+v;if(e.date<=past[j].partTo)o.part[j]=(o.part[j]||0)+v;break}}});
+else for(var j=0;j<past.length;j++){if(e.date>=past[j].from&&e.date<=past[j].to){o.full[j]=(o.full[j]||0)+v;if(e.date<=past[j].partTo)o.part[j]=(o.part[j]||0)+v;o.mx[j]=Math.max(o.mx[j]||0,v);break}}});
 var skip=(S.radarSkip&&S.radarSkip[radarKey()])||[],out=[];
 Object.keys(byCat).forEach(function(c){var o=byCat[c],idx=past.map(function(_,j){return j}).filter(function(j){return o.full[j]>0});
 if(idx.length<2||o.cur<=0||skip.indexOf(c)>-1)return;
 var usual=med(idx.map(function(j){return o.full[j]}));
 var byNow=med(idx.map(function(j){return o.part[j]||0}));
 if(usual<=0)return;
-var proj=o.cur*len/elapsed;
+var big=med(idx.map(function(j){return o.mx[j]||0}));
+var proj=big>=usual*.4?Math.max(o.cur,elapsed<len?big:0)+Math.max(0,usual-big)*(len-elapsed)/len:o.cur*len/elapsed;
 var excess=o.cur-byNow;
 if(o.cur>byNow*1.2&&excess>Math.max(5,usual*.08)&&proj>usual*1.15)
 out.push({cat:c,cur:o.cur,byNow:byNow,usual:usual,proj:proj,excess:excess,daily:Math.max(0,(usual-o.cur)/Math.max(1,len-elapsed))})});
