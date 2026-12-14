@@ -438,7 +438,7 @@ return'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:
 h+='<div style="padding:12px 0;border-top:1px solid var(--br)">'+
 '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+esc(ci[1])+" "+esc(cn(rw.cat))+'</b><span class="neg" style="font-weight:800;background:var(--pr2);border-radius:999px;padding:2px 9px;font-size:12.5px">'+(ar?"المتوقع ":"Projected ")+'<span dir="ltr">+'+over+'%</span></span></div>'+
 '<div style="margin:12px 0 2px">'+
-bar(rw.cur,rw.proj,ar?"صرفت الآن":"Spent now",(ar?"المتوقع لنهاية ":"Projected end of ")+pl,"#f28b82","#b71c1c")+
+bar(rw.cur,rw.proj,ar?"صرفت الآن":"Spent now",(ar?"المتوقع لنهاية ":"Projected end of ")+pl,"#b71c1c","#f28b82")+
 bar(rw.byNow,rw.usual,ar?"معتادك بهالوقت":"Usual by now",(ar?"معتاد "+pl+" كامل":"Usual full "+pl),"var(--ac)","color-mix(in srgb,var(--ac) 35%,transparent)")+'</div>'+
 '<div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;color:var(--mu);font-size:13px;margin-top:7px">'+
 (rw.daily>0?'<span style="color:var(--ok);font-weight:700">'+(ar?"يكفيك":"Allow")+' <b dir="ltr">'+fmt(rw.daily)+'</b> '+t("cur")+(ar?"/يوم":"/day")+'</span>':'<span class="neg" style="font-weight:700">'+(ar?"تجاوزت المعتاد":"Past your usual")+'</span>')+
