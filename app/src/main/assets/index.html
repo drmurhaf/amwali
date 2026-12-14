@@ -1117,6 +1117,15 @@ if((m=s.match(new RegExp("(?:الرمز ?: ?\\d+ )?مدفوعات [إا]نترن
 return smsCustom(s,ts)}
 function smsHash(b){var s=String(b).replace(/\s+/g," ").trim(),h=5381,i;for(i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+"-"+s.length}
 function ruleKey(p){return p.party?p.kind+":"+nk(p.party):""}
+/* merchant names vary a little between messages (branch, city); reuse the saved name/category of a close earlier merchant */
+function ruleFind(p){if(!p.party)return null;var exact=S.smsRules[ruleKey(p)];if(exact)return exact;
+var tk=function(w){return w.split(/[^a-z0-9\u0600-\u06ff]+/).filter(function(x){return x.length>2&&!/\d/.test(x)})};
+var a=tk(nk(p.party));if(!a.length)return null;var best=null,bs=0;
+Object.keys(S.smsRules).forEach(function(k){var i=k.indexOf(":");if(k.slice(0,i)!==p.kind)return;
+var b=tk(k.slice(i+1)),sh=a.filter(function(w){return b.indexOf(w)>-1}).length;
+if(!sh)return;var score=sh/Math.min(a.length,b.length);
+if((sh>=2||score===1)&&score>bs){bs=score;best=S.smsRules[k]}});
+return best}
 function conv(v,from,to){return rdc(v*rate(from)/rate(to),to)}
 function smsDup(date,amt,acc){return S.exp.some(function(e){return e.date===date&&((ea(e)===acc&&Math.abs(e.amount-amt)<.0005)||(e.to===acc&&Math.abs(e.amt2-amt)<.0005))})}
 function histCat(ty,note){var q=nk(note);if(!q)return"";var l=items(ty).filter(function(x){return x.cat&&hasCat(ty,x.cat)}),i,b,n,best=null,bs=0,
@@ -1129,12 +1138,12 @@ function hasCat(ty,id){return listC(ty).some(function(c){return c[0]===id})}
 /* returns "added", "review", "seen" or "other" */
 function smsTake(sender,body,ts){smsInit();var p=parseSms(body,ts);if(!p)return"other";var h=smsHash(body);if(S.smsSeen.indexOf(h)>-1)return"seen";
 S.smsSeen=S.smsSeen.concat(h).slice(-1000);
-var acc=S.smsAcc[p.akey],rl=S.smsRules[ruleKey(p)];
+var acc=S.smsAcc[p.akey],rl=ruleFind(p);
 // added without asking only when sender, account and item were all approved before and nothing looks doubtful
 if(sender&&S.smsOk[sender]&&accO(acc)&&acur(acc)===p.cur&&rl&&rl.type!=="t"&&hasCat(rl.type,rl.cat)&&!smsDup(p.date,p.amt,acc)){
 S.exp.push({id:newId(),type:rl.type,acc:acc,amount:rdc(p.amt,p.cur),note:rl.note,date:p.date,cat:rl.cat});return"added"}
 S.smsQ.push({h:h,sender:sender,body:body,p:p});return"review"}
-function smsForm(){smsInit();var x=S.smsQ[0];if(!x){ui.sq=null;return}var p=x.p,rl=S.smsRules[ruleKey(p)]||{},acc=accO(S.smsAcc[p.akey])?S.smsAcc[p.akey]:"";
+function smsForm(){smsInit();var x=S.smsQ[0];if(!x){ui.sq=null;return}var p=x.p,rl=ruleFind(p)||{},acc=accO(S.smsAcc[p.akey])?S.smsAcc[p.akey]:"";
 var ty=rl.type||(p.kind==="atm"?"t":p.dir==="out"?"x":"i"),note=rl.note!=null?rl.note:p.kind==="salary"?t("isal"):p.party,cat=rl.cat||"";
 if(!cat&&note)cat=histCat(ty,note)||"";
 if(!cat&&p.kind==="salary")cat="isal";
