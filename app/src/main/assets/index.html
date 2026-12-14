@@ -1105,6 +1105,8 @@ if(m=s.match(new RegExp("You have received "+A+" from (.+?) in your a/c (\\S+) u
 if(m=s.match(new RegExp("You have sent "+A+" to (.+?) from your a/c (\\S+) on "+D,"i")))return r("sent","out",m[1],m[2],m[5],m[4],m[3]);
 if(m=s.match(new RegExp(A+" withdrawn from your a/c (\\S+) through ATM on "+D,"i")))return r("atm","out",m[1],m[2],m[4],m[3],"");
 if(m=s.match(/تم [إا]يداع ([\d,]+(?:\.\d+)?) ?([A-Z]{3}) [إا]لى حسابك رقم ?([0-9Xx*#]+) ?بتاريخ ?(\d{4}\/\d{2}\/\d{2})/))return r(/ATM/i.test(s)?"atm":"plain","in",m[2],m[1],m[4],m[3],"");
+if(m=s.match(/قمت بإرسال ([A-Z]{3}) ([\d,]+(?:\.\d+)?) إلى (.+?) من حسابك (\S+) باستخدام/)){var p2=r("sent","out",m[1],m[2],dayOf(ts),m[4],m[3]);if(p2)p2.nodate=1;return p2}
+if(m=s.match(new RegExp("Your Mudaraba account (\\S+) has been credited by profit "+A+" on (\\d{2}/\\d{2}/\\d{4}|\\d{4}-\\d{2}-\\d{2}|\\d{1,2} [A-Za-z]{3} \\d{4})","i")))return r("named","in",m[2],m[3],m[4],m[1],"Mudaraba profit");
 /* Saudi bank messages (Arabic). "SR" means SAR; a message without a currency is taken as SAR; a message without a card gets the account key ONLINE */
 var N="([\\d,]+(?:\\.\\d+)?)",C="([0-9*#Xx]+)",Y="([A-Za-z]{2,3})",T="(\\d{1,4}[/.-]\\d{1,2}[/.-]\\d{1,4}) \\d{1,2}:\\d{2}",BL="(?: رصيد ?: ?[\\d,]+(?:\\.\\d+)?(?: ?[A-Za-z]{2,3})?)?",p,
 sa=function(k,dr,c,a,dt,ac,pt){var x=smfDate(String(dt).replace(/^(\d{1,2}[\/.-]\d{1,2}[\/.-])(\d)$/,function(w,b,d){return b+"0"+d}),ts);return x?r(k,dr,/^SR$/i.test(c)?"SAR":c,a,x,String(ac).replace(/^[*#Xx]+/,"")||"ONLINE",pt):null};
@@ -1210,6 +1212,8 @@ var SMF_BUILT=[
 ["تحويل صادر","Money sent","You have sent {cur} {amt} to {party} from your a/c {acc} on {date}"],
 ["سحب من الصراف","ATM withdrawal","{cur} {amt} withdrawn from your a/c {acc} through ATM on {date}"],
 ["إيداع (رسالة عربية)","Deposit (Arabic message)","تم إيداع {amt} {cur} إلى حسابك رقم {acc} بتاريخ {date}"],
+["إرسال بالهاتف النقال (رسالة عربية)","Mobile payment sent (Arabic message)","عزيزي الزبون، لقد قمت بإرسال {cur} {amt} إلى {party} من حسابك {acc} باستخدام خدمات الدفع عبر الهاتف النقال/ المحفظة الإلكترونية"],
+["أرباح مضاربة","Mudaraba profit","Your Mudaraba account {acc} has been credited by profit {cur} {amt} on {date}"],
 ["شراء بنقاط البيع (السعودية)","Point-of-sale purchase (Saudi)","شراء عبر نقاط البيع بطاقة:{acc};… لدى:{party} مبلغ:{amt} {cur} رصيد:… {date} {time}"],
 ["شراء إنترنت (السعودية)","Online purchase (Saudi)","شراء إنترنت بـ{cur} {amt} عبر{acc};… لـ{party} رصيد:… {date} {time}"],
 ["استرداد مبلغ على البطاقة (السعودية)","Card refund (Saudi)","استرداد مبلغ بطاقة: {acc}; … مبلغ: {amt} {cur} التاجر: {party} في: {date} {time}"],
