@@ -438,7 +438,7 @@ return'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:
 h+='<div style="padding:12px 0;border-top:1px solid var(--br)">'+
 '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+esc(ci[1])+" "+esc(cn(rw.cat))+'</b><span class="neg" style="font-weight:800;background:var(--pr2);border-radius:999px;padding:2px 9px;font-size:12.5px">'+(ar?"المتوقع ":"Projected ")+'<span dir="ltr">+'+over+'%</span></span></div>'+
 '<div style="margin:12px 0 2px">'+
-bar(rw.cur,rw.proj,ar?"صرفت الآن":"Spent now",(ar?"المتوقع لنهاية ":"Projected end of ")+pl,"var(--dg)","#e0a526")+
+bar(rw.cur,rw.proj,ar?"صرفت الآن":"Spent now",(ar?"المتوقع لنهاية ":"Projected end of ")+pl,"#e07a2e","var(--dg)")+
 bar(rw.byNow,rw.usual,ar?"معتادك بهالوقت":"Usual by now",(ar?"معتاد "+pl+" كامل":"Usual full "+pl),"var(--ac)","color-mix(in srgb,var(--ac) 35%,transparent)")+'</div>'+
 '<div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;color:var(--mu);font-size:13px;margin-top:7px">'+
 (rw.daily>0?'<span style="color:var(--ok);font-weight:700">'+(ar?"يكفيك":"Allow")+' <b dir="ltr">'+fmt(rw.daily)+'</b> '+t("cur")+(ar?"/يوم":"/day")+'</span>':'<span class="neg" style="font-weight:700">'+(ar?"تجاوزت المعتاد":"Past your usual")+'</span>')+
@@ -666,7 +666,7 @@ var h='<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><b
 if(!o)return h+'</div>';
 ui.copen=ui.copen||{};
 var l=tops(ty),wk=l.filter(function(c){return kids(ty,c[0]).length}),allOpen=wk.length&&wk.every(function(c){return ui.copen[ty+":"+c[0]]});
-h+='<div style="display:flex;gap:8px;align-items:center"><div class="seg" style="flex:1">'+[["x","tx"],["i","ti"]].map(function(x){return'<button data-a="ctab" data-v="'+x[0]+'" class="'+(ty===x[0]?"on":"")+'">'+t(x[1])+'</button>'}).join("")+'</div>'+(wk.length?'<button class="btn sec sm" data-a="call" data-v="'+(allOpen?"0":"1")+'" style="flex:none">'+(allOpen?(ar?"طيّ الكل":"Collapse all"):(ar?"فتح الكل":"Expand all"))+'</button>':"")+'</div>';
+h+='<div style="display:flex;gap:8px;align-items:center"><div class="seg" style="flex:1">'+[["x","tx"],["i","ti"]].map(function(x){return'<button data-a="ctab" data-v="'+x[0]+'" class="'+(ty===x[0]?"on":"")+'">'+t(x[1])+'</button>'}).join("")+'</div>'+(wk.length?'<button class="btn sec sm" data-a="cexpall" data-v="'+(allOpen?"0":"1")+'" style="flex:none">'+(allOpen?(ar?"طيّ الكل":"Collapse all"):(ar?"فتح الكل":"Expand all"))+'</button>':"")+'</div>';
 h+='<p style="color:var(--mu);margin:8px 0 2px;font-size:12px">'+(ar?"لإعادة الترتيب اضغط مطولاً على ⠿ في الطرف ثم اسحب.":"To reorder, press and hold ⠿ at the edge, then drag.")+'</p>';
 var line=function(c,isTop,kc,open){var id=c[0];
 var btn=function(a,ic,lb){return'<button class="ib" data-a="'+a+'" data-id="'+esc(id)+'" aria-label="'+lb+'" title="'+lb+'">'+ic+'</button>'};
@@ -841,7 +841,7 @@ case"attachcam":snap();ui.attMenu=0;if(window.AndroidApp&&window.AndroidApp.pick
 case"attdel":snap();ui.m.att="";break;
 case"attopen":if(window.AndroidApp&&window.AndroidApp.openAttach)window.AndroidApp.openAttach(ui.m&&ui.m.att?ui.m.att:d.v||"");return;
 case"biounlock":bioAsk("unlock");break;
-case"ctg":ui.co=!ui.co;break;case"ctab":ui.cty=d.v;break;case"cexp":ui.copen=ui.copen||{};var ck=(ui.cty||"x")+":"+d.id;ui.copen[ck]=!ui.copen[ck];break;case"call":ui.copen=ui.copen||{};var cty2=ui.cty||"x";tops(cty2).forEach(function(c){if(kids(cty2,c[0]).length)ui.copen[cty2+":"+c[0]]=d.v==="1"});break;case"cmv":moveCat(ui.cty||"x",d.id,+d.i+ +d.v);break;
+case"ctg":ui.co=!ui.co;break;case"ctab":ui.cty=d.v;break;case"cexp":ui.copen=ui.copen||{};var ck=(ui.cty||"x")+":"+d.id;ui.copen[ck]=!ui.copen[ck];break;case"cexpall":ui.copen=ui.copen||{};var cty2=ui.cty||"x";tops(cty2).forEach(function(c){if(kids(cty2,c[0]).length)ui.copen[cty2+":"+c[0]]=d.v==="1"});break;case"cmv":moveCat(ui.cty||"x",d.id,+d.i+ +d.v);break;
 case"cnew":ui.err="";ui.m={k:"cat",ty:ui.cty||"x"};break;case"csub":ui.err="";ui.m={k:"cat",ty:ui.cty||"x",par:d.id};break;case"cedit":ui.err="";ui.m={k:"cat",ty:ui.cty||"x",id:d.id};break;
 case"csave":var cm=ui.m,arr=cm.ty==="i"?S.icats:S.cats,cur=arr.filter(function(c){return c.id===cm.id})[0],pid=cur?cur.par:cm.par,name=$("cat-n").value.trim(),icon=$("cat-i").value.replace(/[<>&"'\s]/g,"");
 var sibs=pid?kids(cm.ty,pid):tops(cm.ty);ui.m.name=name;ui.m.icon=icon;
