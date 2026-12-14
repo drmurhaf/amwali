@@ -900,7 +900,7 @@ save();break;
 case"delq":ui.m={k:"del",id:d.id};break;case"dx":S.exp=S.exp.filter(function(e){return e.id!==+ui.m.id});ui.m=null;save();break;
 case"clrq":ui.m={k:"clr"};break;case"cx":try{localStorage.removeItem(K)}catch(e){}location.reload();return;
 case"baopen":ui.ba=1;break;case"baclose":ui.ba=0;break;case"txopen":ui.tx=1;ui.lim=30;break;case"txclose":ui.tx=0;ui.lim=30;ui.scr="tx";break;case"more":ui.lim+=200;break;case"bk":backup();return;case"rsf":$("rs").click();return;case"rsgo":try{localStorage.setItem(K,JSON.stringify(ui.m.d))}catch(e){ui.m={k:"msg",text:t("rsfail")};break}location.reload();return;
-case"qopen":smsForm();break;case"qhdr":if((S.smsQ||[]).length)smsForm();else ui.sh="sms";break;case"qok":ui.sadd=0;break;case"qsg":var qsg=(ui.qsg||[])[+d.i];if(qsg&&ui.sq){ui.sq.note=qsg.name;$("q-note").value=qsg.name;if(qsg.cat&&hasCat(ui.sq.ty,qsg.cat)){ui.sq.cat=qsg.cat;if($("q-cat"))$("q-cat").value=qsg.cat}$("q-sg").innerHTML=""}return;case"qsave":smsSave();break;case"qskip":smsDrop(ui.sq.h);save();break;
+case"qopen":smsForm();break;case"qhdr":if((S.smsQ||[]).length)smsForm();else ui.sh="sms";break;case"qok":ui.sadd=0;break;case"qsg":var qsg=(ui.qsg||[])[+d.i];if(qsg&&ui.sq){ui.sq.note=qsg.name;$("q-note").value=qsg.name;if(qsg.cat&&hasCat(ui.sq.ty,qsg.cat)){ui.sq.cat=qsg.cat;if($("q-cat"))$("q-cat").value=qsg.cat}$("q-sg").innerHTML=""}return;case"qorig":var qx=S.smsQ.filter(function(q){return q.h===ui.sq.h})[0];if(qx&&ui.sq){ui.sq.note=qx.p.party;$("q-note").value=qx.p.party;qSuggest()}return;case"qsave":smsSave();break;case"qskip":smsDrop(ui.sq.h);save();break;
 case"qperm":window.AndroidApp.askSms();return;case"upchk":updCheck();return;case"upopen":ui.sh="set";ui.su=true;ui.upOnly=true;break;case"upgo":if(!ui.upd||!ui.upd.url)return;ui.upd.st="dl";ui.upd.pct=0;ui.upd.e="";window.AndroidApp.updInstall(ui.upd.url);break;case"abopen":ui.m={k:"abt",i:0};break;case"abn":abtGo((ui.m&&ui.m.i||0)+1);return;case"abp":abtGo((ui.m&&ui.m.i||0)-1);return;case"abg":abtGo(+d.i);return;
 case"smopen":ui.m={k:"smf"};break;case"smadd":ui.m={k:"smf",f:{name:"",sample:"",tpl:"",dir:"out",cur:S.base||"OMR",tdirty:0,err:""}};break;case"smdel":ui.m.cdel=d.id;break;case"smdelx":ui.m.cdel=null;break;case"smdelok":S.smsCustom=(S.smsCustom||[]).filter(function(c){return c&&c.id!==d.id});ui.m.cdel=null;save();smsSync();break;case"smsave":smfSave();break;case"smtag":var smF=ui.m&&ui.m.f,smT=$("sf-t");if(!smF||!smT)return;var smA=smT.selectionStart,smB=smT.selectionEnd,smK="{"+smfTok(d.v)+"}";if(typeof smA!=="number"){smA=smB=smT.value.length}smT.value=smT.value.slice(0,smA)+smK+smT.value.slice(smB);smF.tpl=smT.value;smF.tdirty=1;smF.err="";try{smT.focus();smT.setSelectionRange(smA+smK.length,smA+smK.length)}catch(e){}smfShowChk(smF);return;case"qread":var qv=$("q-paste").value.trim(),qr=smsTake("",qv);ui.smsg=t("qr_"+qr);save();if(qr==="review"){ui.sh=null;ui.smsg="";smsForm()}break;
 case"impf":$("imp").click();return;case"impgo":doImport();return;case"bakexp":bakExport();return;
@@ -1119,10 +1119,14 @@ function smsHash(b){var s=String(b).replace(/\s+/g," ").trim(),h=5381,i;for(i=0;
 function ruleKey(p){return p.party?p.kind+":"+nk(p.party):""}
 /* merchant names vary a little between messages (branch, city); reuse the saved name/category of a close earlier merchant */
 function ruleFind(p){if(!p.party)return null;var exact=S.smsRules[ruleKey(p)];if(exact)return exact;
-var tk=function(w){return w.split(/[^a-z0-9\u0600-\u06ff]+/).filter(function(x){return x.length>2&&!/\d/.test(x)})};
+var svc=/^(pharmacy|exchange|petrol|fuel|station|supermarket|hypermarket|market|restaurant|cafe|coffee|hotel|hospital|clinic|school|university|telecom|insurance|bank|airlines|travel|mall|store|shop|shopping)$/;
+var raw=function(w){return w.split(/[^a-z0-9\u0600-\u06ff]+/).filter(function(x){return x.length>2&&!/\d/.test(x)})};
+var tk=function(w){return raw(w).filter(function(x){return!svc.test(x)})};
 var a=tk(nk(p.party));if(!a.length)return null;var best=null,bs=0;
+var sa=raw(nk(p.party)).filter(function(w){return svc.test(w)}).sort().join(",");
 Object.keys(S.smsRules).forEach(function(k){var i=k.indexOf(":");if(k.slice(0,i)!==p.kind)return;
-var b=tk(k.slice(i+1)),sh=a.filter(function(w){return b.indexOf(w)>-1}).length;
+if(raw(k.slice(i+1)).filter(function(w){return svc.test(w)}).sort().join(",")!==sa)return;var b=tk(k.slice(i+1));
+var sh=a.filter(function(w){return b.indexOf(w)>-1}).length;
 if(!sh)return;var score=sh/Math.min(a.length,b.length);
 if((sh>=2||score===1)&&score>bs){bs=score;best=S.smsRules[k]}});
 return best}
@@ -1138,7 +1142,7 @@ function hasCat(ty,id){return listC(ty).some(function(c){return c[0]===id})}
 /* returns "added", "review", "seen" or "other" */
 function smsTake(sender,body,ts){smsInit();var p=parseSms(body,ts);if(!p)return"other";var h=smsHash(body);if(S.smsSeen.indexOf(h)>-1)return"seen";
 S.smsSeen=S.smsSeen.concat(h).slice(-1000);
-var acc=S.smsAcc[p.akey],rl=ruleFind(p);
+var acc=S.smsAcc[p.akey],rl=S.smsRules[ruleKey(p)];
 // added without asking only when sender, account and item were all approved before and nothing looks doubtful
 if(sender&&S.smsOk[sender]&&accO(acc)&&acur(acc)===p.cur&&rl&&rl.type!=="t"&&hasCat(rl.type,rl.cat)&&!smsDup(p.date,p.amt,acc)){
 S.exp.push({id:newId(),type:rl.type,acc:acc,amount:rdc(p.amt,p.cur),note:rl.note,date:p.date,cat:rl.cat});return"added"}
@@ -1163,7 +1167,7 @@ h+=w.map(function(m){return'<div class="err">⚠️ '+esc(m)+'</div>'}).join("")
 h+='<div class="fm">'+(p.nodate?'<label>'+t("date")+'</label><input id="q-date" type="date" value="'+p.date+'">':"")+'<label>'+t("qtype")+' · <span dir="ltr">'+p.date+'</span></label><select id="q-ty">'+opt("x",t("tx"),f.ty)+opt("i",t("ti"),f.ty)+opt("t",t("qtr"),f.ty)+'</select>';
 h+='<label>'+t("qacc")+(p.kind==="salary"?"":' <span dir="ltr">'+esc(p.akey)+'</span>')+'</label><select id="q-acc">'+accs(f.acc)+'</select>';
 if(f.ty==="t")h+='<label>'+t(p.dir==="out"?"qto":"qfrom")+'</label><select id="q-other">'+accs(f.other)+'</select>';
-h+='<label>'+t("qamt")+(f.acc?" ("+acur(f.acc)+")":"")+'</label><input id="q-amt" type="number" step="any" min="0" value="'+amt+'"><label>'+t("item")+'</label><input id="q-note" maxlength="120" autocomplete="off" value="'+esc(f.note)+'"><div class="chips" id="q-sg" style="margin:6px 0 0"></div>';
+h+='<label>'+t("qamt")+(f.acc?" ("+acur(f.acc)+")":"")+'</label><input id="q-amt" type="number" step="any" min="0" value="'+amt+'"><label>'+t("item")+'</label><input id="q-note" maxlength="120" autocomplete="off" value="'+esc(f.note)+'">'+(p.party&&nk(p.party)!==nk(f.note)?'<div style="margin:6px 0 0"><button type="button" class="btn sec sm" data-a="qorig">'+(S.lang==="ar"?"الاسم الأصلي بالرسالة: ":"Original name in message: ")+'<span dir="ltr">'+esc(p.party)+'</span></button></div>':"")+'<div class="chips" id="q-sg" style="margin:6px 0 0"></div>';
 if(f.ty!=="t")h+='<label>'+t("cat")+'</label><select id="q-cat">'+opt("",t("qpick"),f.cat)+listC(f.ty).map(function(c){return opt(c[0],c[1]+" "+full(c[0]),f.cat)}).join("")+'</select>';
 return h+'</div><div class="err">'+esc(f.err)+'</div><div class="acts"><button class="btn dg" data-a="qskip">'+t("qskip")+'</button><button class="btn sec" data-a="x">'+t("qlater")+'</button><button class="btn" data-a="qsave">'+t("save")+'</button></div></div></div>'}
 function qSuggest(){var f=ui.sq,box=$("q-sg");if(!f||!box||f.ty==="t")return;var q=nk($("q-note").value),all=q?items(f.ty):[],hit=all.filter(function(x){return x.k===q})[0];
