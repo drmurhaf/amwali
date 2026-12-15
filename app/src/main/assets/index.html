@@ -820,8 +820,8 @@ else if(cs.length===1)csLabel="💳 "+esc(accN(cs[0]));
 else{var csCurs=[];cs.forEach(function(id){var c=acur(id);if(csCurs.indexOf(c)<0)csCurs.push(c)});
 var grp=csCurs.length===1&&S.acc.filter(function(a){return a.cur===csCurs[0]}).length===cs.length?csCurs[0]:null;
 csLabel=grp?"💳 "+(ar?"جميع حسابات ":"All ")+grp+(ar?"":" accounts"):"💳 "+cs.length+" "+(ar?"حسابات مختارة":"accounts selected")}
-var st="width:auto;max-width:31vw;min-width:0;flex:0 1 auto;margin:0;padding:4px 6px;font-size:12px;vertical-align:middle";
-var sta="width:auto;max-width:31vw;min-width:0;flex:0 1 auto;margin:0;padding:4px 6px;font-size:12px;vertical-align:middle";
+var st="width:auto;max-width:27vw;min-width:0;flex:0 1 auto;margin:0;padding:4px 6px;font-size:12px;vertical-align:middle";
+var sta="width:auto;max-width:35vw;min-width:0;flex:0 1 auto;margin:0;padding:4px 6px;font-size:12px;vertical-align:middle";
 return' <select id="rp-per" aria-label="'+(ar?"الفترة":"Period")+'" style="'+st+'">'
 +pers.map(function(o){return'<option value="'+o[0]+'"'+((ui.rpPer||"m")===o[0]?" selected":"")+">📅 "+o[1]+"</option>"}).join("")+"</select>"
 +' <button type="button" data-a="rpaccpick" aria-label="'+t("acc")+'" style="'+sta+';font:inherit;font-size:12px;font-weight:700;border:1px solid var(--br);border-radius:10px;background:var(--card);color:var(--tx);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+csLabel+" ▾</button>"}
