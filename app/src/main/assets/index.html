@@ -813,17 +813,18 @@ if(pts.length&&pts[pts.length-1].lb!==r.to.slice(2)){while(ei<evs.length&&evs[ei
 h+=rpLine(ar?"تطور الرصيد":"Balance over time",pts,"#0f6b5c");
 return h}
 function rpHeadFilters(){var ar=S.lang==="ar";
-var pers=[["m",ar?"الشهر المختار":"Selected month"],["3m",ar?"آخر 3 شهور":"Last 3 months"],["6m",ar?"آخر 6 شهور":"Last 6 months"],["12m",ar?"آخر 12 شهر":"Last 12 months"],["24m",ar?"آخر سنتين":"Last 2 years"],["y",ar?"السنة":"Year"],["all",ar?"كل الوقت":"All time"],["range",ar?"من تاريخ إلى تاريخ":"Date range"]];
+var pers=[["m",ar?"هذا الشهر":"This month"],["3m",ar?"آخر 3 شهور":"Last 3 months"],["6m",ar?"آخر 6 شهور":"Last 6 months"],["12m",ar?"آخر 12 شهر":"Last 12 months"],["24m",ar?"آخر سنتين":"Last 2 years"],["y",ar?"السنة":"Year"],["all",ar?"كل الوقت":"All time"],["range",ar?"من تاريخ إلى تاريخ":"Date range"]];
 var cs=ui.cs||[],csLabel;
 if(!cs.length||cs.length===S.acc.length)csLabel="💳 "+(ar?"كل الحسابات":"All accounts");
 else if(cs.length===1)csLabel="💳 "+esc(accN(cs[0]));
 else{var csCurs=[];cs.forEach(function(id){var c=acur(id);if(csCurs.indexOf(c)<0)csCurs.push(c)});
 var grp=csCurs.length===1&&S.acc.filter(function(a){return a.cur===csCurs[0]}).length===cs.length?csCurs[0]:null;
 csLabel=grp?"💳 "+(ar?"جميع حسابات ":"All ")+grp+(ar?"":" accounts"):"💳 "+cs.length+" "+(ar?"حسابات مختارة":"accounts selected")}
-var st="width:auto;max-width:31vw;min-width:0;flex:0 1 auto;margin:0;padding:4px 6px;font-size:12px;vertical-align:middle";
+var st="width:auto;max-width:24vw;min-width:0;flex:0 1 auto;margin:0;padding:4px 6px;font-size:12px;vertical-align:middle";
+var sta="width:auto;max-width:38vw;min-width:0;flex:0 1 auto;margin:0;padding:4px 6px;font-size:12px;vertical-align:middle";
 return' <select id="rp-per" aria-label="'+(ar?"الفترة":"Period")+'" style="'+st+'">'
 +pers.map(function(o){return'<option value="'+o[0]+'"'+((ui.rpPer||"m")===o[0]?" selected":"")+">📅 "+o[1]+"</option>"}).join("")+"</select>"
-+' <button type="button" data-a="rpaccpick" aria-label="'+t("acc")+'" style="'+st+';font:inherit;font-size:12px;font-weight:700;border:1px solid var(--br);border-radius:10px;background:var(--card);color:var(--tx);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+csLabel+" ▾</button>"}
++' <button type="button" data-a="rpaccpick" aria-label="'+t("acc")+'" style="'+sta+';font:inherit;font-size:12px;font-weight:700;border:1px solid var(--br);border-radius:10px;background:var(--card);color:var(--tx);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+csLabel+" ▾</button>"}
 function vRep(){var ar=S.lang==="ar",tab=ui.rpTab||"x",r=rpRange();
 var tabs=[["x",ar?"مصروف":"Expense"],["i",ar?"دخل":"Income"],["cf",ar?"تدفق نقدي":"Cash flow"],["bal",ar?"أرصدة":"Balance"]];
 var yrs=[];S.exp.forEach(function(e){var y=e.date.slice(0,4);if(yrs.indexOf(y)<0)yrs.push(y)});yrs.sort().reverse();
