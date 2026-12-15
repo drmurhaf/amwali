@@ -687,11 +687,7 @@ return h+'</div>'}
 // base currency; filtering by account/currency avoids exchange-rate mixing.
 function rpRange(){var per=ui.rpPer||"m",ym=ui.ym,pad=function(x){return(x<10?"0":"")+x};
 var mend=function(m){var p=m.split("-");return m+"-"+pad(new Date(+p[0],+p[1],0).getDate())};
-if(per==="3m")return{from:shift(ym,-2)+"-01",to:mend(ym)};
-if(per==="12m")return{from:shift(ym,-11)+"-01",to:mend(ym)};
-if(per==="y")return{from:ym.slice(0,4)+"-01-01",to:ym.slice(0,4)+"-12-31"};
-if(per==="all"){var ds=S.exp.map(function(e){return e.date}).sort();return{from:ds[0]||today(),to:today()}}
-return{from:ym+"-01",to:mend(ym)}}
+var out;if(per==="3m")out={from:shift(ym,-2)+"-01",to:mend(ym)};else if(per==="12m")out={from:shift(ym,-11)+"-01",to:mend(ym)};else if(per==="y")out={from:ym.slice(0,4)+"-01-01",to:ym.slice(0,4)+"-12-31"};else if(per==="all"){var ds=S.exp.map(function(e){return e.date}).sort();out={from:ds[0]||today(),to:today()}}else out={from:ym+"-01",to:mend(ym)};if(out.to>today())out.to=today();return out}
 function rpMonths(r){var out=[],m=r.from.slice(0,7),end=r.to.slice(0,7);while(m<=end&&out.length<600){out.push(m);m=shift(m,1)}return out}
 function rpAgg(ty,r,keyFn){var map={},tot=0,list=[];
 S.exp.forEach(function(e){if((e.type||"x")!==ty)return;var a=ea(e);if(ui.cs.length&&ui.cs.indexOf(a)<0)return;
@@ -749,14 +745,15 @@ ui.ct=ty;
 h+=vByCat(r.from,r.to,true)+panel("cat",r.from,r.to);
 var months=rpMonths(r);
 if(months.length<=3){var days=[],d=r.from;
-while(d<=r.to&&days.length<100){days.push({lb:d.slice(8),v:agg.map[d]||0});var x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+1);d=x.toISOString().slice(0,10)}
+var dmap={};agg.list.forEach(function(e){var cv=e.amount*rb(acur(ea(e)));if(!e.amort){dmap[e.date]=(dmap[e.date]||0)+cv;return}var dd=r.from;while(dd<=r.to){var pv=amortPart(e,cv,dd,dd);if(pv>0)dmap[dd]=(dmap[dd]||0)+pv;var xx=new Date(dd+"T00:00:00Z");xx.setUTCDate(xx.getUTCDate()+1);dd=xx.toISOString().slice(0,10)}});
+while(d<=r.to&&days.length<100){days.push({lb:d.slice(8),v:dmap[d]||0});var x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+1);d=x.toISOString().slice(0,10)}
 h+=rpBarsV(ar?"يومي":"Daily",days,color)}
 if(months.length>1)h+=rpBarsV(ar?"شهري":"Monthly",months.slice(-24).map(function(m){
 var mm=rpAgg(ty,{from:m+"-01",to:m+"-31"},function(){return 1});
 return{lb:m.slice(2),v:mm.tot}}),color);
-var years={};Object.keys(agg.map).forEach(function(d){years[d.slice(0,4)]=(years[d.slice(0,4)]||0)+agg.map[d]});
-var yk=Object.keys(years).sort();
-if(yk.length>1)h+=rpBarsV(ar?"سنوي":"Yearly",yk.map(function(y){return{lb:y,v:years[y]}}),color);
+var y0=+r.from.slice(0,4),y1=+r.to.slice(0,4),years=[];
+for(var yy=y0;yy<=y1;yy++){var yf=yy+"-01-01",yt=yy+"-12-31";years.push({lb:String(yy),v:rpAgg(ty,{from:yf<r.from?r.from:yf,to:yt>r.to?r.to:yt},function(){return 1}).tot})}
+if(years.length>1)h+=rpBarsV(ar?"سنوي":"Yearly",years,color);
 var byAcc=rpAgg(ty,r,function(e){return ea(e)});
 h+=rpBarsH(ar?"حسب الحساب":"By account",Object.keys(byAcc.map).map(function(id){
 return{lb:accN(id),v:byAcc.map[id]}}).sort(function(a,b){return b.v-a.v}),color);
@@ -779,7 +776,7 @@ var tr=rows.slice().reverse().map(function(x){return'<tr data-a="gom" data-m="'+
 h+='<div class="card"><h2>'+t("rep")+'</h2><div class="tbl"><table><tr><th>'+t("month")+"</th><th>"+t("income")+"</th><th>"+t("spent")+"</th><th>"+t("saved")+"</th><th>"+t("pct")+"</th></tr>"+tr+"</table></div></div>";
 return h}
 function rpBalTab(r){var ar=S.lang==="ar",b=bals();
-var accs=S.acc.filter(function(a){return!ui.cs.length||ui.cs.indexOf(a.id)>-1});
+var accs=S.acc.filter(function(a){return ui.cs.length?ui.cs.indexOf(a.id)>-1:!a.hid});
 var h=rpBarsH(ar?"الأرصدة حسب الحساب ("+S.base+")":"Balances by account ("+S.base+")",
 accs.map(function(a){return{lb:a.name+" ("+a.cur+")",v:(b[a.id]||0)*rb(a.cur),
 color:(b[a.id]||0)<0?"#d9534f":"#0f6b5c"}}).sort(function(x,y){return y.v-x.v}),"#0f6b5c");
@@ -797,6 +794,7 @@ var spanDays=Math.round((new Date(r.to)-new Date(r.from))/864e5)+1,step=spanDays
 while(d<=r.to){while(ei<evs.length&&evs[ei].date<=d){apply(evs[ei]);ei++}
 pts.push({lb:d.slice(2),v:total()});
 var x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+step);d=x.toISOString().slice(0,10)}
+if(pts.length&&pts[pts.length-1].lb!==r.to.slice(2)){while(ei<evs.length&&evs[ei].date<=r.to){apply(evs[ei]);ei++}pts.push({lb:r.to.slice(2),v:total()})}
 h+=rpLine(ar?"تطور الرصيد":"Balance over time",pts,"#0f6b5c");
 return h}
 function vRep(){var ar=S.lang==="ar",tab=ui.rpTab||"x",r=rpRange();
