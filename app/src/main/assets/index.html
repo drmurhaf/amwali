@@ -661,11 +661,11 @@ if((tf==="i"&&(g.i||!g.t))||(tf==="all"&&g.i))parts.push('<span class="pos">+'+f
 if((tf==="x"&&(g.x||!g.t))||(tf==="all"&&g.x))parts.push('<span class="neg">−'+fmtc(g.x,c)+'</span>');
 if(!parts.length&&tf!=="all"&&!g.t)parts.push(fmtc(0,c));
 if((tf==="x"||tf==="i")&&g.t)parts.push('<small style="color:var(--mu);font-weight:600">'+(ar?"تحويلات ":"Transfers ")+fmtc(g.t,c)+'</small>');
-var net=tf==="all"?(ar?"الصافي: ":"Net: ")+'<span class="'+(g.n>=0?"pos":"neg")+'">'+(g.n>=0?"+":"−")+fmtc(Math.abs(g.n),c)+'</span>':"";
+var net=tf==="all"?'<span style="color:var(--tx)">'+(ar?"الصافي: ":"Net: ")+(g.n>=0?"+":"−")+fmtc(Math.abs(g.n),c)+'</span>':"";
 var big=multi?false:(tf==="all"&&parts.join("").replace(/<[^>]*>/g,"").length+fmtc(Math.abs(g.n),c).length>30);
 var head=multi?'<bdi dir="ltr">'+esc(c)+'</bdi>: ':(ar?"المجموع: ":"Total: ");
-var body=parts.length?parts.join(" · ")+" "+esc(c):"";
-return '<div style="flex:1 1 100%;min-width:0;font-weight:800;font-size:clamp(10px,3vw,12.5px);letter-spacing:-.2px;text-align:center;'+(multi?"line-height:1.55":"white-space:nowrap;overflow:hidden;text-overflow:ellipsis")+'">'+head+body+(net&&!big?(parts.length?" · ":"")+net+(parts.length?"":" "+esc(c)):"")+'</div>'+(big?'<div style="flex:1 1 100%;font-weight:800;font-size:12.5px;text-align:center;white-space:nowrap">'+net+" "+esc(c)+'</div>':"")};
+var body=parts.length?parts.join(" · ")+(multi?"":" "+esc(c)):"";
+return '<div style="flex:1 1 100%;min-width:0;font-weight:800;font-size:clamp(10px,3vw,12.5px);letter-spacing:-.2px;text-align:center;'+(multi?"line-height:1.55":"white-space:nowrap;overflow:hidden;text-overflow:ellipsis")+'">'+head+body+(net&&!big?(parts.length?" · ":"")+net+(parts.length||multi?"":" "+esc(c)):"")+'</div>'+(big?'<div style="flex:1 1 100%;font-weight:800;font-size:12.5px;text-align:center;white-space:nowrap">'+net+'</div>':"")};
 var tot=ordC.map(function(c){return curLine(c,ordC.length>1)}).join("");
 var footBtn="";
 if(!ui.tx&&!q){if(l.length>5)footBtn='<button class="btn sec" data-a="txopen">'+t("txall")+" ("+l.length+')</button>'}
