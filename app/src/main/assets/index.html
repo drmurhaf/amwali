@@ -763,7 +763,7 @@ var dmap={};agg.list.forEach(function(e){var cv=e.amount*rb(acur(ea(e)));if(!e.a
 while(d<=r.to&&days.length<100){days.push({lb:d.slice(8),v:dmap[d]||0});var x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+1);d=x.toISOString().slice(0,10)}
 h+=rpBarsV(ar?"يومي":"Daily",days,color)}
 if(months.length>1)h+=rpBarsV(ar?"شهري":"Monthly",months.map(function(m){
-var mm=rpAgg(ty,{from:m+"-01",to:m+"-31"},function(){return 1});
+var mf=m+"-01",mt=m+"-31";var mm=rpAgg(ty,{from:mf<r.from?r.from:mf,to:mt>r.to?r.to:mt},function(){return 1});
 return{lb:m.slice(2),v:mm.tot}}),color);
 var y0=+r.from.slice(0,4),y1=+r.to.slice(0,4),years=[];
 for(var yy=y0;yy<=y1;yy++){var yf=yy+"-01-01",yt=yy+"-12-31";years.push({lb:String(yy),v:rpAgg(ty,{from:yf<r.from?r.from:yf,to:yt>r.to?r.to:yt},function(){return 1}).tot})}
@@ -776,7 +776,7 @@ h+=rpBarsH(ar?"أعلى البنود":"Top items",Object.keys(byItem.map).map(fu
 return{lb:n,v:byItem.map[n]}}).sort(function(a,b){return b.v-a.v}).slice(0,10),color);
 return h}
 function rpCashTab(r){var ar=S.lang==="ar",months=rpMonths(r);
-var rows=months.map(function(m){var mm={from:m+"-01",to:m+"-31"};
+var rows=months.map(function(m){var mf=m+"-01",mt=m+"-31";var mm={from:mf<r.from?r.from:mf,to:mt>r.to?r.to:mt};
 var inc=rpAgg("i",mm,function(){return 1}).tot,sp=rpAgg("x",mm,function(){return 1}).tot;
 return{m:m,inc:inc,sp:sp,net:inc-sp}});
 var h="";
