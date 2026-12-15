@@ -646,7 +646,7 @@ var isExt=function(id){var a=accO(id);return id==="mext"||(a&&a.name==="تحوي
 var byC={},ordC=[],bc=function(c){if(!byC[c]){byC[c]={i:0,x:0,t:0,n:0,cnt:0};ordC.push(c)}return byC[c]};
 l.forEach(function(e){var ty=e.type||"x";
 if(ty==="t"){var sc=acur(ea(e)),dc=acur(e.to),sv=e.amount,dv=(e.amt2||e.amount);
-if(tf==="i"){var d0=bc(dc);d0.t+=dv;d0.cnt++}else{var s0=bc(sc);s0.t+=sv;s0.cnt++}
+if(tf==="i"){var d0=bc(dc);d0.t+=dv;d0.cnt++}else if(tf==="x"){var s0=bc(sc);s0.t+=sv;s0.cnt++}
 if(!isExt(ea(e))&&inFa(ea(e))){var s1=bc(sc);s1.n-=sv;s1.cnt++}
 if(!isExt(e.to)&&inFa(e.to)){var d1=bc(dc);d1.n+=dv;d1.cnt++}
 return}
@@ -664,8 +664,8 @@ if((tf==="x"||tf==="i")&&g.t)parts.push('<small style="color:var(--mu);font-weig
 var net=tf==="all"?(ar?"الصافي: ":"Net: ")+'<span class="'+(g.n>=0?"pos":"neg")+'">'+(g.n>=0?"+":"−")+fmtc(Math.abs(g.n),c)+'</span>':"";
 var big=multi?false:(tf==="all"&&parts.join("").replace(/<[^>]*>/g,"").length+fmtc(Math.abs(g.n),c).length>30);
 var head=multi?'<bdi dir="ltr">'+esc(c)+'</bdi>: ':(ar?"المجموع: ":"Total: ");
-var body=parts.join(" · ")+(parts.length?" ":"")+esc(c);
-return '<div style="flex:1 1 100%;min-width:0;font-weight:800;font-size:clamp(10px,3vw,12.5px);letter-spacing:-.2px;text-align:center;'+(multi?"line-height:1.55":"white-space:nowrap;overflow:hidden;text-overflow:ellipsis")+'">'+head+body+(net&&!big?(parts.length?" · ":"")+net:"")+'</div>'+(big?'<div style="flex:1 1 100%;font-weight:800;font-size:12.5px;text-align:center;white-space:nowrap">'+net+" "+esc(c)+'</div>':"")};
+var body=parts.length?parts.join(" · ")+" "+esc(c):"";
+return '<div style="flex:1 1 100%;min-width:0;font-weight:800;font-size:clamp(10px,3vw,12.5px);letter-spacing:-.2px;text-align:center;'+(multi?"line-height:1.55":"white-space:nowrap;overflow:hidden;text-overflow:ellipsis")+'">'+head+body+(net&&!big?(parts.length?" · ":"")+net+(parts.length?"":" "+esc(c)):"")+'</div>'+(big?'<div style="flex:1 1 100%;font-weight:800;font-size:12.5px;text-align:center;white-space:nowrap">'+net+" "+esc(c)+'</div>':"")};
 var tot=ordC.map(function(c){return curLine(c,ordC.length>1)}).join("");
 var footBtn="";
 if(!ui.tx&&!q){if(l.length>5)footBtn='<button class="btn sec" data-a="txopen">'+t("txall")+" ("+l.length+')</button>'}
