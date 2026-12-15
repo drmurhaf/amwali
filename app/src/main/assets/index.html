@@ -700,7 +700,7 @@ function rpFull(v){return fmt(v).replace(/\.0+$/,"").replace(/(\.\d*?)0+$/,"$1")
 function rpAvgTag(x,y,txt,anchor){var w=txt.length*6.2+12,bx=anchor==="end"?x-w:x;
 return'<g><rect x="'+bx+'" y="'+(y-11)+'" width="'+w+'" height="15" rx="4" fill="var(--sf)" stroke="var(--br)"/><text x="'+(bx+w/2)+'" y="'+y+'" text-anchor="middle" font-size="9" font-weight="700" fill="var(--tx)">'+txt+"</text></g>"}
 function rpRescale(el){try{var svg=el.querySelector("svg"),id=svg&&svg.getAttribute("data-rpc"),c=id&&window.__rpc&&window.__rpc[id];if(!c)return;
-var sc=svg.clientWidth/(c.W+32),x0=el.scrollLeft/sc-16,x1=x0+el.clientWidth/sc;
+var rect=svg.getBoundingClientRect(),crect=el.getBoundingClientRect(),sc=rect.width/(c.W+32),x0=(crect.left-rect.left)/sc-16,x1=x0+crect.width/sc;
 var i0=Math.max(0,Math.floor(x0/c.bw)),i1=Math.min(c.vals.length-1,Math.ceil(x1/c.bw)-1);if(i1<i0)i1=i0;
 var vis=c.vals.slice(i0,i1+1),mx=Math.max.apply(null,vis.concat([0])),mn=Math.min.apply(null,vis.concat([0])),pad=((mx-mn)||1)*0.14;if(mx>0)mx+=pad;if(mn<0)mn-=pad;var span=(mx-mn)||1;
 var zero=c.top+c.ph*(mx/span),ay=c.top+c.ph*((mx-c.avg)/span);
@@ -979,7 +979,7 @@ var text=ar?"تجاوز جديد في "+cn(rw.cat)+": صرفت "+fmt(rw.cur)+" "
 :"New overspend in "+cn(rw.cat)+": spent "+fmt(rw.cur)+" "+t("cur")+" vs usual by now "+fmt(rw.byNow)+" "+t("cur")+", projected "+fmt(rw.proj)+" "+t("cur")+" by period end.";
 if(window.AndroidApp&&window.AndroidApp.notify)window.AndroidApp.notify(title,text)});
 if(changed)save()}catch(e){}}
-function render(){budAlertCheck();radAlertCheck();render0();requestAnimationFrame(function(){document.querySelectorAll(".rp-scroll").forEach(function(el){el.scrollLeft=el.scrollWidth;rpRescale(el)})});if(ui.scr){var sc=ui.scr;ui.scr=0;var pe=sc==="sms"?document.querySelector('[data-a="stg"][data-v="sm"]'):$(sc==="tx"?"txl":sc==="upd"?"updcard":sc==="rppnl"?"rppnl":"pnl");if(pe&&pe.scrollIntoView)pe.scrollIntoView({block:sc==="sms"?"start":"nearest"})}}
+function render(){budAlertCheck();radAlertCheck();render0();requestAnimationFrame(function(){document.querySelectorAll(".rp-scroll").forEach(function(el){el.scrollLeft=el.scrollWidth;el.onscroll=function(){rpRescale(el)};rpRescale(el);setTimeout(function(){rpRescale(el)},60)})});if(ui.scr){var sc=ui.scr;ui.scr=0;var pe=sc==="sms"?document.querySelector('[data-a="stg"][data-v="sm"]'):$(sc==="tx"?"txl":sc==="upd"?"updcard":sc==="rppnl"?"rppnl":"pnl");if(pe&&pe.scrollIntoView)pe.scrollIntoView({block:sc==="sms"?"start":"nearest"})}}
 function bcAll(){var l=curList(S.base).filter(function(c){return S.rates[c]>0});Object.keys(WC).forEach(function(c){if(l.indexOf(c)<0)l.push(c)});return l}
 function bcRows(q){var k=nk(q),sc=function(c){var x=nk(c+" "+(CN[c]||(WC[c]&&WC[c][0])||"").replace("|"," ")),i=x.indexOf(k);return i<0?-1:i===0?0:/[\s(]/.test(x.charAt(i-1))?1:2},
 l=bcAll().filter(function(c){return!k||sc(c)>-1});if(k)l=l.map(function(c,i){return[sc(c),i,c]}).sort(function(x,y){return x[0]-y[0]||x[1]-y[1]}).map(function(x){return x[2]});
