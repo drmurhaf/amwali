@@ -589,7 +589,7 @@ var tseg='<div class="seg sm">'+[["x","tx"],["i","ti"]].map(function(o){return'<
 var sm=!ui.cs.length?t("accl"):ui.cs.length<=2?ui.cs.map(function(x){return esc(accN(x))}).join("، "):ui.cs.length+" "+t("accsn");
 var it=function(a,id,on,lb){return'<button data-a="'+a+'" data-id="'+id+'" class="'+(on?"on":"")+'"><span>'+(on?"✓":"")+'</span>'+lb+'</button>'};
 var ctl='<div class="ddw"><button class="dds" data-a="ddt" aria-expanded="'+!!ui.ddo+'"><b>'+sm+'</b><i>▾</i></button>'+(ui.ddo?'<div class="dd">'+it("call","",!ui.cs.length,t("accl"))+S.acc.map(function(a){return it("ctog",a.id,ui.cs.indexOf(a.id)>-1,esc(a.name)+" ("+a.cur+")")}).join("")+'</div>':"")+'</div>';
-var dn=ctl+(cd.ents.length?'<div class="donut"><svg viewBox="0 0 42 42">'+circ+'<text x="21" y="20" text-anchor="middle" font-size="2.9" fill="var(--mu)">'+esc(ctr[0])+'</text><text x="21" y="25" text-anchor="middle" font-size="4" font-weight="800" fill="var(--tx)">'+fmt(ctr[1])+'</text></svg><div class="lg">'+
+var dn=(hideSeg?"":ctl)+(cd.ents.length?'<div class="donut"><svg viewBox="0 0 42 42">'+circ+'<text x="21" y="20" text-anchor="middle" font-size="2.9" fill="var(--mu)">'+esc(ctr[0])+'</text><text x="21" y="25" text-anchor="middle" font-size="4" font-weight="800" fill="var(--tx)">'+fmt(ctr[1])+'</text></svg><div class="lg">'+
 cd.ents.map(function(x){return'<button data-a="sel" data-c="'+x.id+'" class="'+(sel===x.id?"on":"")+'"><i style="background:'+x.color+'"></i>'+x.icon+" "+esc(x.name)+'<em>'+fmt(x.v)+'</em><u>'+Math.round(x.v/cd.tot*100)+'%</u></button>'}).join("")+'</div></div>':'<div class="empty">'+t("nodata")+'</div>');
 return'<div class="card"><div class="ch"><h2>'+t(ui.ct==="i"?"byacc":"bycat")+'</h2>'+(hideSeg?"":tseg)+'</div>'+dn+'</div>'}
 function vDash0(){var s=stats(ui.ym);
@@ -804,9 +804,16 @@ var tabs=[["x",ar?"مصروف":"Expense"],["i",ar?"دخل":"Income"],["cf",ar?"�
 var h='<div class="seg" style="margin-bottom:10px">'+tabs.map(function(o){
 return'<button data-a="rptab" data-v="'+o[0]+'" class="'+(tab===o[0]?"on":"")+'">'+o[1]+"</button>"}).join("")+"</div>";
 var pers=[["m",ar?"الشهر المختار":"Selected month"],["3m",ar?"آخر 3 شهور":"Last 3 months"],["12m",ar?"آخر 12 شهر":"Last 12 months"],["y",ar?"السنة":"Year"],["all",ar?"كل الوقت":"All time"]];
-h+='<div style="display:flex;gap:8px;margin-bottom:12px"><select id="rp-per" class="tps" style="flex:1;margin:0" aria-label="'+(ar?"الفترة":"Period")+'">'
+var cs=ui.cs||[],csLabel;
+if(!cs.length||cs.length===S.acc.length)csLabel="💳 "+(ar?"كل الحسابات":"All accounts");
+else if(cs.length===1)csLabel="💳 "+esc(accN(cs[0]));
+else{var csCurs=[];cs.forEach(function(id){var c=acur(id);if(csCurs.indexOf(c)<0)csCurs.push(c)});
+var grp=csCurs.length===1&&S.acc.filter(function(a){return a.cur===csCurs[0]}).length===cs.length?csCurs[0]:null;
+csLabel=grp?"💳 "+(ar?"جميع حسابات ":"All ")+grp+(ar?"":" accounts"):"💳 "+cs.length+" "+(ar?"حسابات مختارة":"accounts selected")}
+h+='<div style="display:flex;gap:8px;margin-bottom:8px"><select id="rp-per" class="tps" style="flex:1;min-width:0;margin:0" aria-label="'+(ar?"الفترة":"Period")+'">'
 +pers.map(function(o){return'<option value="'+o[0]+'"'+((ui.rpPer||"m")===o[0]?" selected":"")+">📅 "+o[1]+"</option>"}).join("")+"</select>"
-+'<span style="align-self:center;color:var(--mu);font-size:12px" dir="ltr">'+r.from+" ← "+r.to+"</span></div>";
++'<button type="button" class="tps" data-a="rpaccpick" style="flex:1;min-width:0;margin:0;text-align:start;cursor:pointer" aria-label="'+t("acc")+'">'+csLabel+' <span style="float:inline-end;color:var(--mu)">▾</span></button></div>'
++'<div style="color:var(--mu);font-size:12px;margin-bottom:12px" dir="ltr">'+r.from+" ← "+r.to+"</div>";
 if(tab==="x"||tab==="i")h+=rpTypeTab(tab,r);
 else if(tab==="cf")h+=rpCashTab(r);
 else h+=rpBalTab(r);
@@ -1041,7 +1048,7 @@ else if(aoV==="tx"){ui.fa=[aoA.id];ui.tx=1;ui.m=null;ui.lim=30;ui.pn=null;ui.scr
 else if(aoV==="hide"){aoA.hid=1;ui.m=null;save()}else if(aoV==="show"){delete aoA.hid;ui.m=null;save()}else return;break;
 case"bhid":ui.bh=!ui.bh;break;case"bview":S.bview=d.v;save();break;
 case"gacc":ui.fa=[d.id];ui.tx=1;ui.sh=null;ui.lim=30;ui.pn=null;ui.scr="tx";break;
-case"fclr":ui.fa=[];ui.lim=30;break;case"tf":ui.tf=d.v;ui.lim=30;break;case"fcpick":openCatPick();return;case"fapick":openAccPick();return;case"gtx":ui.tf=d.v;ui.fc=[];ui.tp="m";ui.tx=1;ui.lim=30;ui.q="";ui.fa=[];ui.pn=null;ui.scr="tx";break;
+case"fclr":ui.fa=[];ui.lim=30;break;case"tf":ui.tf=d.v;ui.lim=30;break;case"fcpick":openCatPick();return;case"fapick":openAccPick();return;case"rpaccpick":openAccPick("cs");return;case"gtx":ui.tf=d.v;ui.fc=[];ui.tp="m";ui.tx=1;ui.lim=30;ui.q="";ui.fa=[];ui.pn=null;ui.scr="tx";break;
 case"cfg":ui.m={k:"cfg"};break;
 case"sc":S.cfg[ui.ym]={income:0,budget:Math.max(0,parseFloat($("c-b").value)||0),cur:S.base};ui.m=null;save();break;
 case"budper":ui.budPer={k:d.v,from:(ui.budPer||{}).from,to:(ui.budPer||{}).to};S.budPer=ui.budPer;save();break;case"pltog":ui.plOpen=!ui.plOpen;break;case"cltog":ui.clOpen=!ui.clOpen;break;case"plsec":ui.plSec=ui.plSec===+d.i?null:+d.i;break;case"kopen":ui.ko=ui.ko===d.v?null:d.v;break;case"ckind":S.planCat=S.planCat||{};var spx=spendIdx(planParts());var ck=((S.plan&&S.plan.id)||"def")+":"+d.v,cnx=spx[(spx.indexOf(catPart(d.v))+1)%spx.length];if(top(d.v)!==d.v&&cnx===catPart(top(d.v)))delete S.planCat[ck];else S.planCat[ck]=cnx;save();break;case"plx":ui.plSel=ui.plSel===d.v?null:d.v;ui.err="";if(d.v==="custom")ui.custParts=null;break;case"custmode":ui.custMode=d.v;saveCustDraft();break;case"custadd":if(ui.custParts&&ui.custParts.length<10){var si=ui.custParts.findIndex(function(x){return x.save});ui.custParts.splice(si<0?ui.custParts.length:si,0,{name:"",pct:0,amt:0,save:false});saveCustDraft()}break;case"custdel":if(ui.custParts){ui.custParts.splice(+d.i,1);saveCustDraft()}break;
@@ -1199,7 +1206,7 @@ var on=ui.fc.indexOf(b.dataset.cat)>-1;
 b.classList.toggle("on",on);b.querySelector(".selchk").textContent=on?"✓":"";
 render()})}
 // multi-select account filter for the transactions card, grouped by currency (base currency first)
-function accPickH(){var fa=faNorm(),ar=S.lang==="ar";
+function accPickH(key){var fa=key==="cs"?(ui.cs||[]).slice():faNorm(),ar=S.lang==="ar";
 var curs=[];S.acc.forEach(function(a){if(curs.indexOf(a.cur)<0)curs.push(a.cur)});
 curs.sort(function(x,y){return(x===S.base?-1:y===S.base?1:0)});
 var allOn=!fa.length||fa.length===S.acc.length;
@@ -1211,20 +1218,20 @@ h+='<button type="button" class="selopt'+(gOn?" on":"")+'" data-cur="'+esc(cur)+
 list.forEach(function(a){var on=fa.indexOf(a.id)>-1;
 h+='<button type="button" class="selopt'+(on?" on":"")+'" data-acc="'+esc(a.id)+'"><span>&nbsp;&nbsp;↳ '+'<span class="bic">'+aicoH(aico(a))+'</span> '+esc(a.name)+' <small style="color:var(--mu)">'+esc(a.cur)+'</small></span><span class="selchk">'+(on?"✓":"")+'</span></button>'})});
 return h+'</div>'}
-function openAccPick(){closeSel();var ov=document.createElement("div");ov.id="selov";ov.className="selov";ov.innerHTML=accPickH();
+function openAccPick(key){key=key||"fa";closeSel();var ov=document.createElement("div");ov.id="selov";ov.className="selov";ov.innerHTML=accPickH(key);
 document.body.appendChild(ov);
 ov.addEventListener("click",function(ev){if(ev.target===ov){closeSel();return}
 var act=ev.target.closest("[data-act]");
 if(act){if(act.dataset.act==="done")closeSel();
-else{ui.fa=[];ui.lim=30;ov.innerHTML=accPickH();render()}return}
+else{ui[key]=[];ui.lim=30;ui.sel=null;ui.pn=null;ov.innerHTML=accPickH(key);render()}return}
 var b=ev.target.closest("[data-acc],[data-cur]");if(!b)return;
-var fa=faNorm();
+var fa=key==="cs"?(ui.cs||[]).slice():faNorm();
 if(b.dataset.acc==="*")fa=[];
 else if(b.dataset.cur){var ids=S.acc.filter(function(a){return a.cur===b.dataset.cur}).map(function(a){return a.id});
 if(ids.every(function(id){return fa.indexOf(id)>-1}))fa=fa.filter(function(id){return ids.indexOf(id)<0});
 else ids.forEach(function(id){if(fa.indexOf(id)<0)fa.push(id)})}
 else{var i=fa.indexOf(b.dataset.acc);if(i>-1)fa.splice(i,1);else fa.push(b.dataset.acc)}
-ui.fa=fa;ui.lim=30;ov.innerHTML=accPickH();render()})}
+ui[key]=fa;ui.lim=30;ui.sel=null;ui.pn=null;ov.innerHTML=accPickH(key);render()})}
 document.addEventListener("mousedown",function(ev){var sel=ev.target.closest&&ev.target.closest("select");if(sel){ev.preventDefault();openSel(sel)}},true);
 document.addEventListener("keydown",function(ev){
 if(ev.key==="Escape"&&document.getElementById("selov")){closeSel();return}
