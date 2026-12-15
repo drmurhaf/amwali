@@ -808,8 +808,8 @@ h+=rpBarsV(ar?"الدخل مقابل المصروف شهرياً":"Monthly incom
 rows.flatMap(function(x){return[{lb:x.m.slice(2),v:x.inc,color:"#0f9d63"},{lb:"",v:x.sp,color:"#d9534f"}]}),"#0f9d63",true);
 h+=rpBarsV(ar?"الصافي الشهري":"Monthly net",rows.map(function(x){
 return{lb:x.m.slice(2),v:x.net,color:x.net>=0?"#0f9d63":"#d9534f"}}),"#0f9d63");
-h+=rpBarsV(ar?"نسبة الادخار ٪ شهرياً":"Monthly savings rate %",rows.filter(function(x){return x.inc>0}).map(function(x){
-var pc=Math.round(x.net/x.inc*100);return{lb:x.m.slice(2),v:pc,unit:"%",color:pc>=0?"#0f9d63":"#d9534f"}}),"#2aa6a6");
+h+=rpLine(ar?"نسبة الادخار ٪ شهرياً":"Monthly savings rate %",rows.filter(function(x){return x.inc>0}).map(function(x){
+return{lb:x.m.slice(2),v:Math.round(x.net/x.inc*100)}}),"#2aa6a6","%");
 var tr=rows.slice().reverse().map(function(x){return'<tr data-a="gom" data-m="'+x.m+'"><td><b>'+mname(x.m)+"</b></td><td>"+fmt(x.inc)+"</td><td>"+fmt(x.sp)+'</td><td>'+fmt(x.net)+"</td><td>"+(x.inc>0?'<span dir="ltr">'+Math.round(x.net/x.inc*100)+"%</span>":"—")+"</td></tr>"}).join("");
 h+='<div class="card"><h2>'+t("rep")+'</h2><div class="tbl"><table><tr><th>'+t("month")+"</th><th>"+t("income")+"</th><th>"+t("spent")+"</th><th>"+t("saved")+"</th><th>"+t("pct")+"</th></tr>"+tr+"</table></div></div>";
 return h}
