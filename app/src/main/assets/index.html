@@ -750,7 +750,7 @@ if(months.length<=3){var days=[],d=r.from;
 var dmap={};agg.list.forEach(function(e){var cv=e.amount*rb(acur(ea(e)));if(!e.amort){dmap[e.date]=(dmap[e.date]||0)+cv;return}var dd=r.from;while(dd<=r.to){var pv=amortPart(e,cv,dd,dd);if(pv>0)dmap[dd]=(dmap[dd]||0)+pv;var xx=new Date(dd+"T00:00:00Z");xx.setUTCDate(xx.getUTCDate()+1);dd=xx.toISOString().slice(0,10)}});
 while(d<=r.to&&days.length<100){days.push({lb:d.slice(8),v:dmap[d]||0});var x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+1);d=x.toISOString().slice(0,10)}
 h+=rpBarsV(ar?"يومي":"Daily",days,color)}
-if(months.length>1)h+=rpBarsV(ar?"شهري":"Monthly",months.slice(-24).map(function(m){
+if(months.length>1)h+=rpBarsV(ar?"شهري":"Monthly",months.map(function(m){
 var mm=rpAgg(ty,{from:m+"-01",to:m+"-31"},function(){return 1});
 return{lb:m.slice(2),v:mm.tot}}),color);
 var y0=+r.from.slice(0,4),y1=+r.to.slice(0,4),years=[];
@@ -763,7 +763,7 @@ var byItem=rpAgg(ty,r,function(e){return(e.note||"—").trim()||"—"});
 h+=rpBarsH(ar?"أعلى البنود":"Top items",Object.keys(byItem.map).map(function(n){
 return{lb:n,v:byItem.map[n]}}).sort(function(a,b){return b.v-a.v}).slice(0,10),color);
 return h}
-function rpCashTab(r){var ar=S.lang==="ar",months=rpMonths(r).slice(-24);
+function rpCashTab(r){var ar=S.lang==="ar",months=rpMonths(r);
 var rows=months.map(function(m){var mm={from:m+"-01",to:m+"-31"};
 var inc=rpAgg("i",mm,function(){return 1}).tot,sp=rpAgg("x",mm,function(){return 1}).tot;
 return{m:m,inc:inc,sp:sp,net:inc-sp}});
