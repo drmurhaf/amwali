@@ -745,9 +745,10 @@ var pl=svg.querySelector(".rll");if(pl)pl.setAttribute("points",c.vals.map(funct
 svg.querySelectorAll(".rlc").forEach(function(t){t.setAttribute("cy",Y(c.vals[+t.getAttribute("data-i")]))});
 svg.querySelectorAll(".rlg").forEach(function(t){t.setAttribute("y1",Y(c.vals[+t.getAttribute("data-i")]))});
 svg.querySelectorAll(".rlt").forEach(function(t){var k=+t.getAttribute("data-i"),v=c.vals[k],above=k%2===0||Y(v)>c.H-c.bot-18;t.setAttribute("y",above?Y(v)-7:Y(v)+14)});
-var ticks=[mx-pad,c.avg,mn+pad];if(mn<0&&mx>0)ticks.splice(2,0,0);
-svg.querySelectorAll(".rlk").forEach(function(t,k){if(k<ticks.length){t.style.display="";t.setAttribute("y1",Y(ticks[k]));t.setAttribute("y2",Y(ticks[k]))}else t.style.display="none"});
-svg.querySelectorAll(".rlkt").forEach(function(t,k){t.setAttribute("transform","translate("+x0+",0)");if(k<ticks.length){t.style.display="";t.setAttribute("y",Y(ticks[k])+3);t.textContent=c.fmtTick(ticks[k])}else t.style.display="none"});
+var ticks=[{v:mx-pad,k:"max"},{v:c.avg,k:"avg"},{v:mn+pad,k:"min"}];if(mn<0&&mx>0)ticks.splice(2,0,{v:0,k:"zero"});
+var tickShow=function(tk){return tk.k!=="avg"||(Y(tk.v)>=c.top&&Y(tk.v)<=c.H-c.bot)};
+svg.querySelectorAll(".rlk").forEach(function(t,k){if(k<ticks.length&&tickShow(ticks[k])){t.style.display="";t.setAttribute("y1",Y(ticks[k].v));t.setAttribute("y2",Y(ticks[k].v));t.setAttribute("stroke",ticks[k].k==="zero"?"var(--mu)":"var(--br)");if(ticks[k].k==="avg")t.setAttribute("stroke-dasharray","4 3");else t.removeAttribute("stroke-dasharray")}else t.style.display="none"});
+svg.querySelectorAll(".rlkt").forEach(function(t,k){t.setAttribute("transform","translate("+x0+",0)");if(k<ticks.length&&tickShow(ticks[k])){t.style.display="";t.setAttribute("y",Y(ticks[k].v)+3);t.setAttribute("font-weight",ticks[k].k==="avg"?"700":"400");t.textContent=c.fmtTick(ticks[k].v)}else t.style.display="none"});
 var ax=svg.querySelector(".rlay");if(ax)ax.setAttribute("transform","translate("+x0+",0)");
 var at=svg.querySelector(".rplat");if(at){var ay=Y(c.avg);at.setAttribute("transform","translate("+Math.max(0,Math.min(c.W-110,x0+c.padL-4))+","+(Math.min(c.H-c.bot,Math.max(12,ay-5))-c.ay0)+")");
 var att=at.querySelector("text");if(att)att.textContent=(ay<c.top?"\u25b2 ":ay>c.H-c.bot?"\u25bc ":"  ")+c.avgTxt}}catch(e){}}
