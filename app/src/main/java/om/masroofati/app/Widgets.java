@@ -47,6 +47,14 @@ public class Widgets {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    static boolean stale(JSONObject d) {
+        String to = d.optString("perTo", "");
+        if (to.isEmpty()) return false;
+        String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                .format(new java.util.Date());
+        return today.compareTo(to) > 0;
+    }
+
     static void refreshAll(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         Class<?>[] kinds = {BudgetWidget.class, BalancesWidget.class, AddWidget.class, PlanWidget.class};

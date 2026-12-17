@@ -19,6 +19,12 @@ public class BudgetWidget extends Widgets.Base {
         Widgets.card(cv, w, h, 0xFF3FBFA3, 0xFF12836B);
         Widgets.logo(c, cv, w - 50, 14, 36);
         Widgets.textR(cv, ar ? "المتبقي من الميزانية" : "Budget left", w - 58, 38, 0xFFDFF5EE, 15, true);
+        if (Widgets.stale(d)) {
+            Widgets.textR(cv, ar ? "انتهت الفترة" : "Period ended", w - 16, 86, 0xFFFFFFFF, 30, true);
+            Widgets.textR(cv, ar ? "افتح أموالي للتحديث" : "Open Amwali to refresh",
+                    w - 16, 118, 0xFFEAF7F2, 16, false);
+            return out[0];
+        }
         boolean noPlan = d.optBoolean("noPlan", true) || d.optDouble("bud", 0) <= 0;
         int pct = d.optInt("pct", 0);
         boolean over = d.optBoolean("over", false);

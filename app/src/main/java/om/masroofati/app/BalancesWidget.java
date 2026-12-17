@@ -33,6 +33,10 @@ public class BalancesWidget extends Widgets.Base {
                 y += 26;
             }
         }
+        int extra = d.optInt("accN", 0) - (acc == null ? 0 : acc.length());
+        if (extra > 0 && y < h - 36)
+            Widgets.textR(cv, ar ? "+ " + extra + " حسابات أخرى" : "+ " + extra + " more accounts",
+                    w - 16, y, 0xFFC9D8D1, 14, false);
         if (d.optBoolean("showTot", false))
             Widgets.textR(cv, (ar ? "الإجمالي " : "Total ") + d.optString("totTxt") + " " + d.optString("base"),
                     w - 16, h - 14, 0xFF3FC4A8, 16, true);

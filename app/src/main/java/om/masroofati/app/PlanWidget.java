@@ -22,6 +22,12 @@ public class PlanWidget extends Widgets.Base {
         String name = d.optString("planName", "");
         Widgets.textR(cv, "🎯 " + (name.isEmpty() ? (ar ? "الخطة الحالية" : "Current plan") : name),
                 w - 58, 38, 0xFF3FC4A8, 18, true);
+        if (Widgets.stale(d)) {
+            Widgets.textR(cv, ar ? "انتهت الفترة" : "Period ended", w - 16, 84, 0xFFF2F7F4, 24, true);
+            Widgets.textR(cv, ar ? "افتح أموالي للتحديث" : "Open Amwali to refresh",
+                    w - 16, 114, 0xFFC9D8D1, 16, false);
+            return out[0];
+        }
         JSONArray rows = d.optJSONArray("rows");
         float y = 70;
         if (rows == null || rows.length() == 0) {

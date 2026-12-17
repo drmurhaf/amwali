@@ -337,8 +337,8 @@ function cn(id){var c=cinfo(id);return c[3]||t(id)}
 function save(){CC=null;try{var j=JSON.stringify(S);localStorage.setItem(K,j);if(window.AndroidApp&&window.AndroidApp.setBackupData)window.AndroidApp.setBackupData(j)}catch(e){}widgetPush()}
 function today(){var d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 var IS_WEB=!window.AndroidApp;
-function widgetPush(){try{if(!window.AndroidApp||!window.AndroidApp.setWidgetData)return;var b=bals(),tot=0,acc=[];
-S.acc.forEach(function(a){if(a.hid)return;var v=b[a.id]||0;tot+=v*rb(a.cur);if(acc.length<6)acc.push({n:a.name,v:fmtc(v,a.cur)+" "+a.cur})});
+function widgetPush(){try{if(!window.AndroidApp||!window.AndroidApp.setWidgetData)return;var b=bals(),tot=0,acc=[],accN=0;
+S.acc.forEach(function(a){if(a.hid)return;accN++;var v=b[a.id]||0;tot+=v*rb(a.cur);if(acc.length<6)acc.push({n:a.name,v:fmtc(v,a.cur)+" "+a.cur})});
 var bs=noPlan()?{bud:0,sp:0,inc:0}:statsPer(),planName="",rows=[];
 if(!noPlan()){var cp=PLANS().filter(function(x){return x.id===S.plan.id})[0];planName=cp?(S.lang==="ar"?cp.n[0]:cp.n[1]):"";
 var parts=planParts(),act=parts.map(function(){return 0});
@@ -351,7 +351,7 @@ return{n:S.lang==="ar"?x[0]:x[1],a:fmt(a),t:fmt(tgt),pct:tgt>0?Math.round(a/tgt*
 window.AndroidApp.setWidgetData(JSON.stringify({lang:S.lang,base:S.base,cur:t("cur"),noPlan:noPlan(),bud:bs.bud,sp:bs.sp,
 budTxt:fmt(bs.bud),spTxt:fmt(bs.sp),leftTxt:fmt(bs.bud-bs.sp),incTxt:fmt(bs.inc),savedTxt:fmt(bs.inc-bs.sp),
 pct:bs.bud>0?Math.round(bs.sp/bs.bud*100):0,over:bs.bud>0&&bs.sp>bs.bud,
-planName:planName,rows:rows,
+planName:planName,rows:rows,perTo:bs.to||"",accN:accN,
 acc:acc,totTxt:fmt(tot),showTot:!!S.showTot}))}catch(e){}}
 window.openPage=function(p){try{ui.m=null;if(p==="bud"){closePlanCard();ui.sh="bud"}else ui.sh=null;render()}catch(e){}};
 window.openAdd=function(){try{ui.err="";ui.m={k:"exp",ty:"x",cat:defCat(),icat:"",acc:ui.la&&accO(ui.la)?ui.la:S.acc[0].id};render()}catch(e){}};
