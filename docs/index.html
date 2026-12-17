@@ -339,9 +339,19 @@ function today(){var d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).t
 var IS_WEB=!window.AndroidApp;
 function widgetPush(){try{if(!window.AndroidApp||!window.AndroidApp.setWidgetData)return;var b=bals(),tot=0,acc=[];
 S.acc.forEach(function(a){if(a.hid)return;var v=b[a.id]||0;tot+=v*rb(a.cur);if(acc.length<6)acc.push({n:a.name,v:fmtc(v,a.cur)+" "+a.cur})});
-var bs=noPlan()?{bud:0,sp:0}:statsPer();
-window.AndroidApp.setWidgetData(JSON.stringify({lang:S.lang,base:S.base,noPlan:noPlan(),bud:bs.bud,sp:bs.sp,
-budTxt:fmt(bs.bud),spTxt:fmt(bs.sp),pct:bs.bud>0?Math.round(bs.sp/bs.bud*100):0,over:bs.bud>0&&bs.sp>bs.bud,
+var bs=noPlan()?{bud:0,sp:0,inc:0}:statsPer(),planName="",rows=[];
+if(!noPlan()){var cp=PLANS().filter(function(x){return x.id===S.plan.id})[0];planName=cp?(S.lang==="ar"?cp.n[0]:cp.n[1]):"";
+var parts=planParts(),act=parts.map(function(){return 0});
+bs.l.forEach(function(e){act[catPart(e.cat)]+=amortPart(e,e.amount*rb(acur(ea(e))),bs.from,bs.to)});
+var rem2=bs.inc-bs.sp,savePct=parts.reduce(function(a,x){return a+(x[3]?x[2]:0)},0);
+var amts=S.plan.id==="custom"?S.plan.amounts:null;
+rows=parts.map(function(x,i){var a=x[3]?(savePct?Math.max(0,rem2)*x[2]/savePct:0):act[i];
+var tgt=amts?(x[3]?Math.max(0,bs.inc-amts.reduce(function(q,y,j){return q+(parts[j][3]?0:y)},0)):amts[i]):bs.inc*x[2]/100;
+return{n:S.lang==="ar"?x[0]:x[1],a:fmt(a),t:fmt(tgt),pct:tgt>0?Math.round(a/tgt*100):0,save:!!x[3],over:!x[3]&&a>tgt}})}
+window.AndroidApp.setWidgetData(JSON.stringify({lang:S.lang,base:S.base,cur:t("cur"),noPlan:noPlan(),bud:bs.bud,sp:bs.sp,
+budTxt:fmt(bs.bud),spTxt:fmt(bs.sp),leftTxt:fmt(bs.bud-bs.sp),incTxt:fmt(bs.inc),savedTxt:fmt(bs.inc-bs.sp),
+pct:bs.bud>0?Math.round(bs.sp/bs.bud*100):0,over:bs.bud>0&&bs.sp>bs.bud,
+planName:planName,rows:rows,
 acc:acc,totTxt:fmt(tot),showTot:!!S.showTot}))}catch(e){}}
 window.openAdd=function(){try{ui.err="";ui.m={k:"exp",ty:"x",cat:defCat(),icat:"",acc:ui.la&&accO(ui.la)?ui.la:S.acc[0].id};render()}catch(e){}};
 var ui={budPer:(typeof S!=="undefined"&&S.budPer)||null,radPer:(typeof S!=="undefined"&&S.radPer)||null,ct:"x",cm:"all",cs:[],c1:"",fa:[],tf:"all",lim:30,v:"dash",ym:today().slice(0,7),sel:null,day:null,fc:"all",q:"",m:null,err:""};

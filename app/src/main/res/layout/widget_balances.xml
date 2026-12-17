@@ -6,15 +6,15 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical">
         <TextView android:id="@+id/w_title" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:textColor="#0F6B5C"
+            android:layout_height="wrap_content" android:textColor="#3FC4A8"
             android:textSize="15sp" android:textStyle="bold" />
         <TextView android:id="@+id/w_lines" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="6dp"
-            android:lineSpacingMultiplier="1.25" android:textColor="#22312C"
+            android:lineSpacingMultiplier="1.25" android:textColor="#F2F7F4"
             android:textSize="13sp" />
         <TextView android:id="@+id/w_total" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:layout_marginTop="6dp"
-            android:textColor="#0F6B5C" android:textSize="13sp" android:textStyle="bold" />
+            android:textColor="#3FC4A8" android:textSize="13sp" android:textStyle="bold" />
     </LinearLayout>
     <TextView android:id="@+id/w_add" android:layout_width="52dp" android:layout_height="52dp"
         android:layout_gravity="end|bottom" android:background="@drawable/widget_fab"

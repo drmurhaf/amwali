@@ -34,7 +34,7 @@ public class Widgets {
 
     static void refreshAll(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
-        Class<?>[] kinds = {BudgetWidget.class, BalancesWidget.class, AddWidget.class};
+        Class<?>[] kinds = {BudgetWidget.class, BalancesWidget.class, AddWidget.class, PlanWidget.class};
         for (Class<?> k : kinds) {
             int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
             if (ids.length == 0) continue;
