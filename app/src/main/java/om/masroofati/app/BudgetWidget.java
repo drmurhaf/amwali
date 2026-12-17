@@ -21,9 +21,7 @@ public class BudgetWidget extends Widgets.Base {
                             + " · " + (ar ? "مصروف منها " : "spent ") + d.optString("spTxt")
                             + " (" + pct + "%)");
             v.setProgressBar(R.id.w_bar, 100, Math.min(pct, 100), false);
-            if (d.optBoolean("over", false))
-                v.setInt(R.id.w_bar, "setProgressTintList",
-                        android.content.res.ColorStateList.valueOf(0xFFD9534F));
+            if (d.optBoolean("over", false)) v.setTextColor(R.id.w_text, 0xFFD9534F);
         }
         v.setOnClickPendingIntent(R.id.w_root, Widgets.open(c, false, 11));
         v.setOnClickPendingIntent(R.id.w_add, Widgets.open(c, true, 12));
