@@ -1422,7 +1422,7 @@ for(i=0;i<l.length;i++)if(l[i].k===q)return l[i].cat;
 for(i=0;i<l.length;i++){b=tk(l[i].k);n=a.filter(function(w){return b.indexOf(w)>-1}).length;if(n>bs){bs=n;best=l[i]}}
 return best?best.cat:""}
 function newId(){return S.exp.reduce(function(m,e){return Math.max(m,e.id+1)},Date.now())}
-function recKey(e){if(e.ts)return e.ts;if(e.id>1e12&&e.id<1e14)return e.id;var d=Date.parse(e.date);return isNaN(d)?0:d+86399e3}
+function recKey(e){if(e.ts)return e.ts;if(e.id>1e12&&e.id<1e14)return e.id;var d=Date.parse(e.date);return isNaN(d)?0:d}
 function hasCat(ty,id){return listC(ty).some(function(c){return c[0]===id})}
 /* returns "added", "review", "seen" or "other" */
 function smsTake(sender,body,ts){smsInit();var p=parseSms(body,ts);if(!p)return"other";var h=smsHash(body);if(S.smsSeen.indexOf(h)>-1)return"seen";
