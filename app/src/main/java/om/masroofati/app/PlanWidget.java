@@ -13,6 +13,7 @@ public class PlanWidget extends Widgets.Base {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_plan);
         String name = d.optString("planName", "");
         v.setTextViewText(R.id.w_title, "🎯 " + (name.isEmpty() ? (ar ? "الخطة الحالية" : "Current plan") : name));
+        v.removeAllViews(R.id.w_rows);
         JSONArray rows = d.optJSONArray("rows");
         if (rows == null || rows.length() == 0) {
             RemoteViews t = new RemoteViews(c.getPackageName(), R.layout.widget_plan_row);

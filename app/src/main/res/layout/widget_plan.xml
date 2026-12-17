@@ -5,14 +5,20 @@
     android:padding="16dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical">
-        <TextView android:id="@+id/w_title" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:textColor="#3FC4A8"
-            android:textSize="18sp" android:textStyle="bold" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="34dp" android:layout_height="34dp"
+                android:src="@drawable/ic_launcher" />
+            <TextView android:fontFamily="@font/tajawal_bold" android:id="@+id/w_title"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="8dp" android:textColor="#3FC4A8"
+                android:textSize="18sp" android:textStyle="bold" />
+        </LinearLayout>
         <LinearLayout android:id="@+id/w_rows" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="6dp"
             android:orientation="vertical" />
     </LinearLayout>
-    <TextView android:id="@+id/w_add" android:layout_width="52dp" android:layout_height="52dp"
+    <TextView android:fontFamily="@font/tajawal" android:id="@+id/w_add" android:layout_width="52dp" android:layout_height="52dp"
         android:layout_gravity="end|bottom" android:background="@drawable/widget_fab"
         android:gravity="center" android:text="+" android:textColor="#3A2E00"
         android:textSize="30sp" android:textStyle="bold" />
