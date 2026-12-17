@@ -1650,10 +1650,11 @@ var UPD_REPO="drmurhaf/amwali";
 /* ---- share the app ---- */
 // the release file name is fixed, so this link always gives the newest version
 function shareUrl(){return"https://github.com/"+UPD_REPO+"/releases/latest/download/amwali.apk"}
-function vShare(){return'<div style="font-weight:700;font-size:14px;margin:0 0 4px">📤 '+t("shtitle")+'</div><div class="set"><span>'+t("shd")+'</span><button class="btn" data-a="share">'+t("shb")+'</button></div><p dir="ltr" style="font-size:12px;color:var(--mu);overflow-wrap:anywhere;text-align:left;user-select:all;margin:8px 0 0">'+shareUrl()+'</p><div id="shmsg" style="font-size:13px"></div>'}
-function shareApp(){var A=window.AndroidApp,txt=t("shmsg")+"\n"+shareUrl(),say=function(k){var e=$("shmsg");if(e)e.textContent=t(k)};
+function pwaUrl(){return"https://drmurhaf.github.io/amwali/"}
+function vShare(){return'<div style="font-weight:700;font-size:14px;margin:0 0 4px">📤 '+t("shtitle")+'</div><div class="set"><span>'+t("shd")+'</span><button class="btn" data-a="share">'+t("shb")+'</button></div><p style="font-size:12.5px;margin:8px 0 0">'+(S.lang==="ar"?"رابط تنزيل أندرويد:":"Android download:")+'</p><p dir="ltr" style="font-size:12px;color:var(--mu);overflow-wrap:anywhere;text-align:left;user-select:all;margin:2px 0 0">'+shareUrl()+'</p><p style="font-size:12.5px;margin:8px 0 0">'+(S.lang==="ar"?"رابط نسخة الويب (آيفون وكل الأجهزة):":"Web version (iPhone and all devices):")+'</p><p dir="ltr" style="font-size:12px;color:var(--mu);overflow-wrap:anywhere;text-align:left;user-select:all;margin:2px 0 0">'+pwaUrl()+'</p><div id="shmsg" style="font-size:13px"></div>'}
+function shareApp(){var A=window.AndroidApp,txt=t("shmsg")+"\n"+(S.lang==="ar"?"أندرويد: ":"Android: ")+shareUrl()+"\n"+(S.lang==="ar"?"نسخة الويب (آيفون): ":"Web (iPhone): ")+pwaUrl(),say=function(k){var e=$("shmsg");if(e)e.textContent=t(k)};
 if(A&&A.shareApp){A.shareApp(txt);return}
-var copy=function(){if(navigator.clipboard)navigator.clipboard.writeText(shareUrl()).then(function(){say("shcopied")},function(){say("shfail")});else say("shfail")};
+var copy=function(){if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){say("shcopied")},function(){say("shfail")});else say("shfail")};
 if(navigator.share)navigator.share({text:txt}).catch(function(e){if(!e||e.name!=="AbortError")copy()});else copy()}
 function updVer(){var A=window.AndroidApp;if(!A||!A.appVersion||!A.updInstall)return null;try{return+A.appVersion()}catch(e){return null}}
 function updName(v){var A=window.AndroidApp;try{return A.appVersionName()}catch(e){return"1."+v}}
