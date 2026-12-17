@@ -284,10 +284,7 @@ clear:"Erase all data",clearq:"The app will return to how it was when first inst
 top:"Top category",avg:"Daily average",noteph:"e.g. lunch, fuel…",data:"Data",imp:"Import backup",impd:"Import a .bak file from the Easy Money app (duplicates are skipped)",impb:"Choose file",rate:"Rate to OMR",rate0:"0 = ignore this currency",found:"expense records",incn:"income records",skt:"transfers between accounts (ignored)",go:"Import",done:"Import complete",addn:"new expenses",dup:"duplicates",ok:"OK",badf:"Invalid file, or not an Easy Money backup",more:"Show more",txall:"Show all transactions",txless:"Show last 5 only",baall:"Show all accounts",baless:"Show first 5 only",newc:"new categories",wait:"Reading…",skc:"records in ignored currencies",acc:"Accounts",tx:"Expense",ti:"Income",tt:"Transfer",acc2:"Account",from:"From account",to:"To account",amt:"Amount",recv:"Received amount",recvh:"Empty = use exchange rate",accn:"Account name",aic:"Account icon",aimg:"Image from gallery",aimgbad:"Could not read the image. Choose a PNG or JPG file",curc:"Currency",open:"Opening balance",rt:"Value of 1 unit in OMR",newa:"New account",edita:"Edit account",bal:"Total balance (OMR)",trf:"Transfer",delacc:"Cannot delete an account with transactions, or the only account",dela:"Delete this account?",need2:"A transfer needs two different accounts",accl:"All accounts",trn:"transfers",accsn:"accounts",dc:"Decimal places (0-4)",rtu:"Value of 1 unit in US dollars ($)",rto:"US dollar price in Omani rials",avgt:"Average per item",reord:"Press and hold, then drag to reorder",txl:"Transactions",srch:"Search results",sph:"Search transactions (note, category, account, amount)",byacc:"Income by account",call:"All",cone:"By account",cman:"Manual",basei:"Fixed monthly income",rtd:"Price of 1 US dollar in this currency",ru:"Currency value in USD",rd:"USD price in currency"}};
 function load(){try{var d=JSON.parse(localStorage.getItem(K));if(d&&d.exp)return d}catch(e){}return{lang:"ar",theme:"auto",exp:[],cfg:{}}}
 var hadData=false;try{hadData=localStorage.getItem(K)!==null}catch(e){}
-var S=load();
-(function(){var mx=S.exp.reduce(function(m,e){return Math.max(m,+e.id||0)},0);
-if(mx>1e15){var th=mx/1000,low=S.exp.filter(function(e){return e.id>1e12&&e.id<1e14&&e.id>th-864e5*30}).sort(function(a,b){return a.id-b.id});
-low.forEach(function(e){e.id=++mx})}})();if(!S.plan)S.plan={id:"none",parts:[]};S.cats=S.cats||[];S.icats=S.icats||[["isal","💼"],["ibon","🎁"],["ifree","🧑‍💻"],["iinv","📈"],["ioth","💰"]].map(function(x,i){return{id:x[0],icon:x[1],color:["#0f8a5f","#e0a526","#3b82c4","#9b59b6","#7c8b88"][i]}});S.acc=S.acc&&S.acc.length?S.acc:[{id:"a1",name:"الحساب الرئيسي",cur:"OMR",open:0}];S.rates=Object.assign({OMR:1,JOD:.542,USD:.385,SYP:.00003,EUR:.415,SAR:.1026,AED:.1048,KWD:1.25,GBP:.49,QAR:.1058,BHD:1.02},S.rates||{});
+var S=load();if(!S.plan)S.plan={id:"none",parts:[]};S.cats=S.cats||[];S.icats=S.icats||[["isal","💼"],["ibon","🎁"],["ifree","🧑‍💻"],["iinv","📈"],["ioth","💰"]].map(function(x,i){return{id:x[0],icon:x[1],color:["#0f8a5f","#e0a526","#3b82c4","#9b59b6","#7c8b88"][i]}});S.acc=S.acc&&S.acc.length?S.acc:[{id:"a1",name:"الحساب الرئيسي",cur:"OMR",open:0}];S.rates=Object.assign({OMR:1,JOD:.542,USD:.385,SYP:.00003,EUR:.415,SAR:.1026,AED:.1048,KWD:1.25,GBP:.49,QAR:.1058,BHD:1.02},S.rates||{});
 S.base=S.base&&S.rates[S.base]>0?S.base:"OMR";
 // S.rates stays "value of 1 unit in OMR"; totals are converted to the base currency
 function rb(c){return rate(c)/rate(S.base)}
@@ -658,7 +655,7 @@ var fa=faNorm();ui.fa=fa;
 var inFa=function(id){return !fa.length||fa.indexOf(id)>-1};
 var tSide=function(e){if(tf==="i"&&inFa(e.to))return"i";if(tf==="x"&&inFa(ea(e)))return"x";if(fa.length&&inFa(e.to)&&!inFa(ea(e)))return"i";if(fa.length&&inFa(ea(e))&&!inFa(e.to))return"x";return tf};
 var l=S.exp.filter(function(e){var ty=e.type||"x";if(tp==="m"&&e.date.slice(0,7)!==ui.ym)return false;if(tp==="d"){var df=ui.td||today(),dt2=ui.td2||today();if(df>dt2){var sw=df;df=dt2;dt2=sw}if(e.date<df||e.date>dt2)return false}if(from&&(e.date<from||e.date>today()))return false;if(tf!=="all"&&ty!==tf&&!(ty==="t"&&(tf==="x"?inFa(ea(e)):inFa(e.to))))return false;if(fc.length&&(!e.cat||!fc.some(function(id){return e.cat===id||top(e.cat)===id})))return false;if(fa.length&&!inFa(ea(e))&&!(ty==="t"&&inFa(e.to)))return false;if(!q)return true;
-var hay=((e.note||"")+" "+(e.cat&&ty!=="t"?full(e.cat):"")+" "+accN(ea(e))+" "+(e.to?accN(e.to):"")+" "+e.amount+" "+e.date).toLowerCase();return hay.indexOf(q)>-1}).sort(function(a,b){return b.id-a.id});
+var hay=((e.note||"")+" "+(e.cat&&ty!=="t"?full(e.cat):"")+" "+accN(ea(e))+" "+(e.to?accN(e.to):"")+" "+e.amount+" "+e.date).toLowerCase();return hay.indexOf(q)>-1}).sort(function(a,b){return recKey(b)-recKey(a)||b.id-a.id});
 var fcLabel=!fc.length?"🏷️ "+(S.lang==="ar"?"كل الفئات":"All categories"):fc.length===1?esc(cinfo(fc[0])[1])+" "+esc(cn(fc[0])):"🏷️ "+fc.length+" "+(S.lang==="ar"?"فئات مختارة":"categories selected");
 var fcs='<button type="button" class="tps" data-a="fcpick" style="flex:1;min-width:0;margin:0;text-align:start;cursor:pointer" aria-label="'+t("cat")+'">'+fcLabel+' <span style="float:inline-end;color:var(--mu)">▾</span></button>';
 var tps='<select id="tp" class="tps" style="flex:1;min-width:0;margin:0" aria-label="'+t("tpl")+'">'+[["m",ui.ym===cur?t("tpm"):mname(ui.ym)],["d",t("tpd")],["7",t("tp7")],["30",t("tp30")],["60",t("tp60")],["6m",t("tp6m")],["1y",t("tp1y")],["all",t("tpa")]].map(function(o){return'<option value="'+o[0]+'"'+(tp===o[0]?" selected":"")+'>📅 '+o[1]+'</option>'}).join("")+'</select>';
@@ -1114,7 +1111,7 @@ case"ty":snap();ui.m.ty=d.v;ui.m.auto=0;ui.m.catOpen=0;ui.err="";break;
 case"sx":snap();var m=ui.m,e2=m.e||{},amt=parseFloat(e2.amount);if(!(amt>0)||!isFinite(amt)){ui.err=t("bad");break}
 var o={type:m.ty,acc:m.acc,amount:rdc(amt,acur(m.acc)),note:(e2.note||"").trim(),date:e2.date||today()};if(!(o.amount>0)){ui.err=t("bad");break}if(m.ty==="x")o.cat=m.cat;if(m.ty==="i"&&m.icat)o.cat=m.icat;if(m.ty!=="t"&&m.nobud)o.nobud=1;if(m.ty!=="t"&&m.amort)o.amort=m.amort;if(e2.memo&&e2.memo.trim())o.memo=e2.memo.trim();if(m.att)o.att=m.att;
 if(m.ty==="t"){if(!m.to||m.to===m.acc){ui.err=t("need2");break}o.to=m.to;var a2=parseFloat(e2.amt2);o.amt2=a2>0?rdc(a2,acur(m.to)):rdc(amt*rate(acur(m.acc))/rate(acur(m.to)),acur(m.to))}
-if(e2.id){var ix=S.exp.indexOf(find(e2.id));o.id=e2.id;if(e2.src)o.src=e2.src;S.exp[ix]=o}else{o.id=newId();S.exp.push(o)}
+if(e2.id){var ix=S.exp.indexOf(find(e2.id));o.id=e2.id;if(e2.src)o.src=e2.src;if(e2.ts)o.ts=e2.ts;S.exp[ix]=o}else{o.id=newId();o.ts=Date.now();S.exp.push(o)}
 ui.la=m.acc;ui.ym=o.date.slice(0,7);ui.m=null;ui.err="";save();break;
 case"rmode":if(d.v!==S.rmode){var rv=parseFloat($("a-r").value);if(rv>0)$("a-r").value=Number((1/rv).toPrecision(6));S.rmode=d.v;save();$("a-rl").textContent=rlab($("a-c").value);[].forEach.call(el.parentNode.children,function(b){b.className=b.dataset.v===S.rmode?"on":""})}return;
 case"atg":ui.ao=!ui.ao;break;case"stg":ui[d.v]=!ui[d.v];break;case"autobk":try{if(window.AndroidApp&&window.AndroidApp.setAutoBackup){window.AndroidApp.setAutoBackup(d.v==="on");if(d.v==="on"&&!(window.AndroidApp.backupFolderName&&window.AndroidApp.backupFolderName())&&window.AndroidApp.pickBackupFolder)window.AndroidApp.pickBackupFolder()}}catch(e){}break;
@@ -1425,6 +1422,7 @@ for(i=0;i<l.length;i++)if(l[i].k===q)return l[i].cat;
 for(i=0;i<l.length;i++){b=tk(l[i].k);n=a.filter(function(w){return b.indexOf(w)>-1}).length;if(n>bs){bs=n;best=l[i]}}
 return best?best.cat:""}
 function newId(){return S.exp.reduce(function(m,e){return Math.max(m,e.id+1)},Date.now())}
+function recKey(e){if(e.ts)return e.ts;if(e.id>1e12&&e.id<1e14)return e.id;var d=Date.parse(e.date);return isNaN(d)?0:d+86399e3}
 function hasCat(ty,id){return listC(ty).some(function(c){return c[0]===id})}
 /* returns "added", "review", "seen" or "other" */
 function smsTake(sender,body,ts){smsInit();var p=parseSms(body,ts);if(!p)return"other";var h=smsHash(body);if(S.smsSeen.indexOf(h)>-1)return"seen";
@@ -1432,7 +1430,7 @@ S.smsSeen=S.smsSeen.concat(h).slice(-1000);
 var acc=S.smsAcc[p.akey],rl=S.smsRules[ruleKey(p)];
 // added without asking only when sender, account and item were all approved before and nothing looks doubtful
 if(sender&&S.smsOk[sender]&&accO(acc)&&acur(acc)===p.cur&&rl&&rl.type!=="t"&&hasCat(rl.type,rl.cat)&&!smsDup(p.date,p.amt,acc)){
-S.exp.push({id:newId(),type:rl.type,acc:acc,amount:rdc(p.amt,p.cur),note:rl.note,date:p.date,cat:rl.cat});return"added"}
+S.exp.push({id:newId(),ts:Date.now(),type:rl.type,acc:acc,amount:rdc(p.amt,p.cur),note:rl.note,date:p.date,cat:rl.cat});return"added"}
 S.smsQ.push({h:h,sender:sender,body:body,p:p});return"review"}
 function smsForm(){smsInit();var x=S.smsQ[0];if(!x){ui.sq=null;return}var p=x.p,rl=ruleFind(p)||{},acc=accO(S.smsAcc[p.akey])?S.smsAcc[p.akey]:"";
 var ty=rl.type||(p.kind==="atm"?"t":p.dir==="out"?"x":"i"),note=rl.note!=null?rl.note:p.kind==="salary"?t("isal"):p.party,cat=rl.cat||"";
@@ -1463,7 +1461,7 @@ ui.qsg=all.filter(function(x){return x.k!==q&&x.k.indexOf(q)>-1}).sort(function(
 box.innerHTML=ui.qsg.map(function(x,i){return'<button type="button" data-a="qsg" data-i="'+i+'">'+esc(x.cat?cinfo(x.cat)[1]:"💵")+" "+esc(x.name)+'</button>'}).join("")}
 function smsSave(){var f=ui.sq,x=S.smsQ.filter(function(q){return q.h===f.h})[0];if(!x){ui.sq=null;return}var p=x.p,amt=parseFloat(smsAmt(x,f));
 if(!f.acc){f.err=t("qneedacc");return}if(!(amt>0)||!isFinite(amt)){f.err=t("bad");return}
-var o={id:newId(),type:f.ty,acc:f.acc,amount:rdc(amt,acur(f.acc)),note:f.note.trim(),date:p.date};
+var o={id:newId(),ts:Date.now(),type:f.ty,acc:f.acc,amount:rdc(amt,acur(f.acc)),note:f.note.trim(),date:p.date};
 if(f.ty==="t"){if(!f.other||f.other===f.acc){f.err=t("need2");return}var from=p.dir==="out"?f.acc:f.other,to=p.dir==="out"?f.other:f.acc;
 o.acc=from;o.to=to;o.amount=p.dir==="out"?rdc(amt,acur(from)):conv(amt,acur(to),acur(from));o.amt2=p.dir==="out"?conv(amt,acur(from),acur(to)):rdc(amt,acur(to))}
 else{if(!f.cat||!hasCat(f.ty,f.cat)){f.err=t("qneedcat");return}o.cat=f.cat}
