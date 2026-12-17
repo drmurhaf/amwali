@@ -5,7 +5,7 @@
         android:layout_gravity="center">
         <ImageView android:layout_width="72dp" android:layout_height="72dp"
             android:background="@drawable/widget_circle" android:padding="3dp"
-            android:scaleType="centerCrop" android:src="@drawable/ic_launcher" />
+            android:clipToOutline="true" android:scaleType="centerCrop" android:src="@drawable/ic_launcher" />
         <TextView android:layout_width="30dp" android:layout_height="30dp"
             android:layout_gravity="end|bottom" android:background="@drawable/widget_fab"
             android:gravity="center" android:text="+" android:textColor="#3A2E00"
