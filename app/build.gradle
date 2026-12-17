@@ -10,8 +10,11 @@ android {
         applicationId "om.masroofati.app"
         minSdk 24
         targetSdk 34
-        versionCode((System.getenv("BUILD_NUMBER") ?: "1") as int)
-        versionName "1." + (System.getenv("BUILD_NUMBER") ?: "1")
+        // internal code keeps rising (Android + in-app update compare it);
+        // the shown version restarted at 1.0.1 from build 213
+        def buildNum = (System.getenv("BUILD_NUMBER") ?: "213") as int
+        versionCode(buildNum)
+        versionName "1.0." + Math.max(1, buildNum - 212)
     }
 
     signingConfigs {
