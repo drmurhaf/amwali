@@ -864,9 +864,9 @@ h+='<div class="card" style="padding:0;overflow:hidden"><div style="background:#
 +'<svg width="210" height="210" viewBox="0 0 210 210"><circle cx="105" cy="105" r="80" fill="none" stroke="var(--br)" stroke-width="30"/>'
 +(tTot>0?'<circle cx="105" cy="105" r="80" fill="none" stroke="#d9534f" stroke-width="30" stroke-dasharray="'+(C*ep/100)+' '+C+'" transform="rotate(-90 105 105)"/>'
 +'<circle cx="105" cy="105" r="80" fill="none" stroke="#5da244" stroke-width="30" stroke-dasharray="'+(C*ip/100)+' '+C+'" stroke-dashoffset="'+(-C*ep/100)+'" transform="rotate(-90 105 105)"/>':"")
-+'</svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 34px">'
-+'<span style="color:var(--mu);font-size:14px">'+(ar?"صافي التدفق النقدي":"Net cash flow")+'</span>'
-+'<b style="font-size:24px;color:'+(tNet>=0?"#0f9d63":"#d9534f")+'" dir="ltr">'+fmt(tNet)+' '+t("cur")+'</b></div></div>'
++'</svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 46px">'
++'<span style="color:var(--mu);font-size:12px">'+(ar?"صافي التدفق النقدي":"Net cash flow")+'</span>'
++'<b style="font-size:18px;color:'+(tNet>=0?"#0f9d63":"#d9534f")+'" dir="ltr">'+fmt(tNet)+' '+t("cur")+'</b></div></div>'
 +leg("#5da244","💵",t("income"),tInc,ip)
 +leg("#d9534f","💸",t("spent"),tSp,ep)
 +'</div></div>';
