@@ -853,7 +853,7 @@ var inc=rpAgg("i",mm,function(){return 1}).tot,sp=rpAgg("x",mm,function(){return
 return{m:m,inc:inc,sp:sp,net:inc-sp}});
 var h="";
 var tInc=rows.reduce(function(a,x){return a+x.inc},0),tSp=rows.reduce(function(a,x){return a+x.sp},0),tNet=tInc-tSp,tTot=tInc+tSp;
-var ip=tTot>0?tInc/tTot*100:0,ep=tTot>0?100-ip:0,C=2*Math.PI*80;
+var ip=tTot>0?tInc/tTot*100:0,ep=tTot>0?100-ip:0,C=2*Math.PI*80,ipR=Math.round(ip),epR=tTot>0?100-ipR:0,netTxt=fmt(tNet)+" "+t("cur"),nfs=netTxt.length<=13?18:netTxt.length<=16?15:netTxt.length<=19?13:11.5;
 var leg=function(col,ic,lb,v,p){return'<div style="display:flex;align-items:center;gap:10px;padding:8px 2px">'
 +'<span style="width:38px;height:38px;border-radius:50%;background:'+col+';display:flex;align-items:center;justify-content:center;font-size:18px;flex:none">'+ic+'</span>'
 +'<b style="flex:1;min-width:0">'+lb+'</b><b dir="ltr">'+fmt(v)+' '+t("cur")+'</b>'
@@ -865,10 +865,10 @@ h+='<div class="card" style="padding:0;overflow:hidden"><div style="background:#
 +(tTot>0?'<circle cx="105" cy="105" r="80" fill="none" stroke="#d9534f" stroke-width="30" stroke-dasharray="'+(C*ep/100)+' '+C+'" transform="rotate(-90 105 105)"/>'
 +'<circle cx="105" cy="105" r="80" fill="none" stroke="#5da244" stroke-width="30" stroke-dasharray="'+(C*ip/100)+' '+C+'" stroke-dashoffset="'+(-C*ep/100)+'" transform="rotate(-90 105 105)"/>':"")
 +'</svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 46px">'
-+'<span style="color:var(--mu);font-size:12px">'+(ar?"صافي التدفق النقدي":"Net cash flow")+'</span>'
-+'<b style="font-size:18px;color:'+(tNet>=0?"#0f9d63":"#d9534f")+'" dir="ltr">'+fmt(tNet)+' '+t("cur")+'</b></div></div>'
-+leg("#5da244","💵",t("income"),tInc,ip)
-+leg("#d9534f","💸",t("spent"),tSp,ep)
++'<span style="color:var(--mu);font-size:12px;white-space:nowrap">'+(ar?"صافي التدفق النقدي":"Net cash flow")+'</span>'
++'<b style="font-size:'+nfs+'px;white-space:nowrap;color:'+(tNet>=0?"#0f9d63":"#d9534f")+'" dir="ltr">'+netTxt+'</b></div></div>'
++leg("#5da244","💵",t("income"),tInc,ipR)
++leg("#d9534f","💸",t("spent"),tSp,epR)
 +'</div></div>';
 
 h+=rpBarsV(ar?"الدخل مقابل المصروف شهرياً":"Monthly income vs expense",
