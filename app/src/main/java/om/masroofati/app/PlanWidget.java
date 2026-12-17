@@ -22,7 +22,7 @@ public class PlanWidget extends Widgets.Base {
         Widgets.textR(cv, "🎯 " + (name.isEmpty() ? (ar ? "الخطة الحالية" : "Current plan") : name),
                 w - 58, 38, 0xFF3FC4A8, 18, true);
         JSONArray rows = d.optJSONArray("rows");
-        float y = 74;
+        float y = 70;
         if (rows == null || rows.length() == 0) {
             Widgets.textR(cv, ar ? "بدون خطة" : "No plan", w - 16, y, 0xFFF2F7F4, 16, false);
         } else {
@@ -35,7 +35,7 @@ public class PlanWidget extends Widgets.Base {
                 Widgets.textL(cv, r.optString("a") + " / " + r.optString("t"), 16, y, 0xFFC9D8D1, 15, false);
                 Widgets.bar(cv, 16, y + 7, w - 32, 7, pct,
                         r.optBoolean("over", false) ? 0xFFFF7A59 : 0xFF3FC4A8, 0xFF2A4A40);
-                y += 42;
+                y += 36;
             }
         }
         return out[0];

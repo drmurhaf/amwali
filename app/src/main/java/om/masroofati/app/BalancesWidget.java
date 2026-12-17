@@ -20,7 +20,7 @@ public class BalancesWidget extends Widgets.Base {
         Widgets.logo(c, cv, w - 50, 14, 36);
         Widgets.textR(cv, ar ? "💳 أرصدة الحسابات" : "💳 Account balances", w - 58, 38, 0xFF3FC4A8, 18, true);
         JSONArray acc = d.optJSONArray("acc");
-        float y = 76;
+        float y = 72;
         if (acc == null || acc.length() == 0) {
             Widgets.textR(cv, ar ? "افتح أموالي مرة لتظهر الأرصدة" : "Open Amwali once", w - 16, y, 0xFFF2F7F4, 16, false);
         } else {
@@ -29,7 +29,7 @@ public class BalancesWidget extends Widgets.Base {
                 if (a == null) continue;
                 Widgets.textR(cv, a.optString("n"), w - 16, y, 0xFFF2F7F4, 16, false);
                 Widgets.textL(cv, a.optString("v"), 16, y, 0xFFFFFFFF, 16, true);
-                y += 30;
+                y += 26;
             }
         }
         if (d.optBoolean("showTot", false))
