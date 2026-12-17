@@ -1,38 +1,44 @@
 package om.masroofati.app;
 
 import android.content.Context;
-import android.widget.RemoteViews;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 
 import org.json.JSONObject;
 
 public class BudgetWidget extends Widgets.Base {
-    @Override
-    RemoteViews build(Context c, JSONObject d) {
+    int layout() { return R.layout.widget_bitmap; }
+    int codeOpen() { return 11; }
+    int codeAdd() { return 12; }
+
+    Bitmap draw(Context c, JSONObject d, int w, int h) {
         boolean ar = !"en".equals(d.optString("lang", "ar"));
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_budget);
-        v.setTextViewText(R.id.w_title, ar ? "المتبقي من الميزانية" : "Budget left");
-        if (d.optBoolean("noPlan", true) || d.optDouble("bud", 0) <= 0) {
-            v.setTextViewText(R.id.w_left, ar ? "بدون خطة" : "No plan");
-            v.setTextViewText(R.id.w_text, "");
-            v.setProgressBar(R.id.w_bar, 100, 0, false);
-        } else {
-            int pct = d.optInt("pct", 0);
-            boolean over = d.optBoolean("over", false);
-            v.setTextViewText(R.id.w_left, d.optString("leftTxt") + " " + d.optString("cur"));
-            v.setTextViewText(R.id.w_text, over
-                    ? (ar ? "تجاوزت الميزانية" : "Over budget")
+        Bitmap[] out = new Bitmap[1];
+        Canvas cv = Widgets.canvas(c, w, h, out);
+        Widgets.card(cv, w, h, 0xFF3FBFA3, 0xFF12836B);
+        Widgets.logo(c, cv, w - 50, 14, 36);
+        Widgets.textR(cv, ar ? "المتبقي من الميزانية" : "Budget left", w - 58, 38, 0xFFDFF5EE, 15, true);
+        boolean noPlan = d.optBoolean("noPlan", true) || d.optDouble("bud", 0) <= 0;
+        int pct = d.optInt("pct", 0);
+        boolean over = d.optBoolean("over", false);
+        Widgets.textR(cv, noPlan ? (ar ? "بدون خطة" : "No plan")
+                : d.optString("leftTxt") + " " + d.optString("cur"), w - 16, 82, 0xFFFFFFFF, 36, true);
+        Widgets.bar(cv, 16, 94, w - 32, 10, noPlan ? 0 : pct, over ? 0xFFFF7A59 : 0xFFE0A526, 0x66FFFFFF);
+        if (!noPlan)
+            Widgets.textR(cv, over ? (ar ? "تجاوزت الميزانية" : "Over budget")
                     : pct + "% " + (ar ? "استُهلك" : "used") + " · " + d.optString("spTxt")
-                            + " " + (ar ? "من" : "of") + " " + d.optString("budTxt"));
-            v.setProgressBar(R.id.w_bar, 100, Math.min(pct, 100), false);
-            if (over && android.os.Build.VERSION.SDK_INT >= 31)
-                v.setColorStateList(R.id.w_bar, "setProgressTintList",
-                        android.content.res.ColorStateList.valueOf(0xFFFF7A59));
+                            + " " + (ar ? "من" : "of") + " " + d.optString("budTxt"),
+                    w - 16, 124, 0xFFEAF7F2, 14, false);
+        float col = w / 3f;
+        String[][] cells = {
+                {ar ? "الدخل" : "Income", d.optString("incTxt")},
+                {ar ? "المصروف" : "Spent", d.optString("spTxt")},
+                {ar ? "مدخرات الشهر" : "Saved", d.optString("savedTxt")}};
+        for (int i = 0; i < 3; i++) {
+            float cx = w - col * (i + 0.5f);
+            Widgets.textC(cv, cells[i][0], cx, h - 34, 0xFFDFF5EE, 14, false);
+            Widgets.textC(cv, cells[i][1], cx, h - 12, i == 2 ? 0xFFB9F2C8 : 0xFFFFFFFF, 16, true);
         }
-        v.setTextViewText(R.id.w_inc, (ar ? "الدخل\n" : "Income\n") + d.optString("incTxt"));
-        v.setTextViewText(R.id.w_sp, (ar ? "المصروف\n" : "Spent\n") + d.optString("spTxt"));
-        v.setTextViewText(R.id.w_sv, (ar ? "مدخرات الشهر\n" : "Saved\n") + d.optString("savedTxt"));
-        v.setOnClickPendingIntent(R.id.w_root, Widgets.open(c, false, 11));
-        v.setOnClickPendingIntent(R.id.w_add, Widgets.open(c, true, 12));
-        return v;
+        return out[0];
     }
 }

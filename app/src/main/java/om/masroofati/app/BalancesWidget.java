@@ -1,33 +1,40 @@
 package om.masroofati.app;
 
 import android.content.Context;
-import android.widget.RemoteViews;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class BalancesWidget extends Widgets.Base {
-    @Override
-    RemoteViews build(Context c, JSONObject d) {
+    int layout() { return R.layout.widget_bitmap; }
+    int codeOpen() { return 21; }
+    int codeAdd() { return 22; }
+
+    Bitmap draw(Context c, JSONObject d, int w, int h) {
         boolean ar = !"en".equals(d.optString("lang", "ar"));
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_balances);
-        v.setTextViewText(R.id.w_title, ar ? "💳 أرصدة الحسابات" : "💳 Account balances");
-        StringBuilder sb = new StringBuilder();
+        Bitmap[] out = new Bitmap[1];
+        Canvas cv = Widgets.canvas(c, w, h, out);
+        Widgets.card(cv, w, h, 0xFF16281F, 0xFF0E1D16);
+        Widgets.logo(c, cv, w - 50, 14, 36);
+        Widgets.textR(cv, ar ? "💳 أرصدة الحسابات" : "💳 Account balances", w - 58, 38, 0xFF3FC4A8, 18, true);
         JSONArray acc = d.optJSONArray("acc");
-        if (acc != null) {
-            for (int i = 0; i < acc.length(); i++) {
+        float y = 76;
+        if (acc == null || acc.length() == 0) {
+            Widgets.textR(cv, ar ? "افتح أموالي مرة لتظهر الأرصدة" : "Open Amwali once", w - 16, y, 0xFFF2F7F4, 16, false);
+        } else {
+            for (int i = 0; i < acc.length() && y < h - 40; i++) {
                 JSONObject a = acc.optJSONObject(i);
                 if (a == null) continue;
-                if (sb.length() > 0) sb.append("\n");
-                sb.append(a.optString("n")).append("   ").append(a.optString("v"));
+                Widgets.textR(cv, a.optString("n"), w - 16, y, 0xFFF2F7F4, 16, false);
+                Widgets.textL(cv, a.optString("v"), 16, y, 0xFFFFFFFF, 16, true);
+                y += 30;
             }
         }
-        if (sb.length() == 0) sb.append(ar ? "افتح أموالي مرة لتظهر الأرصدة" : "Open Amwali once to show balances");
-        v.setTextViewText(R.id.w_lines, sb.toString());
-        v.setTextViewText(R.id.w_total, d.optBoolean("showTot", false)
-                ? (ar ? "الإجمالي " : "Total ") + d.optString("totTxt") + " " + d.optString("base") : "");
-        v.setOnClickPendingIntent(R.id.w_root, Widgets.open(c, false, 21));
-        v.setOnClickPendingIntent(R.id.w_add, Widgets.open(c, true, 22));
-        return v;
+        if (d.optBoolean("showTot", false))
+            Widgets.textR(cv, (ar ? "الإجمالي " : "Total ") + d.optString("totTxt") + " " + d.optString("base"),
+                    w - 16, h - 14, 0xFF3FC4A8, 16, true);
+        return out[0];
     }
 }

@@ -1,15 +1,17 @@
 package om.masroofati.app;
 
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.widget.RemoteViews;
 
-import org.json.JSONObject;
-
-public class AddWidget extends Widgets.Base {
+public class AddWidget extends AppWidgetProvider {
     @Override
-    RemoteViews build(Context c, JSONObject d) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_add);
-        v.setOnClickPendingIntent(R.id.w_add, Widgets.open(c, true, 32));
-        return v;
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        for (int id : ids) {
+            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_add);
+            v.setOnClickPendingIntent(R.id.w_add, Widgets.open(c, true, 32));
+            m.updateAppWidget(id, v);
+        }
     }
 }
