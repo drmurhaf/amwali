@@ -334,9 +334,16 @@ function moveCat(ty,id,to){var p=top(id),sib=(p===id?tops(ty):kids(ty,p)).map(fu
 var flat=[];(p===id?sib:tops(ty).map(function(c){return c[0]})).forEach(function(x){flat.push(x);(x===p&&p!==id?sib:kids(ty,x).map(function(c){return c[0]})).forEach(function(k){flat.push(k)})});
 if(ty==="i")S.icats.sort(function(a,b){return flat.indexOf(a.id)-flat.indexOf(b.id)});else S.catOrder=flat;save()}
 function cn(id){var c=cinfo(id);return c[3]||t(id)}
-function save(){CC=null;try{var j=JSON.stringify(S);localStorage.setItem(K,j);if(window.AndroidApp&&window.AndroidApp.setBackupData)window.AndroidApp.setBackupData(j)}catch(e){}}
+function save(){CC=null;try{var j=JSON.stringify(S);localStorage.setItem(K,j);if(window.AndroidApp&&window.AndroidApp.setBackupData)window.AndroidApp.setBackupData(j)}catch(e){}widgetPush()}
 function today(){var d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 var IS_WEB=!window.AndroidApp;
+function widgetPush(){try{if(!window.AndroidApp||!window.AndroidApp.setWidgetData)return;var b=bals(),tot=0,acc=[];
+S.acc.forEach(function(a){if(a.hid)return;var v=b[a.id]||0;tot+=v*rb(a.cur);if(acc.length<6)acc.push({n:a.name,v:fmtc(v,a.cur)+" "+a.cur})});
+var bs=noPlan()?{bud:0,sp:0}:statsPer();
+window.AndroidApp.setWidgetData(JSON.stringify({lang:S.lang,base:S.base,noPlan:noPlan(),bud:bs.bud,sp:bs.sp,
+budTxt:fmt(bs.bud),spTxt:fmt(bs.sp),pct:bs.bud>0?Math.round(bs.sp/bs.bud*100):0,over:bs.bud>0&&bs.sp>bs.bud,
+acc:acc,totTxt:fmt(tot),showTot:!!S.showTot}))}catch(e){}}
+window.openAdd=function(){try{ui.err="";ui.m={k:"exp",ty:"x",cat:defCat(),icat:"",acc:ui.la&&accO(ui.la)?ui.la:S.acc[0].id};render()}catch(e){}};
 var ui={budPer:(typeof S!=="undefined"&&S.budPer)||null,radPer:(typeof S!=="undefined"&&S.radPer)||null,ct:"x",cm:"all",cs:[],c1:"",fa:[],tf:"all",lim:30,v:"dash",ym:today().slice(0,7),sel:null,day:null,fc:"all",q:"",m:null,err:""};
 var t=function(k){var v=T[S.lang][k]||k;if(S.base!=="OMR"&&/^(cur|amount|rate|rt|bal|rto)$/.test(k))v=v.replace(/ر\.ع\.|الريال العُماني|ريال العُماني|Omani rials|OMR/g,S.base);return v};
 function fmt(n){return fmtc(n,S.base)}
@@ -1673,7 +1680,7 @@ function updBar(){var u=ui.upd;if(!u||!u.url||u.st==="none"||u.st==="busy")retur
 // checks when the app opens or comes back, at most every 10 minutes
 var updLast=0;
 function updAuto(){if(Date.now()-updLast<6e5||!(updVer()>0))return;updLast=Date.now();updCheck(true)}
-window.onAppResume=function(){updAuto();newsCheck()};
+window.onAppResume=function(){updAuto();newsCheck();widgetPush()};
 /* ---- what's new, once after each update ---- */
 // kept apart from the app's data, so backup and restore do not change it
 var NEWS_KEY="masroofati:newsSeen",newsBusy=false;
@@ -1727,7 +1734,7 @@ d.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--bg,#0b1220
 d.innerHTML='<div style="font-size:56px">🔐</div><b style="font-size:19px">'+(ar?"أموالي مقفل":"Amwali is locked")+'</b><p style="color:var(--mu);margin:0">'+(ar?"استخدم بصمتك أو وجهك لفتح التطبيق":"Use your fingerprint or face to open the app")+'</p><button class="btn" data-a="biounlock" style="min-width:190px">'+(ar?"فتح بالبصمة / الوجه":"Unlock with biometrics")+'</button>';
 document.body.appendChild(d);bioAsk("unlock")}
 document.addEventListener("visibilitychange",function(){if(document.hidden){ui.bioAway=true}else if(ui.bioAway){ui.bioAway=false;if(S.bioLock&&bioBridge()&&!ui.bioLocked)bioShowLock()}});
-render();
+render();widgetPush();
 if(S.bioLock&&bioBridge())bioShowLock();
 splash();
 smsPull();

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <TextView android:id="@+id/w_add" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:layout_margin="4dp"
+        android:background="@drawable/widget_fab" android:gravity="center"
+        android:text="+" android:textColor="#3A2E00" android:textSize="36sp"
+        android:textStyle="bold" />
+</FrameLayout>

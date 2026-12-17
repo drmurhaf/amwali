@@ -72,6 +72,7 @@ public class MainActivity extends Activity {
     private static final String UPDATE_DONE = "om.masroofati.app.UPDATE_DONE";
 
     private WebView web;
+    private boolean pendingAdd;
     private ValueCallback<Uri[]> picker;
     private volatile boolean updating;
 
@@ -138,6 +139,14 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 return !HOST.equals(r.getUrl().getHost()); // never leave the app's page
             }
+
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                if (pendingAdd) {
+                    pendingAdd = false;
+                    v.evaluateJavascript("window.openAdd&&window.openAdd()", null);
+                }
+            }
         });
 
         web.setWebChromeClient(new WebChromeClient() {
@@ -158,6 +167,7 @@ public class MainActivity extends Activity {
             }
         });
 
+        pendingAdd = getIntent() != null && getIntent().getBooleanExtra("add", false);
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
         setContentView(web);
         web.loadUrl(HOME);
@@ -185,6 +195,14 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         unregisterReceiver(updateDone);
         super.onDestroy();
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        if (i != null && i.getBooleanExtra("add", false) && web != null)
+            web.evaluateJavascript("window.openAdd&&window.openAdd()", null);
     }
 
     @Override
@@ -280,6 +298,18 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface
+        public void setWidgetData(final String json) {
+            getSharedPreferences(Widgets.PREFS, Context.MODE_PRIVATE)
+                    .edit().putString(Widgets.KEY, json).apply();
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Widgets.refreshAll(MainActivity.this);
+                }
+            });
+        }
+
         @JavascriptInterface
         public void notify(final String title, final String text) {
             runOnUiThread(new Runnable() {
