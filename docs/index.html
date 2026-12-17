@@ -756,7 +756,8 @@ var step=1;
 if(i%step===0)s+='<text x="'+(bx+bwid/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="9" fill="var(--mu)">'+esc(x.lb)+"</text>"});
 if(items.length>2&&!noAvg)s+='<g class="rpat">'+rpAvgTag(4,Math.max(12,ay-4),"  "+(S.lang==="ar"?"المتوسط ":"avg ")+(items[0]&&items[0].unit==="%"?Math.round(avg)+"%":rpFull(avg)+(items[0]&&items[0].unit?items[0].unit:"")),"start")+"</g>";
 s+="</svg>";
-return'<div class="card"><h2>'+title+"</h2>"+(W>340?'<div class="rp-scroll" onscroll="rpRescale(this)" style="overflow-x:auto" dir="ltr">'+s+"</div>":s)+"</div>"}
+var chart=W>340?'<div class="rp-scroll" onscroll="rpRescale(this)" style="overflow-x:auto" dir="ltr">'+s+"</div>":s;
+return title?'<div class="card"><h2>'+title+"</h2>"+chart+"</div>":chart}
 // horizontal labelled bars (categories, accounts, top items)
 function rpBarsH(title,items,color){if(!items.length)return"";
 var mx=Math.max.apply(null,items.map(function(x){return Math.abs(x.v)}).concat([1]));
