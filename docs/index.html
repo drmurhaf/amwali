@@ -837,9 +837,7 @@ h+=rpBarsV(ar?"يومي":"Daily",days,color)+rpEntries(ty,r,"day")}
 if(months.length>1)h+=rpBarsV(ar?"شهري":"Monthly",months.map(function(m){
 var mf=m+"-01",mt=m+"-31";var mm=rpAgg(ty,{from:mf<r.from?r.from:mf,to:mt>r.to?r.to:mt},function(){return 1});
 return{lb:m.slice(2),v:mm.tot,kind:"month",key:m}}),color)+rpEntries(ty,r,"month");
-var y0=+r.from.slice(0,4),y1=+r.to.slice(0,4),years=[];
-for(var yy=y0;yy<=y1;yy++){var yf=yy+"-01-01",yt=yy+"-12-31";years.push({lb:String(yy),v:rpAgg(ty,{from:yf<r.from?r.from:yf,to:yt>r.to?r.to:yt},function(){return 1}).tot})}
-if(years.length>1)h+=rpBarsV(ar?"سنوي":"Yearly",years,color);
+h+=rpYearlyCard(ty);
 var byAcc=rpAgg(ty,r,function(e){return ea(e)});
 h+=rpBarsH(ar?"حسب الحساب":"By account",Object.keys(byAcc.map).map(function(id){
 return{lb:accN(id),v:byAcc.map[id],kind:"acc",key:id}}).sort(function(a,b){return b.v-a.v}),color)+rpEntries(ty,r,"acc");
@@ -847,6 +845,19 @@ var byItem=rpAgg(ty,r,function(e){return(e.note||"—").trim()||"—"});
 h+=rpBarsH(ar?"أعلى البنود":"Top items",Object.keys(byItem.map).map(function(n){
 return{lb:n,v:byItem.map[n]}}).sort(function(a,b){return b.v-a.v}).slice(0,10),color);
 return h}
+function rpYearlyCard(kind){var ar=S.lang==="ar",map={},y0=9999,y1=+today().slice(0,4);
+S.exp.forEach(function(e){var ty=e.type||"x";if(ty==="t")return;if(kind!=="net"&&ty!==kind)return;
+var a=ea(e);if(ui.cs.length&&ui.cs.indexOf(a)<0)return;var y=+e.date.slice(0,4);if(!(y>0))return;
+if(y<y0)y0=y;var v=e.amount*rb(acur(a));map[y]=(map[y]||0)+(kind==="net"&&ty==="x"?-v:v)});
+if(y0===9999)return"";var years=[];for(var y=y0;y<=y1;y++)years.push({lb:String(y),v:map[y]||0,
+color:kind==="i"?"#0f9d63":kind==="x"?"#d9534f":((map[y]||0)>=0?"#0f9d63":"#d9534f")});
+var avg=years.reduce(function(s,x){return s+x.v},0)/years.length;
+var title=kind==="i"?(ar?"الدخل سنوياً":"Yearly income"):kind==="x"?(ar?"المصروفات سنوياً":"Yearly expense"):(ar?"الصافي سنوياً":"Yearly net");
+var h='<div class="card" style="padding:0;overflow:hidden"><div style="background:#263238;color:#fff;text-align:center;padding:10px;font-weight:700" dir="ltr">'
++y0+' \u2013 '+y1+'</div><div style="padding:12px 12px 2px"><h2 style="margin:0 0 4px">'+title+'</h2>'
++'<div style="color:var(--mu);margin-bottom:6px">'+(ar?"المتوسط السنوي: ":"Yearly average: ")
++'<b dir="ltr">'+fmt(avg)+' '+t("cur")+'</b></div>';
+return h+rpBarsV("",years,kind==="i"?"#0f9d63":"#d9534f")+"</div></div>"}
 function rpCashTab(r){var ar=S.lang==="ar",months=rpMonths(r);
 var rows=months.map(function(m){var mf=m+"-01",mt=m+"-31";var mm={from:mf<r.from?r.from:mf,to:mt>r.to?r.to:mt};
 var inc=rpAgg("i",mm,function(){return 1}).tot,sp=rpAgg("x",mm,function(){return 1}).tot;
@@ -877,6 +888,7 @@ h+=rpBarsV(ar?"الصافي الشهري":"Monthly net",rows.map(function(x){
 return{lb:x.m.slice(2),v:x.net,color:x.net>=0?"#0f9d63":"#d9534f"}}),"#0f9d63");
 h+=rpLine(ar?"نسبة الادخار ٪ شهرياً":"Monthly savings rate %",rows.filter(function(x){return x.inc>0}).map(function(x){
 return{lb:x.m.slice(2),v:Math.round(x.net/x.inc*100)}}),"#2aa6a6","%");
+h+=rpYearlyCard("net");
 var tr=rows.slice().reverse().map(function(x){return'<tr data-a="gom" data-m="'+x.m+'"><td><b>'+mname(x.m)+"</b></td><td>"+fmt(x.inc)+"</td><td>"+fmt(x.sp)+'</td><td>'+fmt(x.net)+"</td><td>"+(x.inc>0?'<span dir="ltr">'+Math.round(x.net/x.inc*100)+"%</span>":"—")+"</td></tr>"}).join("");
 h+='<div class="card"><h2>'+t("rep")+'</h2><div class="tbl"><table><tr><th>'+t("month")+"</th><th>"+t("income")+"</th><th>"+t("spent")+"</th><th>"+t("saved")+"</th><th>"+t("pct")+"</th></tr>"+tr+"</table></div></div>";
 return h}
