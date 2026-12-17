@@ -73,6 +73,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private boolean pendingAdd;
+    private String pendingOpen;
     private ValueCallback<Uri[]> picker;
     private volatile boolean updating;
 
@@ -145,6 +146,10 @@ public class MainActivity extends Activity {
                 if (pendingAdd) {
                     pendingAdd = false;
                     v.evaluateJavascript("window.openAdd&&window.openAdd()", null);
+                } else if (pendingOpen != null) {
+                    String pg = pendingOpen;
+                    pendingOpen = null;
+                    v.evaluateJavascript("window.openPage&&window.openPage('" + pg + "')", null);
                 }
             }
         });
@@ -168,6 +173,7 @@ public class MainActivity extends Activity {
         });
 
         pendingAdd = getIntent() != null && getIntent().getBooleanExtra("add", false);
+        pendingOpen = getIntent() != null ? getIntent().getStringExtra("open") : null;
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
         setContentView(web);
         web.loadUrl(HOME);
@@ -201,8 +207,11 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         setIntent(i);
-        if (i != null && i.getBooleanExtra("add", false) && web != null)
+        if (web == null) return;
+        if (i != null && i.getBooleanExtra("add", false))
             web.evaluateJavascript("window.openAdd&&window.openAdd()", null);
+        else if (i != null && i.getStringExtra("open") != null)
+            web.evaluateJavascript("window.openPage&&window.openPage('" + i.getStringExtra("open") + "')", null);
     }
 
     @Override

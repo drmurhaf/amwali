@@ -353,6 +353,7 @@ budTxt:fmt(bs.bud),spTxt:fmt(bs.sp),leftTxt:fmt(bs.bud-bs.sp),incTxt:fmt(bs.inc)
 pct:bs.bud>0?Math.round(bs.sp/bs.bud*100):0,over:bs.bud>0&&bs.sp>bs.bud,
 planName:planName,rows:rows,
 acc:acc,totTxt:fmt(tot),showTot:!!S.showTot}))}catch(e){}}
+window.openPage=function(p){try{ui.m=null;if(p==="bud"){closePlanCard();ui.sh="bud"}else ui.sh=null;render()}catch(e){}};
 window.openAdd=function(){try{ui.err="";ui.m={k:"exp",ty:"x",cat:defCat(),icat:"",acc:ui.la&&accO(ui.la)?ui.la:S.acc[0].id};render()}catch(e){}};
 var ui={budPer:(typeof S!=="undefined"&&S.budPer)||null,radPer:(typeof S!=="undefined"&&S.radPer)||null,ct:"x",cm:"all",cs:[],c1:"",fa:[],tf:"all",lim:30,v:"dash",ym:today().slice(0,7),sel:null,day:null,fc:"all",q:"",m:null,err:""};
 var t=function(k){var v=T[S.lang][k]||k;if(S.base!=="OMR"&&/^(cur|amount|rate|rt|bal|rto)$/.test(k))v=v.replace(/ر\.ع\.|الريال العُماني|ريال العُماني|Omani rials|OMR/g,S.base);return v};

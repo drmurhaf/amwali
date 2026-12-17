@@ -10,6 +10,7 @@ import org.json.JSONObject;
 public class BalancesWidget extends Widgets.Base {
     int layout() { return R.layout.widget_bitmap; }
     int codeOpen() { return 21; }
+    String page() { return "home"; }
     int codeAdd() { return 22; }
 
     Bitmap draw(Context c, JSONObject d, int w, int h) {

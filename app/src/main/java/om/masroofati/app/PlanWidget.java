@@ -10,6 +10,7 @@ import org.json.JSONObject;
 public class PlanWidget extends Widgets.Base {
     int layout() { return R.layout.widget_bitmap; }
     int codeOpen() { return 41; }
+    String page() { return "bud"; }
     int codeAdd() { return 42; }
 
     Bitmap draw(Context c, JSONObject d, int w, int h) {

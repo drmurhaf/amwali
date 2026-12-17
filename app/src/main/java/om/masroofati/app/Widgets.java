@@ -34,9 +34,15 @@ public class Widgets {
     }
 
     static PendingIntent open(Context c, boolean add, int code) {
+        return open(c, add, code, null);
+    }
+
+    static PendingIntent open(Context c, boolean add, int code, String page) {
         Intent i = new Intent(c, MainActivity.class);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        i.setAction("om.masroofati.app.OPEN." + code);
         if (add) i.putExtra("add", true);
+        if (page != null) i.putExtra("open", page);
         return PendingIntent.getActivity(c, code, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
@@ -59,6 +65,7 @@ public class Widgets {
         abstract int layout();
         abstract int codeOpen();
         abstract int codeAdd();
+        String page() { return null; }
 
         @Override
         public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -69,7 +76,7 @@ public class Widgets {
                 int h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 160);
                 RemoteViews v = new RemoteViews(c.getPackageName(), layout());
                 v.setImageViewBitmap(R.id.w_img, draw(c, d, Math.max(w, 200), Math.max(h, 90)));
-                v.setOnClickPendingIntent(R.id.w_root, Widgets.open(c, false, codeOpen()));
+                v.setOnClickPendingIntent(R.id.w_root, Widgets.open(c, false, codeOpen(), page()));
                 v.setOnClickPendingIntent(R.id.w_add, Widgets.open(c, true, codeAdd()));
                 m.updateAppWidget(id, v);
             }
