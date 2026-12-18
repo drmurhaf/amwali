@@ -1412,6 +1412,7 @@ if((m=s.match(new RegExp("سحب ?: ?صراف آلي ب? ?"+Y+" ?"+N+" عبر ?"
 if((m=s.match(new RegExp("شراء نقاط بيع "+C+" ?\\*?[^0-9]*?"+N+" ?"+Y+" (.+?) "+T,"i")))&&(p=sa("card","out",m[3],m[2],m[5],m[1],m[4])))return p;
 if((m=s.match(new RegExp("شراء نقاط بيع [^0-9]+?"+N+" ?"+Y+" "+C+" ?\\*? ?(?:من ?)?(.+?) "+T,"i")))&&(p=sa("card","out",m[2],m[1],m[5],m[3],m[4])))return p;
 if((m=s.match(new RegExp("شراء عبر نقاط البيع بطاقة ?: ?"+C+" ?;.+? لدى ?: ?(.+?) مبلغ ?: ?"+N+" ?"+Y+BL+" "+T,"i")))&&(p=sa("card","out",m[4],m[3],m[5],m[1],m[2])))return p;
+if((m=s.match(new RegExp("شراء PoS عبر ?: ?"+C+" ?;.+? بـ? ?"+Y+" ?"+N+" لـ ?(.+?)"+BL+" "+T,"i")))&&(p=sa("card","out",m[2],m[3],m[5],m[1],m[4])))return p;
 if((m=s.match(new RegExp("شراء [إا]نترنت بـ? ?"+Y+" ?"+N+" عبر ?"+C+" ?;.+? لـ ?(.+?)"+BL+" "+T,"i")))&&(p=sa("card","out",m[1],m[2],m[5],m[3],m[4])))return p;
 if((m=s.match(new RegExp("حوالة (?:محلية|داخلية) واردة بـ? ?"+Y+" ?"+N+" لـ ?"+C+" من ?"+C+" ?; ?(.+?) "+T,"i")))&&(p=sa("named","in",m[1],m[2],m[6],m[3],m[5])))return p;
 if((m=s.match(new RegExp("حوالة (?:محلية|داخلية) واردة بـ ?: ?"+N+" ?(رس|"+Y+") من ?: ?(.+?) من ?: ?"+C+" في ?: ?"+T,"i")))&&(p=sa("named","in",m[2],m[1],m[6],"",m[4])))return p;
@@ -1524,6 +1525,7 @@ var SMF_BUILT=[
 ["إرسال بالهاتف النقال (رسالة عربية)","Mobile payment sent (Arabic message)","عزيزي الزبون، لقد قمت بإرسال {cur} {amt} إلى {party} من حسابك {acc} باستخدام خدمات الدفع عبر الهاتف النقال/ المحفظة الإلكترونية"],
 ["أرباح مضاربة","Mudaraba profit","Your Mudaraba account {acc} has been credited by profit {cur} {amt} on {date}"],
 ["شراء بنقاط البيع (السعودية)","Point-of-sale purchase (Saudi)","شراء عبر نقاط البيع بطاقة:{acc};… لدى:{party} مبلغ:{amt} {cur} رصيد:… {date} {time}"],
+["شراء PoS (السعودية)","PoS purchase (Saudi)","شراء PoS عبر:{acc};… بـ{cur} {amt} لـ{party} {date} {time}"],
 ["شراء إنترنت (السعودية)","Online purchase (Saudi)","شراء إنترنت بـ{cur} {amt} عبر{acc};… لـ{party} رصيد:… {date} {time}"],
 ["استرداد مبلغ على البطاقة (السعودية)","Card refund (Saudi)","استرداد مبلغ بطاقة: {acc}; … مبلغ: {amt} {cur} التاجر: {party} في: {date} {time}"],
 ["حوالة داخلية صادرة (السعودية)","Outgoing local transfer (Saudi)","حوالة داخلية صادرة بـ{cur} {amt} من{acc} لـ…;{party} {date} {time}"],
