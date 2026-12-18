@@ -704,7 +704,7 @@ return'<div class="card" id="txl"><div class="ch"><h2>'+t(q?"srch":"txl")+" · "
 (l.length?(!ui.tx&&!q?l.slice(0,5).map(rowF).join(""):l.slice(0,ui.lim).map(rowF).join(""))+foot:'<div class="empty">'+t("nodata")+'</div>')+(l.length&&!S.lpHint?'<div class="lph">👆 '+t("lphint")+'</div>':"")+'</div>'}
 function scard(k,ti,fn){var o=!!ui[k];return'<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><button class="ah" data-a="stg" data-v="'+k+'" aria-expanded="'+o+'"><h2>'+ti+'</h2><i>'+(o?"▴":"▾")+'</i></button></div>'+(o?fn():"")+'</div>'}
 // leaving Settings closes every settings card, so it always opens tidy next time
-function closeSetCards(){ui.pf=ui.ao=ui.co=ui.sm=ui.dt=ui.su=ui.ab=ui.nt=false;ui.bcp=false;ui.upOnly=false;ui.copen={}}
+function closeSetCards(){ui.pf=ui.ao=ui.co=ui.sm=ui.dt=ui.su=ui.ab=ui.nt=ui.cn=false;ui.bcp=false;ui.upOnly=false;ui.copen={}}
 function closePlanCard(){ui.plOpen=false;ui.clOpen=false;ui.plSel=null;ui.plSec=null}
 function vAcc(){var b=bals(),o=!!ui.ao;
 var h='<div class="card"><div class="ch" style="margin-bottom:'+(o?12:0)+'px"><button class="ah" data-a="atg" aria-expanded="'+o+'"><h2>'+t("acc")+" · "+S.acc.length+'</h2><i>'+(o?"▴":"▾")+'</i></button><button class="btn sm" data-a="anew">+ '+t("newa")+'</button></div>';
@@ -973,7 +973,7 @@ return(IS_WEB?"":'<div class="set"><b>'+(ar?"حفظ تلقائي يومي":"Dail
 '<div class="set"><b>'+t("rsd")+'</b><button class="btn sec" '+W+' data-a="rsf">'+t("rsb")+'</button><input type="file" id="rs" accept=".json,application/json" hidden></div>'+
 '<div class="set"><b>'+(ar?"مشاركة مع Easy Money - ExpenseIQ":"Share with Easy Money - ExpenseIQ")+'</b><div style="display:flex;gap:6px;flex:none"><button class="btn sec" style="width:82px;margin:0" data-a="impf">'+(ar?"استيراد .bak":"Import .bak")+'</button><button class="btn sec" style="width:82px;margin:0" data-a="bakexp">'+(ar?"تصدير .bak":"Export .bak")+'</button></div><input type="file" id="imp" hidden></div>'+
 '<div class="set"><b>'+t("csvd")+'</b><button class="btn sec" '+W+' data-a="csv">'+t("csv")+'</button></div>'+
-'<div class="set" style="border-bottom:0"><b>'+t("clear")+'</b><button class="btn dg" '+W+' data-a="clrq">'+t("clear")+'</button></div>'})+scard("su","📤 "+t("shup"),function(){return vShare()+(IS_WEB?"":vUpd())})+vAbout()}
+'<div class="set" style="border-bottom:0"><b>'+t("clear")+'</b><button class="btn dg" '+W+' data-a="clrq">'+t("clear")+'</button></div>'})+scard("su","📤 "+t("shup"),function(){return vShare()+(IS_WEB?"":vUpd())})+vAbout()+vContact()}
 
 function modal(){var m=ui.m;if(!m)return"";var b="";
 function accOpts(sel,ex){return S.acc.filter(function(a){return a.id!==ex}).map(function(a){return'<option value="'+a.id+'"'+(a.id===sel?" selected":"")+'>'+esc(a.name)+" ("+a.cur+")</option>"}).join("")}
@@ -1201,7 +1201,7 @@ case"smadd":ui.m={k:"smf",f:{name:"",sample:"",tpl:"",dir:"out",cur:S.base||"OMR
 case"impf":$("imp").click();return;case"impgo":doImport();return;case"bakexp":bakExport();return;
 case"x":ui.sq=null;ui.m=null;ui.err="";break;
 case"ovl":if(ev.target===el){ui.m=null;ui.err=""}else return;break;
-case"lang":S.lang=d.v;save();break;case"bcp":ui.bcp=!ui.bcp;ui.bcq="";if(ui.bcp)setTimeout(function(){var q=$("bcq");if(q)q.focus()},0);break;case"bcur":var bc=d.v;if(!(S.rates[bc]>0)){if(!WC[bc])break;S.rates[bc]=rate("USD")/WC[bc][1]}S.base=bc;ui.bcp=false;ui.bcq="";save();break;case"theme":S.theme=d.v;save();break;case"csv":csv();return;case"share":shareApp();return;
+case"lang":S.lang=d.v;save();break;case"bcp":ui.bcp=!ui.bcp;ui.bcq="";if(ui.bcp)setTimeout(function(){var q=$("bcq");if(q)q.focus()},0);break;case"bcur":var bc=d.v;if(!(S.rates[bc]>0)){if(!WC[bc])break;S.rates[bc]=rate("USD")/WC[bc][1]}S.base=bc;ui.bcp=false;ui.bcq="";save();break;case"theme":S.theme=d.v;save();break;case"csv":csv();return;case"share":shareApp();return;case"conwa":conWA();return;
 default:return}
 render()}
 
@@ -1700,6 +1700,11 @@ Object.assign(T.en,{abt:"About Amwali",abtag:"Manage your money .. with ease",ab
 function vAbout(){return scard("ab","💚 "+t("abt"),function(){return'<div class="abc"><img src="'+LOGO2+'" alt=""><b>'+t("app")+'</b><p>'+t("abtag")+'</p></div>'
 +'<div class="abp"><span>🏦 '+t("abp1")+'</span><span>✍️ '+t("abp2")+'</span><span>🎯 '+t("abp3")+'</span>'+(IS_WEB?"":'<span>📩 '+t("abp4")+'</span>')+'<span>💾 '+t("abp5")+'</span></div>'
 +'<button class="btn" data-a="abopen" style="width:100%">▶ '+t("abstart")+' · '+ABT.length+' '+t("abn")+'</button>'})}
+function conWA(){var u="https://wa.me/message/MPSCV3FCXIQLL1";if(window.AndroidApp&&window.AndroidApp.openUrl){window.AndroidApp.openUrl(u);return}try{window.open(u,"_blank")}catch(e){location.href=u}}
+function vContact(){var ar=S.lang==="ar";return scard("cn","💬 "+(ar?"تواصل معنا":"Contact us"),function(){return'<p style="color:var(--mu);margin:0 0 8px;font-size:12.5px">'+(ar?"تواصل عبر واتساب":"Contact us on WhatsApp")+'</p>'
++'<p style="margin:0 0 12px">'+(ar?"لأي اقتراح أو ملاحظة أو مشكلة في التطبيق يسعدنا تواصلك معنا:":"For any suggestion, feedback or problem with the app, we'd be glad to hear from you:")+'</p>'
++'<button class="btn" data-a="conwa" style="width:100%">💬 '+(ar?"تواصل عبر واتساب":"Contact us on WhatsApp")+'</button>'
++'<p dir="ltr" style="text-align:center;color:var(--mu);margin:8px 0 0">@clinksy</p>'})}
 function abtLab(n){var r=document.documentElement.dir==="rtl";return n>=ABT.length-1?t("abgo"):t("abnext")+" "+(r?"←":"→")}
 function abtPrev(){return(document.documentElement.dir==="rtl"?"→":"←")+" "+t("abprev")}
 function abtModal(){var m=ui.m,en=S.lang==="en",N=ABT.length,n=Math.max(0,Math.min(N-1,m.i||0)),r=document.documentElement.dir==="rtl";m.i=n;

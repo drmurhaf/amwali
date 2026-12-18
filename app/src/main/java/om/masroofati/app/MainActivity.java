@@ -543,6 +543,21 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Opens the WhatsApp contact link in its app or the browser. */
+        @JavascriptInterface
+        public void openUrl(final String url) {
+            if (url == null || !url.startsWith("https://wa.me/")) return;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    } catch (ActivityNotFoundException ignored) {
+                    }
+                }
+            });
+        }
+
         @JavascriptInterface
         public void setBackupData(String json) {
             try (OutputStream out = new FileOutputStream(
