@@ -25,6 +25,9 @@ public class BackupReceiver extends BroadcastReceiver {
     static final String KEY_ON = "on";
     static final String KEY_FOLDER = "folder";
     static final String KEY_FOLDER_NAME = "folderName";
+    static final String KEY_DRIVE = "driveFile";
+    static final String KEY_DRIVE_NAME = "driveFileName";
+    static final String KEY_DRIVE_LAST = "driveLast";
     static final String DATA_FILE = "backup-data.json";
 
     @Override
@@ -77,22 +80,69 @@ public class BackupReceiver extends BroadcastReceiver {
         }
     }
 
+    /** The full backup text: the same wrapped format the manual backup saves,
+     *  so a daily file can be restored through the normal restore path. */
+    static byte[] backupBytes(Context context) throws Exception {
+        File data = new File(context.getFilesDir(), DATA_FILE);
+        if (!data.exists()) return null;
+        byte[] raw = new byte[(int) data.length()];
+        try (FileInputStream in = new FileInputStream(data)) {
+            int read = 0;
+            while (read < raw.length) {
+                int n = in.read(raw, read, raw.length - read);
+                if (n < 0) break;
+                read += n;
+            }
+        }
+        String head = "{\"app\":\"amwali\",\"v\":1,\"date\":\""
+                + new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).format(new Date())
+                + "\",\"data\":";
+        byte[] h = head.getBytes("UTF-8");
+        byte[] out = new byte[h.length + raw.length + 1];
+        System.arraycopy(h, 0, out, 0, h.length);
+        System.arraycopy(raw, 0, out, h.length, raw.length);
+        out[out.length - 1] = '}';
+        return out;
+    }
+
+    /** Overwrite the single linked Drive file (truncate, never append). */
+    static boolean writeDrive(Context context, byte[] bytes) {
+        try {
+            String drive = prefs(context).getString(KEY_DRIVE, "");
+            if (drive == null || drive.isEmpty() || bytes == null) return false;
+            try (OutputStream out = context.getContentResolver()
+                    .openOutputStream(Uri.parse(drive), "wt")) {
+                if (out == null) return false;
+                out.write(bytes);
+                out.flush();
+            }
+            prefs(context).edit().putLong(KEY_DRIVE_LAST, System.currentTimeMillis()).apply();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     static void writeBackup(Context context) {
+        // folder and Drive are independent: one failing must not stop the other
+        byte[] bytes;
         try {
             if (!enabled(context)) return;
+            bytes = backupBytes(context);
+            if (bytes == null) return;
+        } catch (Exception e) {
+            return;
+        }
+        try {
+            writeFolder(context, bytes);
+        } catch (Exception ignored) {
+        }
+        writeDrive(context, bytes);
+    }
+
+    private static void writeFolder(Context context, byte[] bytes) throws Exception {
             String folder = prefs(context).getString(KEY_FOLDER, "");
             if (folder == null || folder.isEmpty()) return;
-            File data = new File(context.getFilesDir(), DATA_FILE);
-            if (!data.exists()) return;
-            byte[] bytes = new byte[(int) data.length()];
-            try (FileInputStream in = new FileInputStream(data)) {
-                int read = 0;
-                while (read < bytes.length) {
-                    int n = in.read(bytes, read, bytes.length - read);
-                    if (n < 0) break;
-                    read += n;
-                }
-            }
             String name = "amwali-backup-"
                     + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()) + ".json";
             Uri tree = Uri.parse(folder);
@@ -120,8 +170,5 @@ public class BackupReceiver extends BroadcastReceiver {
             try (OutputStream out = context.getContentResolver().openOutputStream(doc)) {
                 if (out != null) out.write(bytes);
             }
-        } catch (Exception ignored) {
-            // a failed night backup must never crash the app; the next night retries
-        }
     }
 }
