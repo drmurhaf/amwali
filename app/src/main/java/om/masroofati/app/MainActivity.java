@@ -64,8 +64,6 @@ public class MainActivity extends Activity {
     private static final int FOLDER = 5;
     private static final int ATTACH = 6;
     private static final int CAMERA = 7;
-    private static final int DRIVE_NEW = 8;
-    private static final int DRIVE_OLD = 9;
     private Uri cameraUri;
     // updates are taken only from this public repository's releases
     private static final String UPDATE_FROM = "https://github.com/drmurhaf/amwali/releases/download/";
@@ -184,9 +182,43 @@ public class MainActivity extends Activity {
         IntentFilter done = new IntentFilter(UPDATE_DONE);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(updateDone, done, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(updateDone, done);
+        clearRemovedCloudLink();
         UpdateJob.schedule(this);
         BackupReceiver.schedule(this);
         askNotifications();
+    }
+
+    // One-time cleanup for upgrades from builds that had the single-file
+    // cloud backup (removed): release its persistable URI permission and
+    // drop its stored link, so nothing keeps access to that file. No-op
+    // once the keys are gone; never touches the backup folder permission.
+    private void clearRemovedCloudLink() {
+        SharedPreferences prefs = BackupReceiver.prefs(this);
+        String linked = prefs.getString("driveFile", "");
+        if (linked != null && !linked.isEmpty()) {
+            int both = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+            try {
+                getContentResolver().releasePersistableUriPermission(Uri.parse(linked), both);
+            } catch (Exception e) {
+                // permission may have been granted for one side only
+                try {
+                    getContentResolver().releasePersistableUriPermission(Uri.parse(linked),
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (Exception ignored) {
+                }
+                try {
+                    getContentResolver().releasePersistableUriPermission(Uri.parse(linked),
+                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        if (prefs.contains("driveFile") || prefs.contains("driveFileName")
+                || prefs.contains("driveLast") || prefs.contains("driveHold")) {
+            prefs.edit().remove("driveFile").remove("driveFileName")
+                    .remove("driveLast").remove("driveHold").apply();
+        }
     }
 
     // Android 13 and later need permission for the new version notification; asked once
@@ -557,153 +589,10 @@ public class MainActivity extends Activity {
         }
 
 
-        @JavascriptInterface
-        public String driveFileName() {
-            return BackupReceiver.prefs(MainActivity.this)
-                    .getString(BackupReceiver.KEY_DRIVE_NAME, "");
-        }
-
-        @JavascriptInterface
-        public long driveLast() {
-            return BackupReceiver.prefs(MainActivity.this)
-                    .getLong(BackupReceiver.KEY_DRIVE_LAST, 0);
-        }
-
-        /** Create a new single backup file on Drive (or anywhere) via the system picker. */
-        @JavascriptInterface
-        public void pickDriveNew() {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-                    i.addCategory(Intent.CATEGORY_OPENABLE);
-                    i.setType("application/json");
-                    i.putExtra(Intent.EXTRA_TITLE, "amwali-backup.json");
-                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
-                            | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                            | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                    try {
-                        startActivityForResult(i, DRIVE_NEW);
-                    } catch (ActivityNotFoundException e) {
-                        driveResult(false);
-                    }
-                }
-            });
-        }
-
-        /** Link an existing backup file (e.g. on a new phone, before restoring). */
-        @JavascriptInterface
-        public void pickDriveOld() {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                    i.addCategory(Intent.CATEGORY_OPENABLE);
-                    i.setType("*/*");
-                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
-                            | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                            | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                    try {
-                        startActivityForResult(i, DRIVE_OLD);
-                    } catch (ActivityNotFoundException e) {
-                        driveResult(false);
-                    }
-                }
-            });
-        }
-
-        /** Write the current full backup over the linked Drive file now. */
-        @JavascriptInterface
-        public void writeDriveNow(final String json) {
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    boolean ok = false;
-                    try {
-                        ok = BackupReceiver.writeDrive(MainActivity.this,
-                                json.getBytes("UTF-8"));
-                    } catch (Exception ignored) {
-                    }
-                    driveResult(ok);
-                }
-            }).start();
-        }
-
-        /** Read the linked Drive file and hand it to the page's normal restore. */
-        @JavascriptInterface
-        public void readDriveBackup() {
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    String text = "";
-                    try {
-                        String drive = BackupReceiver.prefs(MainActivity.this)
-                                .getString(BackupReceiver.KEY_DRIVE, "");
-                        if (drive != null && !drive.isEmpty()) {
-                            try (InputStream in = getContentResolver()
-                                    .openInputStream(Uri.parse(drive));
-                                 ByteArrayOutputStream buf = new ByteArrayOutputStream()) {
-                                byte[] b = new byte[16384];
-                                for (int n; in != null && (n = in.read(b)) > 0; ) {
-                                    buf.write(b, 0, n);
-                                }
-                                text = buf.toString("UTF-8");
-                            }
-                        }
-                    } catch (Exception ignored) {
-                        text = "";
-                    }
-                    final String js = "window.__driveRestore&&window.__driveRestore("
-                            + org.json.JSONObject.quote(text) + ")";
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            web.evaluateJavascript(js, null);
-                        }
-                    });
-                }
-            }).start();
-        }
-
-        @JavascriptInterface
-        public void unlinkDrive() {
-            try {
-                String drive = BackupReceiver.prefs(MainActivity.this)
-                        .getString(BackupReceiver.KEY_DRIVE, "");
-                if (drive != null && !drive.isEmpty()) {
-                    getContentResolver().releasePersistableUriPermission(Uri.parse(drive),
-                            Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                    | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-                }
-            } catch (Exception ignored) {
-            }
-            BackupReceiver.prefs(MainActivity.this).edit()
-                    .remove(BackupReceiver.KEY_DRIVE)
-                    .remove(BackupReceiver.KEY_DRIVE_NAME)
-                    .remove(BackupReceiver.KEY_DRIVE_LAST)
-                    .remove(BackupReceiver.KEY_DRIVE_HOLD).apply();
-        }
-
-        /** After a successful restore from the linked Drive file: the cloud
-         *  copy has done its job, so daily backup may overwrite it from now
-         *  on — and must be on, since a fresh install has it off and the
-         *  linked file would otherwise silently stop updating. */
-        @JavascriptInterface
-        public void driveRestored() {
-            String drive = BackupReceiver.prefs(MainActivity.this)
-                    .getString(BackupReceiver.KEY_DRIVE, "");
-            if (drive == null || drive.isEmpty()) return;
-            BackupReceiver.prefs(MainActivity.this).edit()
-                    .remove(BackupReceiver.KEY_DRIVE_HOLD)
-                    .putBoolean(BackupReceiver.KEY_ON, true).apply();
-            BackupReceiver.schedule(MainActivity.this);
-        }
-
         /** Erasing all data must not let the next 02:00 job resurrect the old
-         *  data into the folder, nor overwrite the Drive copy with the
-         *  erased phone's state: drop the cached backup payload, turn the
-         *  daily job off, and hold the Drive file until the user explicitly
-         *  writes to it again. The cloud copy itself is left untouched. */
+         *  data into the folder: drop the cached backup payload and turn
+         *  the daily job off. Backups already in the folder are left
+         *  untouched. */
         @JavascriptInterface
         public void eraseBackupState() {
             try {
@@ -711,8 +600,7 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {
             }
             BackupReceiver.prefs(MainActivity.this).edit()
-                    .putBoolean(BackupReceiver.KEY_ON, false)
-                    .putBoolean(BackupReceiver.KEY_DRIVE_HOLD, true).apply();
+                    .putBoolean(BackupReceiver.KEY_ON, false).apply();
             BackupReceiver.schedule(MainActivity.this);
         }
 
@@ -835,74 +723,6 @@ public class MainActivity extends Activity {
         });
     }
 
-
-    private void driveResult(boolean ok) {
-        final String js = "window.__driveResult&&window.__driveResult(" + ok + ")";
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                web.evaluateJavascript(js, null);
-            }
-        });
-    }
-
-    private String displayName(Uri uri) {
-        String name = null;
-        try (android.database.Cursor c = getContentResolver().query(uri,
-                new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME},
-                null, null, null)) {
-            if (c != null && c.moveToFirst()) name = c.getString(0);
-        } catch (Exception ignored) {
-        }
-        return name == null || name.isEmpty() ? "amwali-backup.json" : name;
-    }
-
-    private void linkDrive(Uri uri, boolean createdNew) {
-        try {
-            getContentResolver().takePersistableUriPermission(uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION
-                            | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-        } catch (SecurityException e) {
-            // some providers grant one side only; keep whichever persists
-            try {
-                getContentResolver().takePersistableUriPermission(uri,
-                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-            } catch (SecurityException ignored) {
-            }
-            try {
-                getContentResolver().takePersistableUriPermission(uri,
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            } catch (SecurityException ignored) {
-            }
-        }
-        BackupReceiver.prefs(this).edit()
-                .putString(BackupReceiver.KEY_DRIVE, uri.toString())
-                .putString(BackupReceiver.KEY_DRIVE_NAME, displayName(uri))
-                .putBoolean(BackupReceiver.KEY_DRIVE_HOLD, !createdNew)
-                .apply();
-        if (createdNew) {
-            // a brand-new empty file: enable the daily backup and fill it now.
-            // An existing file is never overwritten on linking, so it can be
-            // restored first on a new phone.
-            BackupReceiver.prefs(this).edit()
-                    .putBoolean(BackupReceiver.KEY_ON, true).apply();
-            BackupReceiver.schedule(this);
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    boolean ok = false;
-                    try {
-                        ok = BackupReceiver.writeDrive(MainActivity.this,
-                                BackupReceiver.backupBytes(MainActivity.this));
-                    } catch (Exception ignored) {
-                    }
-                    driveResult(ok);
-                }
-            }).start();
-        } else {
-            web.evaluateJavascript("render()", null);
-        }
-    }
 
     private void attachResult(String name) {
         final String js = "window.__attachResult&&window.__attachResult('"
@@ -1184,10 +1004,6 @@ public class MainActivity extends Activity {
                     .apply();
             BackupReceiver.schedule(this);
             web.evaluateJavascript("render()", null);
-        } else if (request == DRIVE_NEW && uri != null) {
-            linkDrive(uri, true);
-        } else if (request == DRIVE_OLD && uri != null) {
-            linkDrive(uri, false);
         } else if (request == ATTACH) {
             if (uri != null) copyAttach(uri, false);
             else attachResult("__cancel__");
