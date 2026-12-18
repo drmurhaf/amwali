@@ -1404,12 +1404,23 @@ if(m=s.match(/قمت بإرسال ([A-Z]{3}) ([\d,]+(?:\.\d+)?) إلى (.+?) م�
 if(m=s.match(new RegExp("Your Mudaraba account (\\S+) has been credited by profit "+A+" on (\\d{2}/\\d{2}/\\d{4}|\\d{4}-\\d{2}-\\d{2}|\\d{1,2} [A-Za-z]{3} \\d{4})","i")))return r("named","in",m[2],m[3],m[4],m[1],"Mudaraba profit");
 /* Saudi bank messages (Arabic). "SR" means SAR; a message without a currency is taken as SAR; a message without a card gets the account key ONLINE */
 var N="([\\d,]+(?:\\.\\d+)?)",C="([0-9*#Xx]+)",Y="([A-Za-z]{2,3})",T="(\\d{1,4}[/.-]\\d{1,2}[/.-]\\d{1,4}) \\d{1,2}:\\d{2}",BL="(?: رصيد ?: ?[\\d,]+(?:\\.\\d+)?(?: ?[A-Za-z]{2,3})?)?",p,
-sa=function(k,dr,c,a,dt,ac,pt){var x=smfDate(String(dt).replace(/^(\d{1,2}[\/.-]\d{1,2}[\/.-])(\d)$/,function(w,b,d){return b+"0"+d}),ts);return x?r(k,dr,/^SR$/i.test(c)?"SAR":c,a,x,String(ac).replace(/^[*#Xx]+/,"")||"ONLINE",pt):null};
+sa=function(k,dr,c,a,dt,ac,pt){pt=String(pt||"").replace(/\*+$/,"").trim();var x=smfDate(String(dt).replace(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2})$/,function(w,a,b,c){var yy=new Date(ts||Date.now()).getFullYear()%100,near=function(v){return Math.abs(v-yy)<=2};return near(+a)&&!near(+c)?"20"+a+"-"+b+"-"+c:a+"/"+b+"/20"+c}).replace(/^(\d{1,2}[\/.-]\d{1,2}[\/.-])(\d)$/,function(w,b,d){return b+"0"+d}),ts);return x?r(k,dr,/^SR$|^رس$/i.test(c)?"SAR":c,a,x,String(ac).replace(/^[*#Xx]+/,"").replace(/\*+$/,"")||"ONLINE",pt):null};
+if((m=s.match(new RegExp("شراء (?:عبر )?[إا]نترنت بطاقة ?: ?"+C+" ?;.+? لدى ?: ?(.+?)(?= رسوم| إجمالي المبلغ المستحق).+?إجمالي المبلغ المستحق ?: ?"+N+" ?"+Y+".+? "+T,"i")))&&(p=sa("card","out",m[4],m[3],m[5],m[1],m[2])))return p;
+if((m=s.match(new RegExp("شراء عبر (?:ال)?[إا]نترنت بطاقة ?: ?"+C+" .+? مبلغ ?: ?"+N+" ?"+Y+" (?:حساب ?: ?"+C+" )?لدى ?: ?(.+?) في ?: ?"+T,"i")))&&(p=sa("card","out",m[3],m[2],m[6],m[1],m[5])))return p;
+if((m=s.match(new RegExp("شراء عبر (?:ال)?[إا]نترنت من ?: ?"+C+" بطاقة ?: ?"+C+" من ?: ?(.+?) مبلغ ?: ?"+Y+" ?"+N+" في ?: ?"+T,"i")))&&(p=sa("card","out",m[4],m[5],m[6],m[2],m[3])))return p;
+if((m=s.match(new RegExp("سحب ?: ?صراف آلي ب? ?"+Y+" ?"+N+" عبر ?"+C+" ?;.+? "+T,"i")))&&(p=sa("atm","out",m[1],m[2],m[4],m[3],"")))return p;
+if((m=s.match(new RegExp("شراء نقاط بيع "+C+" ?\\*?[^0-9]*?"+N+" ?"+Y+" (.+?) "+T,"i")))&&(p=sa("card","out",m[3],m[2],m[5],m[1],m[4])))return p;
+if((m=s.match(new RegExp("شراء نقاط بيع [^0-9]+?"+N+" ?"+Y+" "+C+" ?\\*? ?(?:من ?)?(.+?) "+T,"i")))&&(p=sa("card","out",m[2],m[1],m[5],m[3],m[4])))return p;
 if((m=s.match(new RegExp("شراء عبر نقاط البيع بطاقة ?: ?"+C+" ?;.+? لدى ?: ?(.+?) مبلغ ?: ?"+N+" ?"+Y+BL+" "+T,"i")))&&(p=sa("card","out",m[4],m[3],m[5],m[1],m[2])))return p;
 if((m=s.match(new RegExp("شراء [إا]نترنت بـ? ?"+Y+" ?"+N+" عبر ?"+C+" ?;.+? لـ ?(.+?)"+BL+" "+T,"i")))&&(p=sa("card","out",m[1],m[2],m[5],m[3],m[4])))return p;
-if((m=s.match(new RegExp("استرداد مبلغ بطاقة ?: ?"+C+" ?;.+? مبلغ ?: ?"+N+" ?"+Y+" التاجر ?: ?(.+?) في ?: ?"+T,"i")))&&(p=sa("named","in",m[3],m[2],m[5],m[1],m[4])))return p;
+if((m=s.match(new RegExp("حوالة (?:محلية|داخلية) واردة بـ? ?"+Y+" ?"+N+" لـ ?"+C+" من ?"+C+" ?; ?(.+?) "+T,"i")))&&(p=sa("named","in",m[1],m[2],m[6],m[3],m[5])))return p;
+if((m=s.match(new RegExp("حوالة (?:محلية|داخلية) واردة بـ ?: ?"+N+" ?(رس|"+Y+") من ?: ?(.+?) من ?: ?"+C+" في ?: ?"+T,"i")))&&(p=sa("named","in",m[2],m[1],m[6],"",m[4])))return p;
+if((m=s.match(new RegExp("Notification ?: ?(?:استرجاع|استرداد) Transaction ?: ?(.+?) Card ?: ?"+C+" Amount ?: ?"+N+" ?"+Y+" Date ?: ?"+T,"i")))&&(p=sa("named","in",m[4],m[3],m[5],m[2],m[1])))return p;
+if((m=s.match(new RegExp("عملية حوالة مالية واردة أودعت إلى حساب ?: ?"+C+" القيمة ?: ?"+N+" ?"+Y+" من ?: ?(.+?) (?:\\[.+?\\] )?خصمت من حساب ?: ?"+C+" في ?: ?"+T,"i")))&&(p=sa("named","in",m[3],m[2],m[6],m[1],m[4])))return p;
+if((m=s.match(new RegExp("عملية عكسية بطاقة ?: ?"+C+" ?;.+? إلى ?: ?"+C+" مبلغ ?: ?"+Y+" ?"+N+" من ?: ?(.+?) في ?: ?"+T,"i")))&&(p=sa("named","in",m[3],m[4],m[6],m[1],m[5])))return p;
+if((m=s.match(new RegExp("(?:بطاقة ائتمانية )?استرداد مبلغ بطاقة ?: ?"+C+" ?;.+? مبلغ ?: ?"+N+" ?"+Y+" التاجر ?: ?(.+?) في ?: ?"+T,"i")))&&(p=sa("named","in",m[3],m[2],m[5],m[1],m[4])))return p;
 if((m=s.match(new RegExp("حوالة داخلية صادرة بـ? ?"+Y+" ?"+N+" من ?"+C+" لـ? ?(?:[0-9*#Xx]+ ?; ?)?(.+?) "+T,"i")))&&(p=sa("sent","out",m[1],m[2],m[5],m[3],m[4])))return p;
-if((m=s.match(new RegExp("عملية [إا]نترنت ب ?: ?"+N+" من ?: ?(.+?) بطاقة ?: ?"+C+" في ?: ?"+T,"i")))&&(p=sa("card","out","SAR",m[1],m[4],m[3],m[2])))return p;
+if((m=s.match(new RegExp("عملية [إا]نترنت ب ?: ?"+N+" ?(?:[A-Za-z]{2,3} )?من ?: ?(.+?) بطاقة ?: ?"+C+" في ?: ?"+T,"i")))&&(p=sa("card","out","SAR",m[1],m[4],m[3],m[2])))return p;
 if((m=s.match(new RegExp("(?:الرمز ?: ?\\d+ )?مدفوعات [إا]نترنت "+Y+" ?"+N+" (.+?) "+T,"i")))&&(p=sa("card","out",m[1],m[2],m[4],"",m[3])))return p;
 return smsCustom(s,ts)}
 function smsHash(b){var s=String(b).replace(/\s+/g," ").trim(),h=5381,i;for(i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+"-"+s.length}
@@ -1515,7 +1526,18 @@ var SMF_BUILT=[
 ["استرداد مبلغ على البطاقة (السعودية)","Card refund (Saudi)","استرداد مبلغ بطاقة: {acc}; … مبلغ: {amt} {cur} التاجر: {party} في: {date} {time}"],
 ["حوالة داخلية صادرة (السعودية)","Outgoing local transfer (Saudi)","حوالة داخلية صادرة بـ{cur} {amt} من{acc} لـ…;{party} {date} {time}"],
 ["عملية إنترنت بالبطاقة (السعودية)","Online card operation (Saudi)","عملية انترنت ب: {amt} من:{party} بطاقة:{acc} في:{date} {time}"],
-["مدفوعات إنترنت برمز التحقق (السعودية)","Online payment with a code (Saudi)","الرمز:{num} مدفوعات انترنت {cur} {amt} {party} {date} {time}"]];
+["مدفوعات إنترنت برمز التحقق (السعودية)","Online payment with a code (Saudi)","الرمز:{num} مدفوعات انترنت {cur} {amt} {party} {date} {time}"],
+["شراء إنترنت بعملة أجنبية (السعودية)","Online purchase in a foreign currency (Saudi)","شراء انترنت بطاقة:{acc};… مبلغ:… لدى:{party} … إجمالي المبلغ المستحق:{amt} {cur} … {date} {time}"],
+["شراء عبر الإنترنت بالبطاقة والحساب (السعودية)","Online purchase with card and account (Saudi)","شراء عبر الإنترنت بطاقة:{acc} … مبلغ:{amt} {cur} حساب:… لدى:{party} في:{date} {time}"],
+["شراء عبر الإنترنت من حساب وبطاقة (السعودية)","Online purchase from account and card (Saudi)","شراء عبر الانترنت من:… بطاقة:{acc} من:{party} مبلغ:{cur} {amt} في:{date} {time}"],
+["سحب من الصراف الآلي (السعودية)","ATM withdrawal (Saudi)","سحب:صراف آلي بـ{cur} {amt} عبر{acc};… {date} {time}"],
+["شراء نقاط بيع برقم البطاقة أولاً (السعودية)","Point-of-sale purchase, card number first (Saudi)","شراء نقاط بيع {acc}*… {amt}{cur} {party} {date} {time}"],
+["شراء نقاط بيع بطريقة الدفع أولاً (السعودية)","Point-of-sale purchase, payment method first (Saudi)","شراء نقاط بيع … {amt}{cur} {acc}* من{party} {date} {time}"],
+["حوالة واردة (السعودية)","Incoming local transfer (Saudi)","حوالة محلية واردة بـ{cur} {amt} لـ{acc} من…;{party} {date} {time}"],
+["حوالة داخلية واردة (السعودية)","Incoming internal transfer (Saudi)","حوالة داخلية واردة بـ:{amt} رس من:{party} من:… في:{date} {time}"],
+["استرجاع بالبطاقة (رسالة إنجليزية)","Card refund (English message)","Notification: استرجاع Transaction: {party} Card: {acc} Amount: {amt} {cur} Date: {date} {time}"],
+["حوالة مالية واردة للحساب (السعودية)","Incoming transfer to the account (Saudi)","عملية حوالة مالية واردة أودعت إلى حساب:{acc} القيمة:{amt} {cur} من:{party} … خصمت من حساب:… في:{date} {time}"],
+["عملية عكسية على البطاقة (السعودية)","Reversed card operation (Saudi)","عملية عكسية بطاقة:{acc};… إلى:… مبلغ:{cur} {amt} من:{party} في:{date} {time}"]];
 var SMF_B=Object.create(null),SMF_C=Object.create(null);
 function smfKey(w){w=String(w).toLowerCase();for(var i=0;i<SMF_TAGS.length;i++)if(SMF_TAGS[i][1]===w||SMF_TAGS[i][2]===w)return SMF_TAGS[i][0];return""}
 function smfTok(k){for(var i=0;i<SMF_TAGS.length;i++)if(SMF_TAGS[i][0]===k)return SMF_TAGS[i][S.lang==="en"?2:1];return k}
