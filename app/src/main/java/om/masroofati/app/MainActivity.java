@@ -680,7 +680,40 @@ public class MainActivity extends Activity {
             BackupReceiver.prefs(MainActivity.this).edit()
                     .remove(BackupReceiver.KEY_DRIVE)
                     .remove(BackupReceiver.KEY_DRIVE_NAME)
-                    .remove(BackupReceiver.KEY_DRIVE_LAST).apply();
+                    .remove(BackupReceiver.KEY_DRIVE_LAST)
+                    .remove(BackupReceiver.KEY_DRIVE_HOLD).apply();
+        }
+
+        /** After a successful restore from the linked Drive file: the cloud
+         *  copy has done its job, so daily backup may overwrite it from now
+         *  on — and must be on, since a fresh install has it off and the
+         *  linked file would otherwise silently stop updating. */
+        @JavascriptInterface
+        public void driveRestored() {
+            String drive = BackupReceiver.prefs(MainActivity.this)
+                    .getString(BackupReceiver.KEY_DRIVE, "");
+            if (drive == null || drive.isEmpty()) return;
+            BackupReceiver.prefs(MainActivity.this).edit()
+                    .remove(BackupReceiver.KEY_DRIVE_HOLD)
+                    .putBoolean(BackupReceiver.KEY_ON, true).apply();
+            BackupReceiver.schedule(MainActivity.this);
+        }
+
+        /** Erasing all data must not let the next 02:00 job resurrect the old
+         *  data into the folder, nor overwrite the Drive copy with the
+         *  erased phone's state: drop the cached backup payload, turn the
+         *  daily job off, and hold the Drive file until the user explicitly
+         *  writes to it again. The cloud copy itself is left untouched. */
+        @JavascriptInterface
+        public void eraseBackupState() {
+            try {
+                new File(getFilesDir(), BackupReceiver.DATA_FILE).delete();
+            } catch (Exception ignored) {
+            }
+            BackupReceiver.prefs(MainActivity.this).edit()
+                    .putBoolean(BackupReceiver.KEY_ON, false)
+                    .putBoolean(BackupReceiver.KEY_DRIVE_HOLD, true).apply();
+            BackupReceiver.schedule(MainActivity.this);
         }
 
         /** Pick an image/file and copy it into amwali-attachments inside the backup folder. */
@@ -845,6 +878,7 @@ public class MainActivity extends Activity {
         BackupReceiver.prefs(this).edit()
                 .putString(BackupReceiver.KEY_DRIVE, uri.toString())
                 .putString(BackupReceiver.KEY_DRIVE_NAME, displayName(uri))
+                .putBoolean(BackupReceiver.KEY_DRIVE_HOLD, !createdNew)
                 .apply();
         if (createdNew) {
             // a brand-new empty file: enable the daily backup and fill it now.

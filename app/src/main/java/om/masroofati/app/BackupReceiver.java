@@ -28,6 +28,11 @@ public class BackupReceiver extends BroadcastReceiver {
     static final String KEY_DRIVE = "driveFile";
     static final String KEY_DRIVE_NAME = "driveFileName";
     static final String KEY_DRIVE_LAST = "driveLast";
+    // set when an existing file is linked (or data erased): the daily job must
+    // not overwrite that file until the user restores from it or taps
+    // "نسخة الآن" — otherwise linking in the evening and restoring next day
+    // would find the cloud copy already replaced by this phone's data.
+    static final String KEY_DRIVE_HOLD = "driveHold";
     static final String DATA_FILE = "backup-data.json";
 
     @Override
@@ -36,8 +41,22 @@ public class BackupReceiver extends BroadcastReceiver {
             schedule(context);
             return;
         }
-        writeBackup(context);
-        schedule(context);
+        // folder/Drive writes are provider (often network) IO: doing them on
+        // the receiver's main thread risks the system killing the process
+        // mid-write at 02:00, silently losing that night's cloud copy.
+        final PendingResult pending = goAsync();
+        final Context app = context.getApplicationContext();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    writeBackup(app);
+                    schedule(app);
+                } finally {
+                    pending.finish();
+                }
+            }
+        }).start();
     }
 
     static boolean enabled(Context context) {
@@ -105,8 +124,15 @@ public class BackupReceiver extends BroadcastReceiver {
         return out;
     }
 
-    /** Overwrite the single linked Drive file (truncate, never append). */
+    /** Overwrite the single linked Drive file (truncate, never append).
+     *  The daily job passes daily=true and is skipped while a hold is set;
+     *  an explicit user write ("نسخة الآن", creating a new file) clears it. */
     static boolean writeDrive(Context context, byte[] bytes) {
+        return writeDrive(context, bytes, false);
+    }
+
+    static boolean writeDrive(Context context, byte[] bytes, boolean daily) {
+        if (daily && prefs(context).getBoolean(KEY_DRIVE_HOLD, false)) return false;
         try {
             String drive = prefs(context).getString(KEY_DRIVE, "");
             if (drive == null || drive.isEmpty() || bytes == null) return false;
@@ -116,7 +142,8 @@ public class BackupReceiver extends BroadcastReceiver {
                 out.write(bytes);
                 out.flush();
             }
-            prefs(context).edit().putLong(KEY_DRIVE_LAST, System.currentTimeMillis()).apply();
+            prefs(context).edit().putLong(KEY_DRIVE_LAST, System.currentTimeMillis())
+                    .remove(KEY_DRIVE_HOLD).apply();
             return true;
         } catch (Exception e) {
             return false;
@@ -137,7 +164,7 @@ public class BackupReceiver extends BroadcastReceiver {
             writeFolder(context, bytes);
         } catch (Exception ignored) {
         }
-        writeDrive(context, bytes);
+        writeDrive(context, bytes, true);
     }
 
     private static void writeFolder(Context context, byte[] bytes) throws Exception {
