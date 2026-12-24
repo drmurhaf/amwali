@@ -11,10 +11,10 @@ android {
         minSdk 24
         targetSdk 34
         // internal code keeps rising (Android + in-app update compare it);
-        // the shown version restarted at 1.0.1 from build 213
+        // the shown version restarted at 1.0.1 from build 258
         def buildNum = (System.getenv("BUILD_NUMBER") ?: "213") as int
         versionCode(buildNum)
-        versionName "1.0." + Math.max(1, buildNum - 212)
+        versionName "1.0." + Math.max(1, buildNum - 257)
     }
 
     signingConfigs {
