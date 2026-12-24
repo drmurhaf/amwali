@@ -448,9 +448,11 @@ var elapsed=Math.round((new Date(td)-new Date(r.from))/864e5)+1;
 if(elapsed<=0)return[];if(elapsed>len)elapsed=len;
 var pm=bp.k==="q"?3:bp.k==="h"?6:bp.k==="y"?12:1,np=bp.k==="m"?6:bp.k==="q"?4:bp.k==="h"?3:bp.k==="y"?3:6;
 var shd=function(d,n){var x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+var shm=function(d,n){var y=+d.slice(0,4),m=+d.slice(5,7)-1+n,yy=y+Math.floor(m/12),mm=((m%12)+12)%12,last=new Date(Date.UTC(yy,mm+1,0)).getUTCDate(),dd=Math.min(+d.slice(8,10),last);return yy+"-"+(mm+1<10?"0":"")+(mm+1)+"-"+(dd<10?"0":"")+dd};
 var past=[];
 for(var i=1;i<=np;i++){var pf,pt;
-if(bp.k==="range"){pf=shd(r.from,-i*len);pt=shd(r.to,-i*len)}
+if(bp.k==="range"&&len>=25){var rm=Math.max(1,Math.round(len/30.44));pf=shm(r.from,-i*rm);pt=shd(shm(r.from,-(i-1)*rm),-1)}
+else if(bp.k==="range"){pf=shd(r.from,-i*len);pt=shd(r.to,-i*len)}
 else{var fym=shift(r.from.slice(0,7),-i*pm),tym=shift(r.to.slice(0,7),-i*pm);
 var last=new Date(+tym.slice(0,4),+tym.slice(5),0).getDate();
 pf=fym+"-01";pt=tym+"-"+(last<10?"0":"")+last}
