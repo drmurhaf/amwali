@@ -46,5 +46,5 @@ jobs:
           git log -1 --pretty=%B \
             | sed -E -e '/^(Co-Authored-By|Claude-Session|Signed-off-by):/Id' -e 's/\[release\]//Ig' -e 's/[[:space:]]+$//' \
             | sed -e '/./,$!d' > release-notes.txt
-          gh release create "v$BUILD_NUMBER" amwali.apk --target "$GITHUB_SHA" --title "1.0.$((BUILD_NUMBER - 212))" --notes-file release-notes.txt --latest \
+          gh release create "v$BUILD_NUMBER" amwali.apk --target "$GITHUB_SHA" --title "1.0.$((BUILD_NUMBER - 257))" --notes-file release-notes.txt --latest \
             || gh release upload "v$BUILD_NUMBER" amwali.apk --clobber
