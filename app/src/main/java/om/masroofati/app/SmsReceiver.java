@@ -60,7 +60,12 @@ public class SmsReceiver extends BroadcastReceiver {
                     + "|حوالة\\s+(محلية|داخلية)\\s+واردة"
                     + "|notification\\s*:[\\s\\S]+?transaction\\s*:[\\s\\S]+?card\\s*:[\\s\\S]+?amount\\s*:"
                     + "|عملية\\s+حوالة\\s+مالية\\s+واردة"
-                    + "|عملية\\s+عكسية\\s+بطاقة\\s*:",
+                    + "|عملية\\s+عكسية\\s+بطاقة\\s*:"
+                    + "|an\\s+amount\\s+of\\s+[A-Z]{3}\\s*[\\d,.]+\\s+has\\s+been\\s+(debited\\s+from|credited\\s+to)\\s+your\\s+account"
+                    + "|purchase\\s+of\\s+[A-Z]{3}\\s*[\\d,.]+-?\\s+debited\\s+from\\s+your\\s+account"
+                    + "|[A-Z]{3}\\s*[\\d,.]+-?\\s+was\\s+withdrawn\\s+from\\s+your\\s+account"
+                    + "|has\\s+been\\s+debited\\s+from\\s+your\\s+account\\s+\\S+\\s+using\\s+our\\s+mobile\\s+payment\\s+service"
+                    + "|شراء\\s+PoS\\s+من\\s*[0-9*#Xx]+\\s*;[\\s\\S]+?ب\\u0640?\\s*[\\d,.]+\\s*[A-Z]{2,3}\\s+من",
             Pattern.CASE_INSENSITIVE);
 
     @Override
