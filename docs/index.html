@@ -1598,7 +1598,7 @@ function smfDate(x,ts){var m,c=[],a,b,e,i,now=ts||Date.now();x=String(x).trim();
 var push=function(y,mo,d){var dt=new Date(Date.UTC(y,mo-1,d));if(mo>=1&&mo<=12&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===d)c.push(y+"-"+("0"+mo).slice(-2)+"-"+("0"+d).slice(-2))};
 if(m=x.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/))push(+m[3],+m[2],+m[1]);
 else if(m=x.match(/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})$/))push(+m[1],+m[2],+m[3]);
-else if(m=x.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2})$/)){a=+m[1];b=+m[2];e=+m[3];push(2000+e,b,a);push(2000+a,b,e);push(2000+e,a,b)}
+else if(m=x.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2})$/)){a=+m[1];b=+m[2];e=+m[3];push(2000+e,b,a);push(2000+a,b,e)}
 else if(m=x.match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/)){i="JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC".indexOf(m[2].toUpperCase());if(i>=0&&i%3===0)push(+m[3],i/3+1,+m[1])}
 if(!c.length)return"";
 return c.sort(function(p,q){return Math.abs(Date.parse(p)-now)-Math.abs(Date.parse(q)-now)})[0]}
