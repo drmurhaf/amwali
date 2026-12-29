@@ -1428,6 +1428,17 @@ if(m=s.match(new RegExp("An amount of "+A+" has been (debited from|credited to) 
 if(m=s.match(new RegExp("Purchase of "+A+"-? debited from your account (\\S+) with (?:Debit )?Card ending in \\d+ at (.+?)(?:\\. Available balance.*|\\.?$)","i"))){var p4=r("card","out",m[1],m[2],dayOf(ts),m[3],m[4]);if(p4)p4.nodate=1;return p4}
 if(m=s.match(new RegExp(A+"-? was withdrawn from your account (?:number )?(\\S+) using card ending with \\d+ from ATM .+? on (\\d{4}-\\d{2}-\\d{2})","i")))return r("atm","out",m[1],m[2],m[4],m[3],"");
 if(m=s.match(new RegExp(A+"-? has been debited from your account (\\S+) using our Mobile payment service via .+? to (\\S+) on (\\d{4}-\\d{2}-\\d{2})","i")))return r("sent","out",m[1],m[2],m[5],m[3],m[4]);
+/* Abu Dhabi Islamic Bank (English, no date in message) and Kuveyt Turk (Turkish, TL = TRY).
+   Turkish amounts use "." for thousands and "," for decimals, but one sample uses 1,000.00, so the
+   last separator wins. Statement, verification-code and installment-split notices match nothing
+   here on purpose: they are not new transactions. */
+var tr=function(x){x=String(x);var c=x.lastIndexOf(","),d=x.lastIndexOf(".");if(c>-1&&d>-1)return c>d?x.replace(/\./g,"").replace(",","."):x.replace(/,/g,"");if(c>-1)return x.replace(/\./g,"").replace(",",".");return x};
+if(m=s.match(new RegExp("Transaction of "+A+" debited from your a/c (\\S+) at (.+?)(?:\\. Avl Bal.*|\\.?$)","i"))){var p5=r("card","out",m[1],m[2],dayOf(ts),m[3],m[4]);if(p5)p5.nodate=1;return p5}
+if(m=s.match(new RegExp(A+" was (credited to|debited from) your account (\\S+?)(?:\\.|$)","i"))){var p6=r("plain",/^credited/i.test(m[3])?"in":"out",m[1],m[2],dayOf(ts),m[4],"");if(p6)p6.nodate=1;return p6}
+if(m=s.match(/(\d+)(?:\s*-\s*(\d+))?\s+numarali hesabinizdan (?:FAST ile )?para gonderildi\.\s*Tutar:\s*([\d.,]+) TL\s+Alici:\s*(.+?)\s+(?:Alici Hesap No:|Aciklama:)[\s\S]*?Islem [Zz]amani:\s*(\d{2}[./]\d{2}[./]\d{4})/i))return r("sent","out","TRY",tr(m[3]),m[5],m[1]+(m[2]?"-"+m[2]:""),m[4]);
+if(m=s.match(/(\d+)(?:\s*-\s*(\d+))?\s+numarali hesabiniza FAST ile para geldi\.\s*Tutar:\s*([\d.,]+) TL\s+Gonderen:\s*(.+?)\s+(?:Gonderen Bankasi:|Aciklama:)[\s\S]*?Islem [Zz]amani:\s*(\d{2}[./]\d{2}[./]\d{4})/i))return r("named","in","TRY",tr(m[3]),m[5],m[1]+(m[2]?"-"+m[2]:""),m[4]);
+if(m=s.match(/^(\d{2}\/\d{2}\/\d{4})\s+\d{1,2}:\d{2}\s+saatinde ATM kanalindan\s+(\d+)\s*-\s*(\d+)\s+no'lu hesabiniza\s+([\d.,]+) TL tutarinda nakit para girisi/i))return r("atm","in","TRY",tr(m[4]),m[1],m[2]+"-"+m[3],"");
+if(m=s.match(/([\d*]+)\s+numarali kartiniza\s+([\d.,]+) TL odendi/i)){var p7=r("plain","out","TRY",tr(m[2]),dayOf(ts),m[1],"");if(p7)p7.nodate=1;return p7}
 /* Omani English formats above stop the party name before any balance sentence. */
 /* Saudi bank messages (Arabic). "SR" means SAR; a message without a currency is taken as SAR; a message without a card gets the account key ONLINE */
 var N="([\\d,]+(?:\\.\\d+)?)",C="([0-9*#Xx]+)",Y="([A-Za-z]{2,3})",T="(\\d{1,4}[/.-]\\d{1,2}[/.-]\\d{1,4}) \\d{1,2}:\\d{2}",BL="(?: رصيد ?: ?[\\d,]+(?:\\.\\d+)?(?: ?[A-Za-z]{2,3})?)?",p,
@@ -1559,6 +1570,12 @@ var SMF_BUILT=[
 ["شراء ببطاقة الخصم (عُمان)","Debit-card purchase (Oman)","Purchase of {cur} {amt}- debited from your account {acc} with Debit Card ending in … at {party}. Available balance: …"],
 ["سحب صراف برقم الحساب (عُمان)","ATM withdrawal with account number (Oman)","{cur} {amt}- was withdrawn from your account number {acc} using card ending with … from ATM … on {date}"],
 ["دفع بالهاتف النقال (عُمان)","Mobile payment (Oman)","{cur} {amt}- has been debited from your account {acc} using our Mobile payment service via … to {party} on {date}"],
+["شراء من الحساب (أبو ظبي الإسلامي)","Account purchase (ADIB)","Transaction of {cur} {amt} debited from your a/c {acc} at {party}. Avl Bal is …"],
+["إيداع أو خصم من الحساب (أبو ظبي الإسلامي)","Credit or debit to account (ADIB)","{cur} {amt} was credited to / debited from your account {acc}. Your available account balance is …"],
+["حوالة صادرة (Kuveyt Turk)","Outgoing transfer (Kuveyt Turk)","… numarali hesabinizdan para gonderildi. Tutar: {amt} TL Alici: {party} … Islem Zamani: {date} {time}"],
+["حوالة واردة FAST (Kuveyt Turk)","Incoming FAST transfer (Kuveyt Turk)","… numarali hesabiniza FAST ile para geldi. Tutar: {amt} TL Gonderen: {party} … Islem Zamani: {date} {time}"],
+["إيداع نقدي صراف (Kuveyt Turk)","ATM cash deposit (Kuveyt Turk)","{date} {time} saatinde ATM kanalindan … no'lu hesabiniza {amt} TL tutarinda nakit para girisi olmustur"],
+["سداد بطاقة (Kuveyt Turk)","Card payment (Kuveyt Turk)","… numarali kartiniza {amt} TL odendi. Islem zamani: {time}"],
 ["شراء إنترنت (السعودية)","Online purchase (Saudi)","شراء إنترنت بـ{cur} {amt} عبر{acc};… لـ{party} رصيد:… {date} {time}"],
 ["استرداد مبلغ على البطاقة (السعودية)","Card refund (Saudi)","استرداد مبلغ بطاقة: {acc}; … مبلغ: {amt} {cur} التاجر: {party} في: {date} {time}"],
 ["حوالة داخلية صادرة (السعودية)","Outgoing local transfer (Saudi)","حوالة داخلية صادرة بـ{cur} {amt} من{acc} لـ…;{party} {date} {time}"],

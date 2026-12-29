@@ -65,7 +65,14 @@ public class SmsReceiver extends BroadcastReceiver {
                     + "|purchase\\s+of\\s+[A-Z]{3}\\s*[\\d,.]+-?\\s+debited\\s+from\\s+your\\s+account"
                     + "|[A-Z]{3}\\s*[\\d,.]+-?\\s+was\\s+withdrawn\\s+from\\s+your\\s+account"
                     + "|has\\s+been\\s+debited\\s+from\\s+your\\s+account\\s+\\S+\\s+using\\s+our\\s+mobile\\s+payment\\s+service"
-                    + "|شراء\\s+PoS\\s+من\\s*[0-9*#Xx]+\\s*;[\\s\\S]+?ب\\u0640?\\s*[\\d,.]+\\s*[A-Z]{2,3}\\s+من",
+                    + "|شراء\\s+PoS\\s+من\\s*[0-9*#Xx]+\\s*;[\\s\\S]+?ب\\u0640?\\s*[\\d,.]+\\s*[A-Z]{2,3}\\s+من"
+                    // Abu Dhabi Islamic Bank and Kuveyt Turk (statement, code and installment notices match nothing)
+                    + "|transaction\\s+of\\s+[A-Z]{3}\\s*[\\d,.]+\\s+debited\\s+from\\s+your\\s+a/c"
+                    + "|[A-Z]{3}\\s*[\\d,.]+\\s+was\\s+(credited\\s+to|debited\\s+from)\\s+your\\s+account"
+                    + "|numarali\\s+hesabinizdan\\s+(fast\\s+ile\\s+)?para\\s+gonderildi"
+                    + "|numarali\\s+hesabiniza\\s+fast\\s+ile\\s+para\\s+geldi"
+                    + "|atm\\s+kanalindan[\\s\\S]+?nakit\\s+para\\s+girisi"
+                    + "|numarali\\s+kartiniza\\s+[\\d.,]+\\s+tl\\s+odendi",
             Pattern.CASE_INSENSITIVE);
 
     @Override
